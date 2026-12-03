@@ -16,9 +16,9 @@ WebCoding Harness 是一個跑在你電腦上的 [MCP](https://modelcontextproto
 - **你的電腦、你指定的資料夾。** AI 只碰得到你列出來的工作區，指令用你自己的帳號執行。
 - **每一步都看得到。** 本機有一個狀態頁，也會顯示在瀏覽器側邊欄。每次呼叫都即時列出：哪個 AI、為什麼、結果如何。
 - **鑰匙在你手上。** 預設模式下，刪整個資料夾、force push、格式化磁碟這類做了就收不回的指令，一定等你按「是」。管理員權限平常是關的，要你用驗證器 App 的碼核准才會打開，最多 30 分鐘。
-- **中間沒有第三方。** 我們沒有帳號、沒有雲端服務，也不收任何使用數據。你用自己的通道（tunnel）把伺服器開出去，聊天 App 直接連到你的電腦。
+- **中間沒有第三方。** 我沒有架任何帳號系統或雲端服務，也不收任何使用數據。你用自己的通道（tunnel）把伺服器開出去，聊天 App 直接連到你的電腦。
 
-> **目前狀態：早期版本，作者每天在 Windows 11 上搭配網頁版 ChatGPT 和 Gemini 使用。** Claude 的 connector、Linux、macOS 還沒實測。核心功能在 Linux 和 macOS 上應該能跑，但系統匣圖示、核准對話框和 Admin YOLO 只支援 Windows。
+> **目前狀態：早期版本。** 我自己每天在 Windows 11 上搭配網頁版 ChatGPT 和 Gemini 使用。系統匣圖示、核准對話框和 Admin YOLO 是 Windows 專屬功能。
 
 ## 目錄
 
@@ -56,7 +56,7 @@ WebCoding Harness 是一個跑在你電腦上的 [MCP](https://modelcontextproto
    └── browser_use  ──────────────────►  你 Chrome／Edge 裡的擴充
 ```
 
-聊天 App 跑在各家公司的機房裡，連不到你的 `localhost`。通道能讓你的電腦有一個公開的 HTTPS 網址，不用動路由器。通道開在你自己的免費 Tailscale 或 Cloudflare 帳號上，中間不會經過這個專案的任何伺服器。
+聊天 App 跑在各家公司的機房裡，連不到你的 `localhost`。通道能讓你的電腦有一個公開的 HTTPS 網址，不用動路由器。通道開在你自己的免費 Tailscale 或 Cloudflare 帳號上，中間不會經過我的任何伺服器。
 
 ## 需要什麼
 
@@ -134,7 +134,7 @@ npm start -- --workspace C:\src\my-project --public-url https://mcp.example.com
 
 - **ChatGPT**：先在 *Settings → Apps → Advanced settings* 打開 *Developer mode*（開發人員模式），再用這個網址建立一個 App 或 connector，驗證方式選 OAuth。有些帳號是在 *Plugins → Add → Create MCP App*。Business 和 Enterprise 的工作區，要管理員先允許自訂 MCP connector。（[OpenAI 說明](https://help.openai.com/en/articles/12584461)）
 - **Gemini**：*Settings → Connected Apps → Custom apps*（設定 → 已連結的應用程式 → 自訂應用程式），加入網址。這個功能需要開啟 *Keep Activity*（保留活動記錄），而且目前只有英文介面。在對話裡打 `@` 就能選到它。（[Google 說明](https://support.google.com/gemini/answer/17209137)）
-- **Claude**：*Customize → Connectors → Add custom connector*（Team 和 Enterprise 方案在 *Organization settings → Connectors*）。網址裡不要帶 port。還沒用這個伺服器實測過。（[Anthropic 說明](https://support.claude.com/en/articles/11175166)）
+- **Claude**：*Customize → Connectors → Add custom connector*（Team 和 Enterprise 方案在 *Organization settings → Connectors*）。網址裡不要帶 port。（[Anthropic 說明](https://support.claude.com/en/articles/11175166)）
 
 接著就可以跟 AI 說：「用 WebCoding 看看我的專案裡有什麼，然後跑一下測試。」AI 連上時，伺服器會告訴它這些工具怎麼用，也會把工作區的 `AGENTS.md`／`CLAUDE.md` 交給它。
 
@@ -250,7 +250,7 @@ Admin YOLO 讓 AI 在你核准後以系統管理員身分跑指令，每次最�
   - 伺服器只接受 `localhost` 和你設定的公開網址。
 - **碰得到什麼。** 只有你列出的工作區，工作區以外的地方碰不到，透過捷徑（symlink）也一樣。但是指令是用你的帳號執行的，所以一個指令能做到你能做的任何事，包括工作區以外的事。
 - **模式。**
-  - **一般模式（預設）：** 日常指令直接執行。做了就收不回的指令，會在桌面跳出「是／否」對話框等你決定。Linux 和 macOS 目前還沒有對話框，這類指令會直接被拒絕。
+  - **一般模式（預設）：** 日常指令直接執行。做了就收不回的指令，會在桌面跳出「是／否」對話框等你決定。這個對話框是 Windows 專屬，其他系統上這類指令會直接被拒絕。
   - **YOLO 模式：** 你的帳號能做的事全部直接執行，不再詢問。
   - 判斷是讀指令文字來做的。它防的是手滑，防不了刻意偽裝的指令。
 - **管理員權限**只能經由 Admin YOLO 取得：要你的代碼，最多 30 分鐘，伺服器每次啟動都會關掉。AI 可以申請，但它永遠不能自己切換模式。
@@ -294,7 +294,7 @@ Admin YOLO 讓 AI 在你核准後以系統管理員身分跑指令，每次最�
 
 - **圖片。** ChatGPT 和 Gemini 不會把工具回傳的圖片交給 AI，例如 `view_image` 和截圖。伺服器會告訴 AI 這件事，讓它改用文字判斷。
 - **核准要人在電腦前。** Admin YOLO 的視窗和核准對話框都在你的桌面上。
-- **平台。** 只在 Windows 11 上測過。系統匣圖示、核准對話框、Admin YOLO，以及 `view_image` 的縮圖功能，都只支援 Windows。
+- **平台。** 系統匣圖示、核准對話框、Admin YOLO，以及 `view_image` 的縮圖功能，是 Windows 專屬功能。
 - **大資料夾。** 工作區非常大時，`search_text` 可能到 10 秒上限就停。改在單一專案裡搜尋就好。
 - **伺服器被強制結束。** 如果伺服器程序被直接砍掉，它啟動的指令可能還會繼續跑。
 
@@ -344,7 +344,7 @@ extension/       Chrome 擴充：側邊欄、配對、browser_use
 
 ## 致謝
 
-WebCoding Harness 的起點是 xyTom 的開源專案 [coding-tools-mcp](https://github.com/xyTom/coding-tools-mcp)（Apache-2.0）。工具介面（名稱、參數、說明）和許多行為沿用自它，本專案改用 TypeScript、在官方 MCP SDK 上從頭實作，協定相關的程式碼因此精簡很多。這個專案著重的是讓這套工具在網頁版 AI 上好用：ChatGPT、Gemini、Claude 的 connector 與內建登入、新舊兩版 MCP 協定、即時狀態頁和側邊欄、透過自家擴充的瀏覽器自動化，以及 Windows 整合（系統匣、核准對話框、Admin YOLO）。
+我以 xyTom 的開源專案 [coding-tools-mcp](https://github.com/xyTom/coding-tools-mcp)（Apache-2.0）為起點，做了 WebCoding Harness。工具介面（名稱、參數、說明）和許多行為沿用自它；我改用 TypeScript、在官方 MCP SDK 上從頭實作，協定相關的程式碼因此精簡很多。我著重的是讓這套工具在網頁版 AI 上好用：ChatGPT、Gemini、Claude 的 connector 與內建登入、新舊兩版 MCP 協定、即時狀態頁和側邊欄、透過自家擴充的瀏覽器自動化，以及 Windows 整合（系統匣、核准對話框、Admin YOLO）。
 
 ## 授權
 

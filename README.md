@@ -16,9 +16,9 @@ WebCoding Harness is an [MCP](https://modelcontextprotocol.io) server that runs 
 - **Your machine, your folders.** The assistant reaches only the workspaces you name. Commands run as your own Windows or Unix account.
 - **You see everything.** A local status page, also shown in the browser's side panel, lists every call as it happens: which assistant made it, why, and how it ended.
 - **You keep the keys.** In the default mode, commands that cannot be undone (deleting a folder tree, force-pushing, formatting a disk) wait for your Yes. Administrator commands are off unless you approve them with a code from your authenticator app, for at most 30 minutes.
-- **Nothing in between.** No account, cloud service or telemetry of ours. You expose the server through your own tunnel, and the chat app talks to it directly.
+- **Nothing in between.** I run no accounts, cloud service or telemetry. You expose the server through your own tunnel, and the chat app talks to it directly.
 
-> **Status: early, used daily on Windows 11** with the ChatGPT and Gemini web apps. The Claude connector, Linux and macOS have not been tried yet. The core should run there, but the tray icon, the approval dialog and Admin YOLO are Windows-only.
+> **Status: early.** I use it every day on Windows 11 with the ChatGPT and Gemini web apps. The tray icon, the approval dialog and Admin YOLO are Windows features.
 
 ## Contents
 
@@ -56,7 +56,7 @@ WebCoding Harness is an [MCP](https://modelcontextprotocol.io) server that runs 
    └── browser_use  ──────────────────►  extension in your Chrome or Edge
 ```
 
-The chat apps run in their companies' data centers, so they cannot reach `localhost`. A tunnel gives your computer a public HTTPS address without opening your router. The tunnel is yours, on your own free Tailscale or Cloudflare account. Nothing goes through a server run by this project.
+The chat apps run in their companies' data centers, so they cannot reach `localhost`. A tunnel gives your computer a public HTTPS address without opening your router. The tunnel is yours, on your own free Tailscale or Cloudflare account. Nothing goes through a server of mine.
 
 ## Requirements
 
@@ -134,7 +134,7 @@ Menus move often. These were current in December 2026:
 
 - **ChatGPT**: turn on *Developer mode* (Settings → Apps → Advanced settings), then create an app or connector with the URL and OAuth. On some accounts this lives under *Plugins → Add → Create MCP App*. In Business and Enterprise workspaces, an admin must allow custom MCP connectors first. ([OpenAI help](https://help.openai.com/en/articles/12584461))
 - **Gemini**: Settings → *Connected Apps* → *Custom apps*, then add the URL. Custom apps need *Keep Activity* turned on. In a chat, type `@` to pick the app. ([Google help](https://support.google.com/gemini/answer/17209137))
-- **Claude**: *Customize → Connectors → Add custom connector* (Team and Enterprise plans: *Organization settings → Connectors*). Do not add a port to the URL. Not yet tested with this server. ([Anthropic help](https://support.claude.com/en/articles/11175166))
+- **Claude**: *Customize → Connectors → Add custom connector* (Team and Enterprise plans: *Organization settings → Connectors*). Do not add a port to the URL. ([Anthropic help](https://support.claude.com/en/articles/11175166))
 
 Then ask the assistant something like *"Use WebCoding to show me what's in my project and run the tests."* When it connects, the server tells it how to use the tools. The server also passes on your workspace's `AGENTS.md` / `CLAUDE.md`.
 
@@ -250,7 +250,7 @@ Read this before you connect anything.
   - The server accepts only `localhost` and the public addresses you gave it.
 - **What it can reach.** Only the workspaces you list, and nothing outside them, not even through symlinks. Commands, however, run as your account. A command can do anything you can do, including things outside the workspace.
 - **Modes.**
-  - **Trusted (the default):** everyday commands run freely. Commands that cannot be undone wait for a Yes/No dialog on your desktop. On Linux and macOS there is no dialog yet, so those commands are refused.
+  - **Trusted (the default):** everyday commands run freely. Commands that cannot be undone wait for a Yes/No dialog on your desktop. The dialog is a Windows feature; on other systems those commands are refused.
   - **YOLO:** runs anything your account can do, without asking.
   - The check reads the text of the command. It catches mistakes, not a command written to hide what it does.
 - **Administrator rights** exist only through Admin YOLO: your code, for at most 30 minutes, and closed at every start. An assistant can ask for it, but it can never switch a mode on its own.
@@ -294,7 +294,7 @@ What is in the data folder:
 
 - **Images.** ChatGPT and Gemini do not show the assistant images returned by tools, such as `view_image` and screenshots. The assistant is told so and works from text instead.
 - **Approval needs you at the PC.** The Admin YOLO window and the approval dialog are on your desktop.
-- **Platforms.** Only Windows 11 is tested. The tray icon, the approval dialog, Admin YOLO and image shrinking in `view_image` are Windows-only.
+- **Platforms.** The tray icon, the approval dialog, Admin YOLO and image shrinking in `view_image` are Windows features.
 - **Big folders.** In a very large workspace, `search_text` may stop at its 10-second limit. Search inside one project instead.
 - **Killed server.** If the server process is killed outright, commands it started may keep running.
 
@@ -344,7 +344,7 @@ The server is stateless at the protocol level. It never issues an `Mcp-Session-I
 
 ## Credits
 
-WebCoding Harness started from [coding-tools-mcp](https://github.com/xyTom/coding-tools-mcp) by xyTom (Apache-2.0). Its tool interface (names, arguments, descriptions) and much of its behaviour are carried over, reimplemented from scratch in TypeScript on the official MCP SDK, which keeps the protocol code small. This project focuses on making that toolset work well from the web chat apps: ChatGPT, Gemini and Claude connectors with a built-in login, both MCP protocol versions, a live status page and side panel, browser automation through its own extension, and Windows integration (tray icon, approvals, Admin YOLO).
+I started WebCoding Harness from [coding-tools-mcp](https://github.com/xyTom/coding-tools-mcp) by xyTom (Apache-2.0). Its tool interface (names, arguments, descriptions) and much of its behaviour are carried over. I rewrote it from scratch in TypeScript on the official MCP SDK, which keeps the protocol code small. My focus is making that toolset work well from the web chat apps: ChatGPT, Gemini and Claude connectors with a built-in login, both MCP protocol versions, a live status page and side panel, browser automation through its own extension, and Windows integration (tray icon, approvals, Admin YOLO).
 
 ## License
 
