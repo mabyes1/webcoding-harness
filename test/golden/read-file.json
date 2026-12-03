@@ -1,0 +1,1582 @@
+{
+ "files": [
+  {
+   "path": "hello.txt",
+   "text": "one\ntwo\nthree\nfour\nfive\n"
+  },
+  {
+   "path": "no-newline.txt",
+   "text": "alpha\nbeta"
+  },
+  {
+   "path": "crlf.txt",
+   "text": "a\r\nb\r\nc\r\n"
+  },
+  {
+   "path": "lone-cr.txt",
+   "text": "a\rb\rc"
+  },
+  {
+   "path": "mixed.txt",
+   "text": "a\nb\r\nc\rd"
+  },
+  {
+   "path": "empty.txt",
+   "text": ""
+  },
+  {
+   "path": "bom.txt",
+   "base64": "77u/d2l0aCBib20K"
+  },
+  {
+   "path": "cjk.txt",
+   "text": "第一行漢字\n第二行漢字\n第三行漢字\n"
+  },
+  {
+   "path": "binary.bin",
+   "base64": "YWJjAGRlZg=="
+  },
+  {
+   "path": "latin1.txt",
+   "base64": "Y2Fm6SBhdSBsYWl0Cg=="
+  },
+  {
+   "path": "bad-tail.txt",
+   "base64": "Z29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUKZ29vZCBsaW5lCmdvb2QgbGluZQpnb29kIGxpbmUK//4gYnJva2VuCg=="
+  },
+  {
+   "path": "long-first-line.txt",
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nshort\n"
+  },
+  {
+   "path": "huge-line.txt",
+   "repeat": [
+    "y",
+    1200000
+   ]
+  },
+  {
+   "path": "many-lines.txt",
+   "repeat": [
+    "line\n",
+    2500
+   ]
+  },
+  {
+   "path": "sub/dir/nested.txt",
+   "text": "nested one\nnested two\n"
+  },
+  {
+   "path": "sub/sibling.txt",
+   "text": "sibling\n"
+  },
+  {
+   "path": "emptydir",
+   "directory": true
+  }
+ ],
+ "cases": [
+  {
+   "name": "whole small file",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt"
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "one\ntwo\nthree\nfour\nfive\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 5,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 24,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 5,
+    "output_bytes": 24,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "one\ntwo\nthree\nfour\nfive\n"
+  },
+  {
+   "name": "no trailing newline",
+   "cwd": ".",
+   "args": {
+    "path": "no-newline.txt"
+   },
+   "result": {
+    "path": "no-newline.txt",
+    "content": "alpha\nbeta",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 2,
+    "total_bytes": 10,
+    "bytes_read": 10,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 2,
+    "output_bytes": 10,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "alpha\nbeta"
+  },
+  {
+   "name": "line range",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 2,
+    "end_line": 4
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "two\nthree\nfour\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 2,
+    "end_line": 4,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 15,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 3,
+    "output_bytes": 15,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "[Showing lines 2-4 of 5; requested range complete; more lines exist after this range]\ntwo\nthree\nfour\n"
+  },
+  {
+   "name": "range ending at last line",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 4,
+    "end_line": 5
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "four\nfive\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 4,
+    "end_line": 5,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 10,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 2,
+    "output_bytes": 10,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "four\nfive\n"
+  },
+  {
+   "name": "end_line past end of file",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 4,
+    "end_line": 99
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "four\nfive\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 4,
+    "end_line": 5,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 10,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 2,
+    "output_bytes": 10,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "four\nfive\n"
+  },
+  {
+   "name": "max_lines page",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "max_lines": 2
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "one\ntwo\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 8,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 2,
+    "output_bytes": 8,
+    "next_start_line": 3,
+    "warnings": [],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "hello.txt",
+      "start_line": 3,
+      "max_bytes": 131072,
+      "max_lines": 2
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 1-2 of 5; continue with read_file(path=\"hello.txt\", start_line=3, max_bytes=131072, max_lines=2)]\none\ntwo\n"
+  },
+  {
+   "name": "max_lines second page",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 3,
+    "max_lines": 2
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "three\nfour\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 3,
+    "end_line": 4,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 11,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 2,
+    "output_bytes": 11,
+    "next_start_line": 5,
+    "warnings": [],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "hello.txt",
+      "start_line": 5,
+      "max_bytes": 131072,
+      "max_lines": 2
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 3-4 of 5; continue with read_file(path=\"hello.txt\", start_line=5, max_bytes=131072, max_lines=2)]\nthree\nfour\n"
+  },
+  {
+   "name": "max_lines last page",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 5,
+    "max_lines": 2
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "five\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 5,
+    "end_line": 5,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 5,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 1,
+    "output_bytes": 5,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "five\n"
+  },
+  {
+   "name": "end_line and max_lines, max_lines smaller",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "end_line": 4,
+    "max_lines": 2
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "one\ntwo\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 8,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 2,
+    "output_bytes": 8,
+    "next_start_line": 3,
+    "warnings": [],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "hello.txt",
+      "start_line": 3,
+      "max_bytes": 131072,
+      "end_line": 4,
+      "max_lines": 2
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 1-2 of 5; continue with read_file(path=\"hello.txt\", start_line=3, max_bytes=131072, end_line=4, max_lines=2)]\none\ntwo\n"
+  },
+  {
+   "name": "end_line and max_lines, end_line smaller",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "end_line": 2,
+    "max_lines": 4
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "one\ntwo\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 8,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 2,
+    "output_bytes": 8,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "[Showing lines 1-2 of 5; requested range complete; more lines exist after this range]\none\ntwo\n"
+  },
+  {
+   "name": "max_bytes cuts between lines",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "max_bytes": 9
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "one\ntwo",
+    "encoding": "utf-8",
+    "max_bytes": 9,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 7,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 2,
+    "output_bytes": 7,
+    "next_start_line": 3,
+    "warnings": [
+     "content truncated"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "hello.txt",
+      "start_line": 3,
+      "max_bytes": 9
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 1-2 of 5; continue with read_file(path=\"hello.txt\", start_line=3, max_bytes=9)]\none\ntwo"
+  },
+  {
+   "name": "max_bytes exactly one line",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "max_bytes": 4
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "one",
+    "encoding": "utf-8",
+    "max_bytes": 4,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 3,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 3,
+    "next_start_line": 2,
+    "warnings": [
+     "content truncated"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "hello.txt",
+      "start_line": 2,
+      "max_bytes": 4
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 1-1 of 5; continue with read_file(path=\"hello.txt\", start_line=2, max_bytes=4)]\none"
+  },
+  {
+   "name": "max_bytes smaller than first line",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "max_bytes": 2
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "on",
+    "encoding": "utf-8",
+    "max_bytes": 2,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 2,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": true,
+    "last_line_partial": true,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 2,
+    "next_start_line": 1,
+    "warnings": [
+     "content truncated",
+     "first selected line exceeds max_bytes"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "hello.txt",
+      "start_line": 1,
+      "max_bytes": 4
+     }
+    },
+    "ok": true
+   },
+   "text": "[Partial line 1 of 5; retry the same partial line with read_file(path=\"hello.txt\", start_line=1, max_bytes=4)]\non"
+  },
+  {
+   "name": "first line exceeds max_bytes",
+   "cwd": ".",
+   "args": {
+    "path": "long-first-line.txt",
+    "max_bytes": 100
+   },
+   "result": {
+    "path": "long-first-line.txt",
+    "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "encoding": "utf-8",
+    "max_bytes": 100,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 2,
+    "total_bytes": 307,
+    "bytes_read": 100,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": true,
+    "last_line_partial": true,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 100,
+    "next_start_line": 1,
+    "warnings": [
+     "content truncated",
+     "first selected line exceeds max_bytes"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "long-first-line.txt",
+      "start_line": 1,
+      "max_bytes": 301
+     }
+    },
+    "ok": true
+   },
+   "text": "[Partial line 1 of 2; retry the same partial line with read_file(path=\"long-first-line.txt\", start_line=1, max_bytes=301)]\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "name": "first line exceeds, retry doubled",
+   "cwd": ".",
+   "args": {
+    "path": "long-first-line.txt",
+    "max_bytes": 200
+   },
+   "result": {
+    "path": "long-first-line.txt",
+    "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "encoding": "utf-8",
+    "max_bytes": 200,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 2,
+    "total_bytes": 307,
+    "bytes_read": 200,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": true,
+    "last_line_partial": true,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 200,
+    "next_start_line": 1,
+    "warnings": [
+     "content truncated",
+     "first selected line exceeds max_bytes"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "long-first-line.txt",
+      "start_line": 1,
+      "max_bytes": 400
+     }
+    },
+    "ok": true
+   },
+   "text": "[Partial line 1 of 2; retry the same partial line with read_file(path=\"long-first-line.txt\", start_line=1, max_bytes=400)]\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "name": "first line fits after growing",
+   "cwd": ".",
+   "args": {
+    "path": "long-first-line.txt",
+    "max_bytes": 301
+   },
+   "result": {
+    "path": "long-first-line.txt",
+    "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "encoding": "utf-8",
+    "max_bytes": 301,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 2,
+    "total_bytes": 307,
+    "bytes_read": 300,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 300,
+    "next_start_line": 2,
+    "warnings": [
+     "content truncated"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "long-first-line.txt",
+      "start_line": 2,
+      "max_bytes": 301
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 1-1 of 2; continue with read_file(path=\"long-first-line.txt\", start_line=2, max_bytes=301)]\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "name": "line beyond the 1 MiB ceiling",
+   "cwd": ".",
+   "args": {
+    "path": "huge-line.txt",
+    "max_bytes": 1048576
+   },
+   "result": {
+    "path": "huge-line.txt",
+    "content": {
+     "$sha256": "34bc6ad8178071438d388d4680bc6c236abeb0c88be1cee99a16f921d7d84999",
+     "bytes": 1048576
+    },
+    "encoding": "utf-8",
+    "max_bytes": 1048576,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 1,
+    "total_bytes": 1200000,
+    "bytes_read": 1048576,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": true,
+    "last_line_partial": true,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 1048576,
+    "next_start_line": null,
+    "warnings": [
+     "content truncated",
+     "first selected line exceeds max_bytes"
+    ],
+    "recovery_hint": "This line exceeds the 1 MiB read_file limit. Use exec_command with a format-specific or chunked reader; do not skip to the next line.",
+    "ok": true
+   },
+   "text": {
+    "$sha256": "96ab3e21432fe1783fb9f60a4af917687e4ce9e0e09a26857c91e33de608d705",
+    "bytes": 1048733
+   }
+  },
+  {
+   "name": "huge line with default max_bytes",
+   "cwd": ".",
+   "args": {
+    "path": "huge-line.txt"
+   },
+   "result": {
+    "path": "huge-line.txt",
+    "content": {
+     "$sha256": "b65f5063ad718965c03f5158f7f21ebec3f7cdc32d35f80307d2d36165c13651",
+     "bytes": 131072
+    },
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 1,
+    "total_bytes": 1200000,
+    "bytes_read": 131072,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": true,
+    "last_line_partial": true,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 131072,
+    "next_start_line": 1,
+    "warnings": [
+     "content truncated",
+     "first selected line exceeds max_bytes"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "huge-line.txt",
+      "start_line": 1,
+      "max_bytes": 1048576
+     }
+    },
+    "ok": true
+   },
+   "text": {
+    "$sha256": "887309cb5b2bbba39d5c2eba99c954fc3cb27fe8026be17153dbff76854a99bc",
+    "bytes": 131193
+   }
+  },
+  {
+   "name": "more than 2000 lines",
+   "cwd": ".",
+   "args": {
+    "path": "many-lines.txt"
+   },
+   "result": {
+    "path": "many-lines.txt",
+    "content": {
+     "$sha256": "751372b7205b9e98e022708d263212e842c303a4d56b06a232ad3951a471047d",
+     "bytes": 9999
+    },
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2000,
+    "total_lines": 2500,
+    "total_bytes": 12500,
+    "bytes_read": 9999,
+    "truncated": true,
+    "truncated_by": "lines",
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 2000,
+    "output_bytes": 9999,
+    "next_start_line": 2001,
+    "warnings": [
+     "content truncated"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "many-lines.txt",
+      "start_line": 2001,
+      "max_bytes": 131072
+     }
+    },
+    "ok": true
+   },
+   "text": {
+    "$sha256": "f68e3ef8a0c6709149f512a229a770d321d275971d6739ae836064a804991856",
+    "bytes": 10113
+   }
+  },
+  {
+   "name": "more than 2000 lines, second page",
+   "cwd": ".",
+   "args": {
+    "path": "many-lines.txt",
+    "start_line": 2001
+   },
+   "result": {
+    "path": "many-lines.txt",
+    "content": {
+     "$sha256": "29648043b040c8376b13d8a71c57365cf23d56e9e40a7f9303dd98b60ca10d25",
+     "bytes": 2500
+    },
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 2001,
+    "end_line": 2500,
+    "total_lines": 2500,
+    "total_bytes": 12500,
+    "bytes_read": 2500,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 500,
+    "output_bytes": 2500,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": {
+    "$sha256": "29648043b040c8376b13d8a71c57365cf23d56e9e40a7f9303dd98b60ca10d25",
+    "bytes": 2500
+   }
+  },
+  {
+   "name": "empty file",
+   "cwd": ".",
+   "args": {
+    "path": "empty.txt"
+   },
+   "result": {
+    "path": "empty.txt",
+    "content": "",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 0,
+    "total_lines": 0,
+    "total_bytes": 0,
+    "bytes_read": 0,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 0,
+    "output_bytes": 0,
+    "next_start_line": null,
+    "warnings": [
+     "file is empty"
+    ],
+    "ok": true
+   },
+   "text": "[Empty file: empty.txt]"
+  },
+  {
+   "name": "start_line beyond end",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 9
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 9,
+    "end_line": 5,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 0,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 0,
+    "output_bytes": 0,
+    "next_start_line": null,
+    "warnings": [
+     "start_line is beyond end of file"
+    ],
+    "ok": true
+   },
+   "text": "[No content: start_line 9 is beyond end of file (5 lines).]"
+  },
+  {
+   "name": "start_line one past end",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 6
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 6,
+    "end_line": 5,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 0,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 0,
+    "output_bytes": 0,
+    "next_start_line": null,
+    "warnings": [
+     "start_line is beyond end of file"
+    ],
+    "ok": true
+   },
+   "text": "[No content: start_line 6 is beyond end of file (5 lines).]"
+  },
+  {
+   "name": "crlf line endings",
+   "cwd": ".",
+   "args": {
+    "path": "crlf.txt"
+   },
+   "result": {
+    "path": "crlf.txt",
+    "content": "a\r\nb\r\nc\r\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 3,
+    "total_lines": 3,
+    "total_bytes": 9,
+    "bytes_read": 9,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 3,
+    "output_bytes": 9,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "a\r\nb\r\nc\r\n"
+  },
+  {
+   "name": "crlf range",
+   "cwd": ".",
+   "args": {
+    "path": "crlf.txt",
+    "start_line": 2,
+    "end_line": 2
+   },
+   "result": {
+    "path": "crlf.txt",
+    "content": "b\r\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 2,
+    "end_line": 2,
+    "total_lines": 3,
+    "total_bytes": 9,
+    "bytes_read": 3,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 3,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "[Showing lines 2-2 of 3; requested range complete; more lines exist after this range]\nb\r\n"
+  },
+  {
+   "name": "lone cr line endings",
+   "cwd": ".",
+   "args": {
+    "path": "lone-cr.txt"
+   },
+   "result": {
+    "path": "lone-cr.txt",
+    "content": "a\rb\rc",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 3,
+    "total_lines": 3,
+    "total_bytes": 5,
+    "bytes_read": 5,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 3,
+    "output_bytes": 5,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "a\rb\rc"
+  },
+  {
+   "name": "lone cr range",
+   "cwd": ".",
+   "args": {
+    "path": "lone-cr.txt",
+    "start_line": 2,
+    "max_lines": 1
+   },
+   "result": {
+    "path": "lone-cr.txt",
+    "content": "b\r",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 2,
+    "end_line": 2,
+    "total_lines": 3,
+    "total_bytes": 5,
+    "bytes_read": 2,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 2,
+    "next_start_line": 3,
+    "warnings": [],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "lone-cr.txt",
+      "start_line": 3,
+      "max_bytes": 131072,
+      "max_lines": 1
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 2-2 of 3; continue with read_file(path=\"lone-cr.txt\", start_line=3, max_bytes=131072, max_lines=1)]\nb\r"
+  },
+  {
+   "name": "mixed line endings",
+   "cwd": ".",
+   "args": {
+    "path": "mixed.txt"
+   },
+   "result": {
+    "path": "mixed.txt",
+    "content": "a\nb\r\nc\rd",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 4,
+    "total_lines": 4,
+    "total_bytes": 8,
+    "bytes_read": 8,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 4,
+    "output_bytes": 8,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "a\nb\r\nc\rd"
+  },
+  {
+   "name": "mixed line endings paged",
+   "cwd": ".",
+   "args": {
+    "path": "mixed.txt",
+    "start_line": 2,
+    "max_lines": 2
+   },
+   "result": {
+    "path": "mixed.txt",
+    "content": "b\r\nc\r",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 2,
+    "end_line": 3,
+    "total_lines": 4,
+    "total_bytes": 8,
+    "bytes_read": 5,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 2,
+    "output_bytes": 5,
+    "next_start_line": 4,
+    "warnings": [],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "mixed.txt",
+      "start_line": 4,
+      "max_bytes": 131072,
+      "max_lines": 2
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 2-3 of 4; continue with read_file(path=\"mixed.txt\", start_line=4, max_bytes=131072, max_lines=2)]\nb\r\nc\r"
+  },
+  {
+   "name": "byte order mark is kept",
+   "cwd": ".",
+   "args": {
+    "path": "bom.txt"
+   },
+   "result": {
+    "path": "bom.txt",
+    "content": "﻿with bom\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 1,
+    "total_bytes": 12,
+    "bytes_read": 12,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 1,
+    "output_bytes": 12,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "﻿with bom\n"
+  },
+  {
+   "name": "multibyte text",
+   "cwd": ".",
+   "args": {
+    "path": "cjk.txt"
+   },
+   "result": {
+    "path": "cjk.txt",
+    "content": "第一行漢字\n第二行漢字\n第三行漢字\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 3,
+    "total_lines": 3,
+    "total_bytes": 48,
+    "bytes_read": 48,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 3,
+    "output_bytes": 48,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "第一行漢字\n第二行漢字\n第三行漢字\n"
+  },
+  {
+   "name": "multibyte cut on a line boundary",
+   "cwd": ".",
+   "args": {
+    "path": "cjk.txt",
+    "max_bytes": 20
+   },
+   "result": {
+    "path": "cjk.txt",
+    "content": "第一行漢字",
+    "encoding": "utf-8",
+    "max_bytes": 20,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 3,
+    "total_bytes": 48,
+    "bytes_read": 15,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 15,
+    "next_start_line": 2,
+    "warnings": [
+     "content truncated"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "cjk.txt",
+      "start_line": 2,
+      "max_bytes": 20
+     }
+    },
+    "ok": true
+   },
+   "text": "[Showing lines 1-1 of 3; continue with read_file(path=\"cjk.txt\", start_line=2, max_bytes=20)]\n第一行漢字"
+  },
+  {
+   "name": "multibyte cut inside the first line",
+   "cwd": ".",
+   "args": {
+    "path": "cjk.txt",
+    "max_bytes": 7
+   },
+   "result": {
+    "path": "cjk.txt",
+    "content": "第一",
+    "encoding": "utf-8",
+    "max_bytes": 7,
+    "start_line": 1,
+    "end_line": 1,
+    "total_lines": 3,
+    "total_bytes": 48,
+    "bytes_read": 6,
+    "truncated": true,
+    "truncated_by": "bytes",
+    "first_line_exceeds_limit": true,
+    "last_line_partial": true,
+    "has_more": true,
+    "eof": false,
+    "output_lines": 1,
+    "output_bytes": 6,
+    "next_start_line": 1,
+    "warnings": [
+     "content truncated",
+     "first selected line exceeds max_bytes"
+    ],
+    "next_action": {
+     "tool": "read_file",
+     "arguments": {
+      "path": "cjk.txt",
+      "start_line": 1,
+      "max_bytes": 16
+     }
+    },
+    "ok": true
+   },
+   "text": "[Partial line 1 of 3; retry the same partial line with read_file(path=\"cjk.txt\", start_line=1, max_bytes=16)]\n第一"
+  },
+  {
+   "name": "nested path",
+   "cwd": ".",
+   "args": {
+    "path": "sub/dir/nested.txt"
+   },
+   "result": {
+    "path": "sub/dir/nested.txt",
+    "content": "nested one\nnested two\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 2,
+    "total_bytes": 22,
+    "bytes_read": 22,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 2,
+    "output_bytes": 22,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "nested one\nnested two\n"
+  },
+  {
+   "name": "relative to a default cwd",
+   "cwd": "sub",
+   "args": {
+    "path": "dir/nested.txt"
+   },
+   "result": {
+    "path": "sub/dir/nested.txt",
+    "content": "nested one\nnested two\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 2,
+    "total_bytes": 22,
+    "bytes_read": 22,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 2,
+    "output_bytes": 22,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "nested one\nnested two\n"
+  },
+  {
+   "name": "dot segments are collapsed",
+   "cwd": ".",
+   "args": {
+    "path": "./sub/./dir/nested.txt"
+   },
+   "result": {
+    "path": "sub/dir/nested.txt",
+    "content": "nested one\nnested two\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 2,
+    "total_lines": 2,
+    "total_bytes": 22,
+    "bytes_read": 22,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 2,
+    "output_bytes": 22,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "nested one\nnested two\n"
+  },
+  {
+   "name": "absolute path inside the workspace",
+   "cwd": "sub",
+   "args": {
+    "path": "{ROOT}/hello.txt"
+   },
+   "result": {
+    "path": "hello.txt",
+    "content": "one\ntwo\nthree\nfour\nfive\n",
+    "encoding": "utf-8",
+    "max_bytes": 131072,
+    "start_line": 1,
+    "end_line": 5,
+    "total_lines": 5,
+    "total_bytes": 24,
+    "bytes_read": 24,
+    "truncated": false,
+    "truncated_by": null,
+    "first_line_exceeds_limit": false,
+    "last_line_partial": false,
+    "has_more": false,
+    "eof": true,
+    "output_lines": 5,
+    "output_bytes": 24,
+    "next_start_line": null,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "one\ntwo\nthree\nfour\nfive\n"
+  },
+  {
+   "name": "binary file",
+   "cwd": ".",
+   "args": {
+    "path": "binary.bin"
+   },
+   "failure": {
+    "code": "BINARY_FILE",
+    "message": "Binary file read blocked for text tool.",
+    "category": "validation",
+    "retryable": false,
+    "details": {
+     "retry_hint": "For an image, use view_image; otherwise use a format-specific reader through exec_command."
+    }
+   },
+   "text": "BINARY_FILE: Binary file read blocked for text tool.\nRetry: For an image, use view_image; otherwise use a format-specific reader through exec_command."
+  },
+  {
+   "name": "not utf-8",
+   "cwd": ".",
+   "args": {
+    "path": "latin1.txt"
+   },
+   "failure": {
+    "code": "UNSUPPORTED_ENCODING",
+    "message": "File is not valid utf-8.",
+    "category": "validation",
+    "retryable": false,
+    "details": {
+     "retry_hint": "Use exec_command with a reader for the file's actual encoding; read_file supports UTF-8 only."
+    }
+   },
+   "text": "UNSUPPORTED_ENCODING: File is not valid utf-8.\nRetry: Use exec_command with a reader for the file's actual encoding; read_file supports UTF-8 only."
+  },
+  {
+   "name": "invalid utf-8 after the selected range",
+   "cwd": ".",
+   "args": {
+    "path": "bad-tail.txt",
+    "max_lines": 1
+   },
+   "failure": {
+    "code": "UNSUPPORTED_ENCODING",
+    "message": "File is not valid utf-8.",
+    "category": "validation",
+    "retryable": false,
+    "details": {
+     "retry_hint": "Use exec_command with a reader for the file's actual encoding; read_file supports UTF-8 only."
+    }
+   },
+   "text": "UNSUPPORTED_ENCODING: File is not valid utf-8.\nRetry: Use exec_command with a reader for the file's actual encoding; read_file supports UTF-8 only."
+  },
+  {
+   "name": "directory",
+   "cwd": ".",
+   "args": {
+    "path": "sub"
+   },
+   "failure": {
+    "code": "IS_DIRECTORY",
+    "message": "Path is a directory.",
+    "category": "validation",
+    "retryable": false,
+    "details": {
+     "retry_hint": "Use list_files with this path to find a file, then call read_file."
+    }
+   },
+   "text": "IS_DIRECTORY: Path is a directory.\nRetry: Use list_files with this path to find a file, then call read_file."
+  },
+  {
+   "name": "missing file",
+   "cwd": ".",
+   "args": {
+    "path": "nope.txt"
+   },
+   "failure": {
+    "code": "NOT_FOUND",
+    "message": "Path not found: nope.txt",
+    "category": "not_found",
+    "retryable": false,
+    "details": {
+     "requested_path": "nope.txt",
+     "base": ".",
+     "attempted_path": "nope.txt",
+     "recovery_hint": "Check get_default_cwd or use the path relative to the reported base."
+    }
+   },
+   "text": "NOT_FOUND: Path not found: nope.txt\nCurrent directory (within workspace): .\nAttempted path (within workspace): nope.txt\nRetry: Check get_default_cwd or use the path relative to the reported base."
+  },
+  {
+   "name": "missing file under a default cwd",
+   "cwd": "sub",
+   "args": {
+    "path": "dir/nope.txt"
+   },
+   "failure": {
+    "code": "NOT_FOUND",
+    "message": "Path not found: dir/nope.txt",
+    "category": "not_found",
+    "retryable": false,
+    "details": {
+     "requested_path": "dir/nope.txt",
+     "base": "sub",
+     "attempted_path": "sub/dir/nope.txt",
+     "recovery_hint": "Check get_default_cwd or use the path relative to the reported base."
+    }
+   },
+   "text": "NOT_FOUND: Path not found: dir/nope.txt\nCurrent directory (within workspace): sub\nAttempted path (within workspace): sub/dir/nope.txt\nRetry: Check get_default_cwd or use the path relative to the reported base."
+  },
+  {
+   "name": "parent traversal",
+   "cwd": ".",
+   "args": {
+    "path": "../outside.txt"
+   },
+   "failure": {
+    "code": "PATH_OUTSIDE_WORKSPACE",
+    "message": "Path escapes the configured workspace.",
+    "category": "security",
+    "retryable": false,
+    "details": {}
+   },
+   "text": "PATH_OUTSIDE_WORKSPACE: Path escapes the configured workspace."
+  },
+  {
+   "name": "parent traversal that stays inside",
+   "cwd": "sub",
+   "args": {
+    "path": "../hello.txt"
+   },
+   "failure": {
+    "code": "PATH_OUTSIDE_WORKSPACE",
+    "message": "Path escapes the configured workspace.",
+    "category": "security",
+    "retryable": false,
+    "details": {}
+   },
+   "text": "PATH_OUTSIDE_WORKSPACE: Path escapes the configured workspace."
+  },
+  {
+   "name": "end_line before start_line",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 3,
+    "end_line": 2
+   },
+   "failure": {
+    "code": "INVALID_ARGUMENT",
+    "message": "end_line must be >= start_line.",
+    "category": "validation",
+    "retryable": false,
+    "details": {
+     "retry_hint": "Use an inclusive line range, or omit end_line and set max_lines for paging."
+    }
+   },
+   "text": "INVALID_ARGUMENT: end_line must be >= start_line.\nRetry: Use an inclusive line range, or omit end_line and set max_lines for paging."
+  },
+  {
+   "name": "start_line zero",
+   "cwd": ".",
+   "args": {
+    "path": "hello.txt",
+    "start_line": 0
+   },
+   "failure": {
+    "code": "INVALID_ARGUMENT",
+    "message": "start_line must be >= 1.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "text": "INVALID_ARGUMENT: start_line must be >= 1."
+  }
+ ]
+}

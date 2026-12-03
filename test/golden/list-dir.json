@@ -1,0 +1,414 @@
+{
+ "files": [
+  {
+   "path": "app/main.py",
+   "text": "import os\n\ndef main():\n    print('Hello World')\n    return os.getcwd()\n"
+  },
+  {
+   "path": "app/util/text.py",
+   "text": "def hello(name):\r\n    return f'hello {name}'\r\n"
+  },
+  {
+   "path": "app/notes.md",
+   "text": "# Notes\nHello again\nnothing here\nHELLO LOUD\n"
+  },
+  {
+   "path": "docs/guide.md",
+   "text": "Guide\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx hello tail\nshort hello\n"
+  },
+  {
+   "path": "docs/data.bin",
+   "base64": "aGVsbG8AYmluYXJ5"
+  },
+  {
+   "path": "docs/latin1.txt",
+   "base64": "aGVsbG8gY2Fm6Qo="
+  },
+  {
+   "path": "docs/.hidden/secret.md",
+   "text": "hello hidden\n"
+  },
+  {
+   "path": "docs/node_modules/pkg/index.js",
+   "text": "hello dependency\n"
+  }
+ ],
+ "cases": [
+  {
+   "name": "the workspace root",
+   "cwd": ".",
+   "args": {},
+   "result": {
+    "path": ".",
+    "entries": [
+     {
+      "name": "app",
+      "path": "app",
+      "absolute_path": "{ROOT}\\app",
+      "type": "directory",
+      "size_bytes": 0,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "docs",
+      "path": "docs",
+      "absolute_path": "{ROOT}\\docs",
+      "type": "directory",
+      "size_bytes": 0,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app [directory]\n{ROOT}\\docs [directory]"
+  },
+  {
+   "name": "a directory with files",
+   "cwd": ".",
+   "args": {
+    "path": "docs"
+   },
+   "result": {
+    "path": "docs",
+    "entries": [
+     {
+      "name": "data.bin",
+      "path": "docs/data.bin",
+      "absolute_path": "{ROOT}\\docs\\data.bin",
+      "type": "file",
+      "size_bytes": 12,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "guide.md",
+      "path": "docs/guide.md",
+      "absolute_path": "{ROOT}\\docs\\guide.md",
+      "type": "file",
+      "size_bytes": 630,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "latin1.txt",
+      "path": "docs/latin1.txt",
+      "absolute_path": "{ROOT}\\docs\\latin1.txt",
+      "type": "file",
+      "size_bytes": 11,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\docs\\data.bin [file]\n{ROOT}\\docs\\guide.md [file]\n{ROOT}\\docs\\latin1.txt [file]"
+  },
+  {
+   "name": "files and a subdirectory",
+   "cwd": ".",
+   "args": {
+    "path": "app"
+   },
+   "result": {
+    "path": "app",
+    "entries": [
+     {
+      "name": "main.py",
+      "path": "app/main.py",
+      "absolute_path": "{ROOT}\\app\\main.py",
+      "type": "file",
+      "size_bytes": 71,
+      "modified": "2026-12-02T06:35:14.511264Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "notes.md",
+      "path": "app/notes.md",
+      "absolute_path": "{ROOT}\\app\\notes.md",
+      "type": "file",
+      "size_bytes": 44,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "util",
+      "path": "app/util",
+      "absolute_path": "{ROOT}\\app\\util",
+      "type": "directory",
+      "size_bytes": 0,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py [file]\n{ROOT}\\app\\notes.md [file]\n{ROOT}\\app\\util [directory]"
+  },
+  {
+   "name": "hidden entries included",
+   "cwd": ".",
+   "args": {
+    "path": "docs",
+    "include_hidden": true
+   },
+   "result": {
+    "path": "docs",
+    "entries": [
+     {
+      "name": ".hidden",
+      "path": "docs/.hidden",
+      "absolute_path": "{ROOT}\\docs\\.hidden",
+      "type": "directory",
+      "size_bytes": 0,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": true,
+      "is_ignored": false
+     },
+     {
+      "name": "data.bin",
+      "path": "docs/data.bin",
+      "absolute_path": "{ROOT}\\docs\\data.bin",
+      "type": "file",
+      "size_bytes": 12,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "guide.md",
+      "path": "docs/guide.md",
+      "absolute_path": "{ROOT}\\docs\\guide.md",
+      "type": "file",
+      "size_bytes": 630,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "latin1.txt",
+      "path": "docs/latin1.txt",
+      "absolute_path": "{ROOT}\\docs\\latin1.txt",
+      "type": "file",
+      "size_bytes": 11,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\docs\\.hidden [directory]\n{ROOT}\\docs\\data.bin [file]\n{ROOT}\\docs\\guide.md [file]\n{ROOT}\\docs\\latin1.txt [file]"
+  },
+  {
+   "name": "dependency directories included",
+   "cwd": ".",
+   "args": {
+    "path": "docs",
+    "include_ignored": true
+   },
+   "result": {
+    "path": "docs",
+    "entries": [
+     {
+      "name": "data.bin",
+      "path": "docs/data.bin",
+      "absolute_path": "{ROOT}\\docs\\data.bin",
+      "type": "file",
+      "size_bytes": 12,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "guide.md",
+      "path": "docs/guide.md",
+      "absolute_path": "{ROOT}\\docs\\guide.md",
+      "type": "file",
+      "size_bytes": 630,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "latin1.txt",
+      "path": "docs/latin1.txt",
+      "absolute_path": "{ROOT}\\docs\\latin1.txt",
+      "type": "file",
+      "size_bytes": 11,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "node_modules",
+      "path": "docs/node_modules",
+      "absolute_path": "{ROOT}\\docs\\node_modules",
+      "type": "directory",
+      "size_bytes": 0,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\docs\\data.bin [file]\n{ROOT}\\docs\\guide.md [file]\n{ROOT}\\docs\\latin1.txt [file]\n{ROOT}\\docs\\node_modules [directory]"
+  },
+  {
+   "name": "sorted by type",
+   "cwd": ".",
+   "args": {
+    "path": "app",
+    "sort": "type"
+   },
+   "result": {
+    "path": "app",
+    "entries": [
+     {
+      "name": "util",
+      "path": "app/util",
+      "absolute_path": "{ROOT}\\app\\util",
+      "type": "directory",
+      "size_bytes": 0,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "main.py",
+      "path": "app/main.py",
+      "absolute_path": "{ROOT}\\app\\main.py",
+      "type": "file",
+      "size_bytes": 71,
+      "modified": "2026-12-02T06:35:14.511264Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "notes.md",
+      "path": "app/notes.md",
+      "absolute_path": "{ROOT}\\app\\notes.md",
+      "type": "file",
+      "size_bytes": 44,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\util [directory]\n{ROOT}\\app\\main.py [file]\n{ROOT}\\app\\notes.md [file]"
+  },
+  {
+   "name": "entry limit",
+   "cwd": ".",
+   "args": {
+    "path": "docs",
+    "max_entries": 2
+   },
+   "result": {
+    "path": "docs",
+    "entries": [
+     {
+      "name": "data.bin",
+      "path": "docs/data.bin",
+      "absolute_path": "{ROOT}\\docs\\data.bin",
+      "type": "file",
+      "size_bytes": 12,
+      "modified": "2026-12-02T06:35:14.513132Z",
+      "is_hidden": false,
+      "is_ignored": false
+     },
+     {
+      "name": "guide.md",
+      "path": "docs/guide.md",
+      "absolute_path": "{ROOT}\\docs\\guide.md",
+      "type": "file",
+      "size_bytes": 630,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": true,
+    "warnings": [
+     "entry limit reached"
+    ],
+    "ok": true
+   },
+   "text": "{ROOT}\\docs\\data.bin [file]\n{ROOT}\\docs\\guide.md [file]\n… results truncated; narrow the path/patterns or raise the entry limit."
+  },
+  {
+   "name": "relative to a default cwd",
+   "cwd": "app",
+   "args": {
+    "path": "util"
+   },
+   "result": {
+    "path": "app/util",
+    "entries": [
+     {
+      "name": "text.py",
+      "path": "app/util/text.py",
+      "absolute_path": "{ROOT}\\app\\util\\text.py",
+      "type": "file",
+      "size_bytes": 46,
+      "modified": "2026-12-02T06:35:14.512144Z",
+      "is_hidden": false,
+      "is_ignored": false
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\util\\text.py [file]"
+  },
+  {
+   "name": "path is a file",
+   "cwd": ".",
+   "args": {
+    "path": "app/main.py"
+   },
+   "failure": {
+    "code": "NOT_A_DIRECTORY",
+    "message": "Path is not a directory.",
+    "category": "validation"
+   }
+  },
+  {
+   "name": "path is missing",
+   "cwd": ".",
+   "args": {
+    "path": "nowhere"
+   },
+   "failure": {
+    "code": "NOT_FOUND",
+    "message": "Path not found: nowhere",
+    "category": "not_found"
+   }
+  }
+ ]
+}

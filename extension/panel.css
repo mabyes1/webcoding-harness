@@ -1,0 +1,142 @@
+/* Same palette as the status page it frames (the earlier CODING MCP console look). */
+:root {
+  color-scheme: light dark;
+  --bg: #eef2f7;
+  --fg: #111827;
+  --muted: #596673;
+  --line: rgba(17,24,39,.13);
+  --line-strong: rgba(17,24,39,.20);
+  --glass: rgba(255,255,255,.55);
+  --glass-hi: rgba(255,255,255,.80);
+  --good: #159a6f;
+  --card-top: rgba(255,255,255,.88);
+  --card-end: rgba(255,255,255,.46);
+  --card-edge: rgba(255,255,255,.95);
+  --card-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.07);
+  --attention-line: rgba(167,101,0,.34);
+}
+/* Dark follows the system unless the status page's theme button picked one (data-theme on <html>). */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1b1c1d;
+  --fg: #f1f5f9;
+  --muted: #a7b2bd;
+  --line: rgba(255,255,255,.13);
+  --line-strong: rgba(255,255,255,.42);
+  --glass: rgba(255,255,255,.07);
+  --glass-hi: rgba(255,255,255,.34);
+  --good: #62d6a6;
+  --card-top: rgba(255,255,255,.10);
+  --card-end: rgba(255,255,255,.025);
+  --card-edge: rgba(255,255,255,.17);
+  --card-shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28);
+  --attention-line: rgba(255,210,122,.30);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #1b1c1d;
+    --fg: #f1f5f9;
+    --muted: #a7b2bd;
+    --line: rgba(255,255,255,.13);
+    --line-strong: rgba(255,255,255,.42);
+    --glass: rgba(255,255,255,.07);
+    --glass-hi: rgba(255,255,255,.34);
+    --good: #62d6a6;
+    --card-top: rgba(255,255,255,.10);
+    --card-end: rgba(255,255,255,.025);
+    --card-edge: rgba(255,255,255,.17);
+    --card-shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28);
+    --attention-line: rgba(255,210,122,.30);
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.5 "Segoe UI", "Microsoft JhengHei UI", "Noto Sans TC", system-ui, sans-serif;
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+iframe {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
+#pairing {
+  margin: 12px 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--attention-line);
+  border-radius: 14px;
+  background: linear-gradient(150deg, var(--card-top), var(--card-end));
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--card-edge);
+  font-size: 12px;
+  line-height: 1.65;
+}
+#pairing p {
+  margin: 0;
+  color: var(--fg);
+}
+#pairing button {
+  margin-top: 10px;
+}
+[hidden] {
+  display: none !important;
+}
+section {
+  padding: 24px 16px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+input {
+  width: 90px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: 0;
+}
+input:focus {
+  border-color: var(--good);
+  box-shadow: 0 0 0 3px rgba(21,154,111,.08);
+}
+button {
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--line-strong);
+  background: var(--glass);
+}
+button:focus-visible {
+  outline: 2px solid var(--good);
+  outline-offset: 2px;
+}

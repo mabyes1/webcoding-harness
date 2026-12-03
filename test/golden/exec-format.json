@@ -1,0 +1,2813 @@
+{
+ "cases": [
+  {
+   "name": "short output, exit 0",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "hello\nworld\n",
+     "exit": 0
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "hello\nworld\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 3,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 12,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 12,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 12,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nhello\nworld\n"
+    }
+   ]
+  },
+  {
+   "name": "stderr only, exit 2",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stderr": "bad thing\n",
+     "exit": 2
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 2,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "",
+      "stderr": "bad thing\n",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 2,
+      "stdout_output_bytes": 0,
+      "stderr_output_bytes": 10,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 0,
+      "stderr_total_bytes": 10,
+      "cursor": {
+       "stdout": 0,
+       "stderr": 10
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 2 | 1234 ms\nstderr:\nbad thing\n"
+    }
+   ]
+  },
+  {
+   "name": "both streams",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "out\n",
+     "stderr": "err\n",
+     "exit": 1
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 1,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "out\n",
+      "stderr": "err\n",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 2,
+      "stdout_output_bytes": 4,
+      "stderr_output_bytes": 4,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 4,
+      "stderr_total_bytes": 4,
+      "cursor": {
+       "stdout": 4,
+       "stderr": 4
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 1 | 1234 ms\nout\n\nstderr:\nerr\n"
+    }
+   ]
+  },
+  {
+   "name": "no output at all",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "exit": 0
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 0,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 0,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 0,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms"
+    }
+   ]
+  },
+  {
+   "name": "still running",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "started\n"
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "started\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 8,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 8,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 8,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 8,
+         "stderr": 0
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nstarted\n\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    }
+   ]
+  },
+  {
+   "name": "no trailing newline",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "partial line",
+     "exit": 0
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "partial line",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 12,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 12,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 12,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\npartial line"
+    }
+   ]
+  },
+  {
+   "name": "crlf output",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "a\r\nb\r\n",
+     "exit": 0
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "a\r\nb\r\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 3,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 6,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 6,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 6,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\na\r\nb\r\n"
+    }
+   ]
+  },
+  {
+   "name": "more than twenty lines",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30",
+      "stderr": "",
+      "stdout_truncated": true,
+      "stderr_truncated": false,
+      "stdout_truncated_by": "lines",
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 20,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 159,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by lines"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "more than twenty lines, still running",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n"
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30",
+      "stderr": "",
+      "stdout_truncated": true,
+      "stderr_truncated": false,
+      "stdout_truncated_by": "lines",
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 20,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 159,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by lines"
+      ],
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 231,
+         "stderr": 0
+        }
+       }
+      },
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ]
+     },
+     "text": "Status: running | 1234 ms\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000).\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "both streams cut",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "stderr": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30",
+      "stderr": "line 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30",
+      "stdout_truncated": true,
+      "stderr_truncated": true,
+      "stdout_truncated_by": "lines",
+      "stderr_truncated_by": "lines",
+      "stdout_output_lines": 20,
+      "stderr_output_lines": 20,
+      "stdout_output_bytes": 159,
+      "stderr_output_bytes": 159,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 231,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 231
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by lines",
+       "stderr truncated from tail by lines"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout",
+       "stderr"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       },
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stderr",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nstderr:\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0).\nstderr output truncated; continue with read_output(output_ref=\"session:S1:stderr\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "only stderr cut",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "ok\n",
+     "stderr": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 1
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 1,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "ok\n",
+      "stderr": "line 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30",
+      "stdout_truncated": false,
+      "stderr_truncated": true,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": "lines",
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 20,
+      "stdout_output_bytes": 3,
+      "stderr_output_bytes": 159,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 3,
+      "stderr_total_bytes": 231,
+      "cursor": {
+       "stdout": 3,
+       "stderr": 231
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stderr truncated from tail by lines"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stderr",
+      "output_stream": "stderr",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stderr"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stderr",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stderr",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 1 | 1234 ms\nok\n\nstderr:\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nstderr output truncated; continue with read_output(output_ref=\"session:S1:stderr\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "tail_lines five",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "tail_lines": 5
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 26\nline 27\nline 28\nline 29\nline 30",
+      "stderr": "",
+      "stdout_truncated": true,
+      "stderr_truncated": false,
+      "stdout_truncated_by": "lines",
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 5,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 39,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by lines"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 26\nline 27\nline 28\nline 29\nline 30\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "tail_lines large enough",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "tail_lines": 100
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 31,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 231,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n"
+    }
+   ]
+  },
+  {
+   "name": "byte limit between lines",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "tail_lines": 100,
+      "max_output_bytes": 40
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 26\nline 27\nline 28\nline 29\nline 30",
+      "stderr": "",
+      "stdout_truncated": true,
+      "stderr_truncated": false,
+      "stdout_truncated_by": "bytes",
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 5,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 39,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by bytes"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 26\nline 27\nline 28\nline 29\nline 30\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "byte limit inside the last line",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "max_output_bytes": 10
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "xxxxxxxxxx",
+      "stderr": "",
+      "stdout_truncated": true,
+      "stderr_truncated": false,
+      "stdout_truncated_by": "bytes",
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 10,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 101,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 101,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by bytes"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nxxxxxxxxxx\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "byte limit inside a multibyte line",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "繁體中文繁體中文\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "max_output_bytes": 10
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "體中文",
+      "stderr": "",
+      "stdout_truncated": true,
+      "stderr_truncated": false,
+      "stdout_truncated_by": "bytes",
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 9,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 25,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 25,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by bytes"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\n體中文\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "output_mode none",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "hello\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "output_mode": "none"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 0,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 6,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 6,
+       "stderr": 0
+      },
+      "output_mode": "none",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms"
+    }
+   ]
+  },
+  {
+   "name": "output_mode summary",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "one\ntwo\n",
+     "stderr": "warn\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "output_mode": "summary"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 8,
+      "stderr_total_bytes": 5,
+      "cursor": {
+       "stdout": 8,
+       "stderr": 5
+      },
+      "output_mode": "summary",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 6 lines | tail: 'warn'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nexit 0 | 1.2s | 6 lines | tail: 'warn'"
+    }
+   ]
+  },
+  {
+   "name": "output_mode full",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "output_mode": "full",
+      "tail_lines": 1000
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 31,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 231,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "full",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n"
+    }
+   ]
+  },
+  {
+   "name": "output_mode tail",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "output_mode": "tail",
+      "tail_lines": 3
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 28\nline 29\nline 30",
+      "stderr": "",
+      "stdout_truncated": true,
+      "stderr_truncated": false,
+      "stdout_truncated_by": "lines",
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 3,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 23,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "tail",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout truncated from tail by lines"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 28\nline 29\nline 30\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "verbosity summary",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "building\ndone in 3s\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "verbosity": "summary"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 20,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 20,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 3 lines | tail: 'done in 3s'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nexit 0 | 1.2s | 3 lines | tail: 'done in 3s'"
+    }
+   ]
+  },
+  {
+   "name": "verbosity summary, running",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "building\n"
+    },
+    {
+     "call": {
+      "verbosity": "summary"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 9,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 9,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 9,
+         "stderr": 0
+        }
+       }
+      },
+      "summary": "running | 1.2s | 2 lines | tail: 'building'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      }
+     },
+     "text": "Status: running | 1234 ms\nrunning | 1.2s | 2 lines | tail: 'building'\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    }
+   ]
+  },
+  {
+   "name": "verbosity summary, quoted tail",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "it's done\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "verbosity": "summary"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 10,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 10,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 2 lines | tail: \"it's done\"",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nexit 0 | 1.2s | 2 lines | tail: \"it's done\""
+    }
+   ]
+  },
+  {
+   "name": "verbosity summary, long tail",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "verbosity": "summary"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 201,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 201,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 2 lines | tail: 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nexit 0 | 1.2s | 2 lines | tail: 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...'"
+    }
+   ]
+  },
+  {
+   "name": "verbosity preview",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "one\ntwo\n",
+     "stderr": "warn\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "verbosity": "preview"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 8,
+      "stderr_total_bytes": 5,
+      "cursor": {
+       "stdout": 8,
+       "stderr": 5
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 6 lines | tail: 'warn'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "preview": "--- stdout ---\none\ntwo\n\n--- stderr ---\nwarn\n",
+      "preview_truncated": false
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\n--- stdout ---\none\ntwo\n\n--- stderr ---\nwarn\n"
+    }
+   ]
+  },
+  {
+   "name": "verbosity preview, cut",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "verbosity": "preview",
+      "tail_lines": 1000,
+      "preview_bytes": 80
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 31 lines | tail: 'line 30'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "preview": "--- stdout ---\nline 1\nline \n... output truncated ...\n27\nline 28\nline 29\nline 30\n",
+      "preview_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\n--- stdout ---\nline 1\nline \n... output truncated ...\n27\nline 28\nline 29\nline 30\n\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "verbosity preview, tiny",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "verbosity": "preview",
+      "tail_lines": 1000,
+      "preview_bytes": 20
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 31 lines | tail: 'line 30'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "preview": "--- stdout ---\nline ",
+      "preview_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\n--- stdout ---\nline \nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    }
+   ]
+  },
+  {
+   "name": "verbosity full",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "one\n",
+     "exit": 0
+    },
+    {
+     "call": {
+      "verbosity": "full"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "one\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 4,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 4,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 4,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "summary": "exit 0 | 1.2s | 2 lines | tail: 'one'",
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\none\n"
+    }
+   ]
+  },
+  {
+   "name": "timed out",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "working\n",
+     "exit": 1,
+     "timed_out": true
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "timeout",
+      "exit_code": 1,
+      "signal": null,
+      "timed_out": true,
+      "stdout": "working\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 8,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 8,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 8,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: timeout | exit code 1 | timed out | 1234 ms\nworking\n"
+    }
+   ]
+  },
+  {
+   "name": "stopped by a signal",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "working\n",
+     "exit": 1,
+     "signal": "SIGTERM"
+    },
+    {
+     "call": {}
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "terminated",
+      "exit_code": 1,
+      "signal": "SIGTERM",
+      "timed_out": false,
+      "stdout": "working\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 8,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 8,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 8,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: terminated | exit code 1 | signal SIGTERM | 1234 ms\nworking\n"
+    }
+   ]
+  },
+  {
+   "name": "each call returns only what is new",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "first\n"
+    },
+    {
+     "call": {}
+    },
+    {
+     "call": {}
+    },
+    {
+     "stdout": "second\n",
+     "stderr": "oops\n"
+    },
+    {
+     "call": {}
+    },
+    {
+     "stdout": "third\n",
+     "exit": 0
+    },
+    {
+     "call": {}
+    },
+    {
+     "call": {
+      "output_mode": "full"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "first\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 6,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 6,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 6,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 6,
+         "stderr": 0
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nfirst\n\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 0,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 6,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 6,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 6,
+         "stderr": 0
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "second\n",
+      "stderr": "oops\n",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 2,
+      "stdout_output_bytes": 7,
+      "stderr_output_bytes": 5,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 13,
+      "stderr_total_bytes": 5,
+      "cursor": {
+       "stdout": 13,
+       "stderr": 5
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 13,
+         "stderr": 5
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nsecond\n\nstderr:\noops\n\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "third\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 6,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 19,
+      "stderr_total_bytes": 5,
+      "cursor": {
+       "stdout": 19,
+       "stderr": 5
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nthird\n"
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "first\nsecond\nthird\n",
+      "stderr": "oops\n",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 4,
+      "stderr_output_lines": 2,
+      "stdout_output_bytes": 19,
+      "stderr_output_bytes": 5,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 19,
+      "stderr_total_bytes": 5,
+      "cursor": {
+       "stdout": 19,
+       "stderr": 5
+      },
+      "output_mode": "full",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nfirst\nsecond\nthird\n\nstderr:\noops\n"
+    }
+   ]
+  },
+  {
+   "name": "an explicit cursor does not move the remembered one",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "first\nsecond\n"
+    },
+    {
+     "call": {
+      "after_cursor": {
+       "stdout": 6,
+       "stderr": 0
+      }
+     }
+    },
+    {
+     "call": {
+      "after_cursor": {
+       "stdout": 6,
+       "stderr": 0
+      }
+     }
+    },
+    {
+     "call": {}
+    },
+    {
+     "call": {
+      "after_cursor": {
+       "stdout": 999,
+       "stderr": 0
+      }
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "second\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 7,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 13,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 13,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 13,
+         "stderr": 0
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nsecond\n\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "second\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 2,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 7,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 13,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 13,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 13,
+         "stderr": 0
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nsecond\n\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "first\nsecond\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 3,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 13,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 13,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 13,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 13,
+         "stderr": 0
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nfirst\nsecond\n\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "running",
+      "exit_code": null,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 1,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 0,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 0,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 13,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 13,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": false,
+      "ok": true,
+      "elapsed_ms": 1234,
+      "next_action": {
+       "tool": "write_stdin",
+       "arguments": {
+        "session_id": "S1",
+        "chars": "",
+        "yield_time_ms": 10000,
+        "output_mode": "delta",
+        "after_cursor": {
+         "stdout": 13,
+         "stderr": 0
+        }
+       }
+      }
+     },
+     "text": "Status: running | 1234 ms\nSession still running; poll with write_stdin(session_id=\"S1\", chars=\"\", yield_time_ms=10000)."
+    }
+   ]
+  },
+  {
+   "name": "output older than the buffer is dropped",
+   "buffer_limit": 40,
+   "steps": [
+    {
+     "stdout": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+     "exit": 0
+    },
+    {
+     "call": {}
+    },
+    {
+     "call": {
+      "after_cursor": {
+       "stdout": 0,
+       "stderr": 0
+      }
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stdout"
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stdout",
+      "offset": 250,
+      "limit": 10
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 26\nline 27\nline 28\nline 29\nline 30\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 6,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 40,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 191,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 191,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout cursor skipped dropped bytes"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 26\nline 27\nline 28\nline 29\nline 30\n\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    },
+    {
+     "result": {
+      "session_id": "S1",
+      "status": "exited",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "stdout": "line 26\nline 27\nline 28\nline 29\nline 30\n",
+      "stderr": "",
+      "stdout_truncated": false,
+      "stderr_truncated": false,
+      "stdout_truncated_by": null,
+      "stderr_truncated_by": null,
+      "stdout_output_lines": 6,
+      "stderr_output_lines": 1,
+      "stdout_output_bytes": 40,
+      "stderr_output_bytes": 0,
+      "stdout_dropped_bytes": 191,
+      "stderr_dropped_bytes": 0,
+      "stdout_omitted_bytes": 191,
+      "stderr_omitted_bytes": 0,
+      "stdout_total_bytes": 231,
+      "stderr_total_bytes": 0,
+      "cursor": {
+       "stdout": 231,
+       "stderr": 0
+      },
+      "output_mode": "delta",
+      "truncated": true,
+      "ok": true,
+      "warnings": [
+       "stdout cursor skipped dropped bytes"
+      ],
+      "elapsed_ms": 1234,
+      "output_ref": "session:S1:stdout",
+      "output_stream": "stdout",
+      "output_refs": {
+       "stdout": "session:S1:stdout",
+       "stderr": "session:S1:stderr"
+      },
+      "output_truncated": true,
+      "truncated_output_streams": [
+       "stdout"
+      ],
+      "next_actions": [
+       {
+        "tool": "read_output",
+        "arguments": {
+         "output_ref": "session:S1:stdout",
+         "offset": 0,
+         "limit": 4096
+        }
+       }
+      ],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 0,
+        "limit": 4096
+       }
+      }
+     },
+     "text": "Status: exited | exit code 0 | 1234 ms\nline 26\nline 27\nline 28\nline 29\nline 30\n\nstdout output truncated; continue with read_output(output_ref=\"session:S1:stdout\", offset=0)."
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:stdout",
+      "stream_output_ref": "session:S1:stdout",
+      "stream": "stdout",
+      "offset": 191,
+      "requested_offset": 0,
+      "limit": 4096,
+      "content": "line 26\nline 27\nline 28\nline 29\nline 30\n",
+      "next_offset": null,
+      "total_retained_bytes": 40,
+      "retained_start_offset": 191,
+      "total_stream_bytes": 231,
+      "stdout_dropped_bytes": 191,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 191,
+      "omitted_bytes": 191,
+      "truncated": false,
+      "ok": true,
+      "warnings": [
+       "stdout offset skipped dropped bytes",
+       "older stdout output was dropped from the rolling session buffer"
+      ]
+     },
+     "text": "line 26\nline 27\nline 28\nline 29\nline 30\n"
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:stdout",
+      "stream_output_ref": "session:S1:stdout",
+      "stream": "stdout",
+      "offset": 250,
+      "requested_offset": 250,
+      "limit": 10,
+      "content": "",
+      "next_offset": null,
+      "total_retained_bytes": 40,
+      "retained_start_offset": 191,
+      "total_stream_bytes": 231,
+      "stdout_dropped_bytes": 191,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 191,
+      "omitted_bytes": 0,
+      "truncated": false,
+      "ok": true,
+      "warnings": [
+       "older stdout output was dropped from the rolling session buffer"
+      ]
+     },
+     "text": ""
+    }
+   ]
+  },
+  {
+   "name": "reading retained output page by page",
+   "buffer_limit": null,
+   "steps": [
+    {
+     "stdout": "0123456789abcdefghij",
+     "stderr": "E",
+     "exit": 0
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stdout",
+      "limit": 8
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stdout",
+      "offset": 8,
+      "limit": 8
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stdout",
+      "offset": 16,
+      "limit": 8
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stdout",
+      "offset": 99
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stderr"
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:full"
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:full",
+      "stream": "stderr"
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:S1:stdout",
+      "stream": "stderr"
+     }
+    },
+    {
+     "read": {
+      "output_ref": "S1"
+     }
+    },
+    {
+     "read": {
+      "output_ref": "session:nope:stdout"
+     }
+    }
+   ],
+   "answers": [
+    {
+     "result": {
+      "output_ref": "session:S1:stdout",
+      "stream_output_ref": "session:S1:stdout",
+      "stream": "stdout",
+      "offset": 0,
+      "requested_offset": 0,
+      "limit": 8,
+      "content": "01234567",
+      "next_offset": 8,
+      "total_retained_bytes": 20,
+      "retained_start_offset": 0,
+      "total_stream_bytes": 20,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 0,
+      "omitted_bytes": 0,
+      "truncated": true,
+      "ok": true,
+      "warnings": [],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 8,
+        "limit": 8
+       }
+      }
+     },
+     "text": "01234567\n[more: read_output(output_ref=\"session:S1:stdout\", offset=8, limit=8)]"
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:stdout",
+      "stream_output_ref": "session:S1:stdout",
+      "stream": "stdout",
+      "offset": 8,
+      "requested_offset": 8,
+      "limit": 8,
+      "content": "89abcdef",
+      "next_offset": 16,
+      "total_retained_bytes": 20,
+      "retained_start_offset": 0,
+      "total_stream_bytes": 20,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 0,
+      "omitted_bytes": 0,
+      "truncated": true,
+      "ok": true,
+      "warnings": [],
+      "next_action": {
+       "tool": "read_output",
+       "arguments": {
+        "output_ref": "session:S1:stdout",
+        "offset": 16,
+        "limit": 8
+       }
+      }
+     },
+     "text": "89abcdef\n[more: read_output(output_ref=\"session:S1:stdout\", offset=16, limit=8)]"
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:stdout",
+      "stream_output_ref": "session:S1:stdout",
+      "stream": "stdout",
+      "offset": 16,
+      "requested_offset": 16,
+      "limit": 8,
+      "content": "ghij",
+      "next_offset": null,
+      "total_retained_bytes": 20,
+      "retained_start_offset": 0,
+      "total_stream_bytes": 20,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 0,
+      "omitted_bytes": 0,
+      "truncated": false,
+      "ok": true,
+      "warnings": []
+     },
+     "text": "ghij"
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:stdout",
+      "stream_output_ref": "session:S1:stdout",
+      "stream": "stdout",
+      "offset": 99,
+      "requested_offset": 99,
+      "limit": 4096,
+      "content": "",
+      "next_offset": null,
+      "total_retained_bytes": 20,
+      "retained_start_offset": 0,
+      "total_stream_bytes": 20,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 0,
+      "omitted_bytes": 0,
+      "truncated": false,
+      "ok": true,
+      "warnings": []
+     },
+     "text": ""
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:stderr",
+      "stream_output_ref": "session:S1:stderr",
+      "stream": "stderr",
+      "offset": 0,
+      "requested_offset": 0,
+      "limit": 4096,
+      "content": "E",
+      "next_offset": null,
+      "total_retained_bytes": 1,
+      "retained_start_offset": 0,
+      "total_stream_bytes": 1,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 0,
+      "omitted_bytes": 0,
+      "truncated": false,
+      "ok": true,
+      "warnings": []
+     },
+     "text": "E"
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:full",
+      "stream_output_ref": "session:S1:stdout",
+      "stream": "stdout",
+      "offset": 0,
+      "requested_offset": 0,
+      "limit": 4096,
+      "content": "0123456789abcdefghij",
+      "next_offset": null,
+      "total_retained_bytes": 20,
+      "retained_start_offset": 0,
+      "total_stream_bytes": 20,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 0,
+      "omitted_bytes": 0,
+      "truncated": false,
+      "ok": true,
+      "warnings": [
+       "legacy full output_ref defaults to stdout; use output_refs for stable stream paging"
+      ]
+     },
+     "text": "0123456789abcdefghij"
+    },
+    {
+     "result": {
+      "output_ref": "session:S1:full",
+      "stream_output_ref": "session:S1:stderr",
+      "stream": "stderr",
+      "offset": 0,
+      "requested_offset": 0,
+      "limit": 4096,
+      "content": "E",
+      "next_offset": null,
+      "total_retained_bytes": 1,
+      "retained_start_offset": 0,
+      "total_stream_bytes": 1,
+      "stdout_dropped_bytes": 0,
+      "stderr_dropped_bytes": 0,
+      "stream_dropped_bytes": 0,
+      "omitted_bytes": 0,
+      "truncated": false,
+      "ok": true,
+      "warnings": [
+       "legacy full output_ref defaults to stdout; use output_refs for stable stream paging"
+      ]
+     },
+     "text": "E"
+    },
+    {
+     "failure": {
+      "code": "INVALID_ARGUMENT",
+      "message": "stream does not match output_ref.",
+      "category": "validation"
+     }
+    },
+    {
+     "failure": {
+      "code": "INVALID_ARGUMENT",
+      "message": "output_ref must look like session:<id>:stdout or session:<id>:stderr.",
+      "category": "validation"
+     }
+    },
+    {
+     "failure": {
+      "code": "SESSION_NOT_FOUND",
+      "message": "Output session not found.",
+      "category": "runtime"
+     }
+    }
+   ]
+  }
+ ]
+}

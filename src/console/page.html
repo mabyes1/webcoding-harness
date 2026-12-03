@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebCoding Harness</title>
+<script>
+  // Before anything is drawn, so a chosen theme does not flash the other one first.
+  try { const theme = localStorage.getItem("theme"); if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme; } catch (_) {}
+</script>
+<style>
+  /* The look of the earlier CODING MCP console: frosted glass, Consolas labels, pill badges.
+     Greys close to the chat sites beside the panel, entries as glass cards, no colour in the backdrop. */
+  :root {
+    color-scheme: light dark;
+    --bg: #eef2f7;
+    --fg: #111827;
+    --muted: #596673;
+    --muted-2: #74808b;
+    --glass: rgba(255,255,255,.55);
+    --glass-hi: rgba(255,255,255,.80);
+    --glass-mid: rgba(255,255,255,.42);
+    --glass-low: rgba(255,255,255,.18);
+    --line: rgba(17,24,39,.13);
+    --line-strong: rgba(17,24,39,.20);
+    --good: #159a6f;
+    --warn: #a76500;
+    --bad: #c43d4d;
+    --start: #2f7fbd;
+    --chatgpt: #159a6f;
+    --gemini: #3b82f6;
+    --claude: #c26d3a;
+    --other: #74808b;
+    --shadow: 0 12px 34px rgba(15,23,42,.10);
+    --backdrop-hi: rgba(255,255,255,.95);
+    --backdrop-lo: rgba(100,116,139,.16);
+    --card-top: rgba(255,255,255,.88);
+    --card-mid: rgba(255,255,255,.62);
+    --card-end: rgba(255,255,255,.46);
+    --card-edge: rgba(255,255,255,.95);
+    --card-line: rgba(15,23,42,.07);
+    --card-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.07);
+    --card-streak: rgba(255,255,255,.55);
+    --attention-line: rgba(167,101,0,.34);
+  }
+  /* Dark follows the system unless the theme button picked light or dark (data-theme on <html>). */
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1b1c1d;
+    --fg: #f1f5f9;
+    --muted: #a7b2bd;
+    --muted-2: #83909c;
+    --glass: rgba(255,255,255,.07);
+    --glass-hi: rgba(255,255,255,.34);
+    --glass-mid: rgba(255,255,255,.13);
+    --glass-low: rgba(255,255,255,.025);
+    --line: rgba(255,255,255,.13);
+    --line-strong: rgba(255,255,255,.42);
+    --good: #62d6a6;
+    --warn: #ffd27a;
+    --bad: #ff8f8f;
+    --start: #6cb4ec;
+    --chatgpt: #62d6a6;
+    --gemini: #7aa7ff;
+    --claude: #e59a6b;
+    --other: #a7b2bd;
+    --shadow: 0 28px 90px rgba(0,0,0,.40);
+    --backdrop-hi: rgba(255,255,255,.07);
+    --backdrop-lo: rgba(0,0,0,.35);
+    --card-top: rgba(255,255,255,.10);
+    --card-mid: rgba(255,255,255,.045);
+    --card-end: rgba(255,255,255,.025);
+    --card-edge: rgba(255,255,255,.17);
+    --card-line: rgba(255,255,255,.07);
+    --card-shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28);
+    --card-streak: rgba(255,255,255,.05);
+    --attention-line: rgba(255,210,122,.30);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --bg: #1b1c1d;
+      --fg: #f1f5f9;
+      --muted: #a7b2bd;
+      --muted-2: #83909c;
+      --glass: rgba(255,255,255,.07);
+      --glass-hi: rgba(255,255,255,.34);
+      --glass-mid: rgba(255,255,255,.13);
+      --glass-low: rgba(255,255,255,.025);
+      --line: rgba(255,255,255,.13);
+      --line-strong: rgba(255,255,255,.42);
+      --good: #62d6a6;
+      --warn: #ffd27a;
+      --bad: #ff8f8f;
+      --start: #6cb4ec;
+      --chatgpt: #62d6a6;
+      --gemini: #7aa7ff;
+      --claude: #e59a6b;
+      --other: #a7b2bd;
+      --shadow: 0 28px 90px rgba(0,0,0,.40);
+      --backdrop-hi: rgba(255,255,255,.07);
+      --backdrop-lo: rgba(0,0,0,.35);
+      --card-top: rgba(255,255,255,.10);
+      --card-mid: rgba(255,255,255,.045);
+      --card-end: rgba(255,255,255,.025);
+      --card-edge: rgba(255,255,255,.17);
+      --card-line: rgba(255,255,255,.07);
+      --card-shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28);
+      --card-streak: rgba(255,255,255,.05);
+      --attention-line: rgba(255,210,122,.30);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: var(--muted-2) transparent; scrollbar-width: thin; }
+  body {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.5 "Segoe UI", "Microsoft JhengHei UI", "Noto Sans TC", system-ui, sans-serif;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(80% 40% at 12% -5%, var(--backdrop-hi), transparent 70%),
+      radial-gradient(70% 45% at 105% 75%, var(--backdrop-lo), transparent 70%);
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+  code, pre, .mono { font-family: Consolas, "Cascadia Mono", "Microsoft JhengHei UI", monospace; }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    backdrop-filter: blur(28px) saturate(170%);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+  }
+  .title { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: .04em; }
+  .title::before {
+    content: "MCP";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--glass);
+    box-shadow: inset 0 1px 0 var(--glass-hi);
+    color: var(--good);
+    font: 700 8px/1 Consolas, monospace;
+    letter-spacing: 0;
+  }
+  .dot { order: 2; width: 7px; height: 7px; border-radius: 50%; background: #55d6a3; box-shadow: 0 0 0 4px #55d6a31c; flex: none; }
+  .dot.down { background: var(--bad); box-shadow: none; }
+  .version { order: 3; margin-left: auto; color: var(--muted); font: 400 10px/1 Consolas, monospace; letter-spacing: 0; }
+  #theme {
+    order: 4;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: 400 10px/1.2 "Segoe UI", "Microsoft JhengHei UI", sans-serif;
+    letter-spacing: 0;
+  }
+  #theme:hover { color: var(--fg); border-color: var(--line-strong); background: var(--glass); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 10px; color: var(--muted); font-size: 11px; }
+  .mode {
+    order: 9;
+    margin-left: auto;
+    padding: 3px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--glass);
+    color: #3d78a8;
+    font: 700 9px/1.2 Consolas, monospace;
+    letter-spacing: .08em;
+  }
+  .mode.yolo { color: var(--bad); border-color: rgba(209,75,89,.28); background: rgba(209,75,89,.08); }
+  .mode.admin { order: 10; margin-left: 0; }
+  .meta .copy { order: 11; margin-left: 0; }
+  details.info { margin-top: 8px; font-size: 11px; }
+  details.info summary { cursor: pointer; color: var(--muted); }
+  details.info summary:hover { color: var(--fg); }
+  .info dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 5px 10px;
+    margin: 8px 0 2px;
+    padding: 10px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: linear-gradient(145deg, var(--glass-low), transparent 72%);
+  }
+  .info dt { color: var(--muted); }
+  .info dd { margin: 0; min-width: 0; color: var(--fg); font: 10px/1.6 Consolas, "Microsoft JhengHei UI", monospace; overflow-wrap: anywhere; }
+  .copy, .remove {
+    margin-left: 6px;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .copy:hover, .remove:hover { color: var(--fg); border-color: var(--line-strong); background: var(--glass); }
+
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  nav button {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  nav button:hover { color: var(--fg); border-color: var(--line-strong); }
+  nav button[aria-pressed="true"] { color: var(--fg); background: var(--glass); border-color: var(--line-strong); box-shadow: inset 0 1px 0 var(--glass-hi); }
+  nav .count { margin-left: 4px; color: var(--muted-2); font: 10px/1 Consolas, monospace; }
+
+  #offline {
+    margin: 12px 14px 0;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--bad) 8%, transparent);
+    color: var(--bad);
+    font-size: 12px;
+  }
+  #requests:empty, #help:empty { display: none; }
+  .help-eyebrow { margin-bottom: 6px; color: var(--warn); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+  .help-ask { font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .request p.help-note { margin: -4px 0 8px; color: var(--muted); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .request textarea {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    margin: 4px 0 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    resize: vertical;
+    outline: 0;
+  }
+  .request textarea:focus { border-color: var(--good); box-shadow: 0 0 0 3px rgba(21,154,111,.08); }
+  .request input.admin-code {
+    display: block;
+    width: 9.5em;
+    margin: 6px 0 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--fg);
+    font: 700 22px/1.2 Consolas, monospace;
+    letter-spacing: .25em;
+    text-align: center;
+    outline: 0;
+  }
+  .request input.admin-code:focus { border-color: var(--good); box-shadow: 0 0 0 3px rgba(21,154,111,.08); }
+  .request p.admin-message:empty { display: none; }
+  /* Glass cards: brighter at the top left, a lit top edge, a faint diagonal reflection, a soft shadow. */
+  article, .request {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--card-line);
+    border-top-color: var(--card-edge);
+    border-radius: 14px;
+    background: linear-gradient(150deg, var(--card-top) 0%, var(--card-mid) 42%, var(--card-end) 100%);
+    box-shadow: var(--card-shadow), inset 0 1px 0 var(--card-edge);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+  article::before, .request::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 0 38%, var(--card-streak) 48%, transparent 60%);
+  }
+  article > *, .request > * { position: relative; }
+  /* Pairing and help requests wait on you, so they keep an amber edge. */
+  .request {
+    margin: 12px 12px 0;
+    padding: 14px;
+    border-color: var(--attention-line);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .request p { margin: 0 0 10px; color: var(--fg); }
+  .request button {
+    margin-right: 8px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .request button:hover { opacity: .88; }
+  .request button.secondary { background: transparent; border-color: var(--line); color: var(--fg); font-weight: 400; }
+  .request button.secondary:hover { opacity: 1; border-color: var(--line-strong); background: var(--glass); }
+
+  main { padding: 6px 12px 24px; }
+  .empty { margin: 54px 22px; color: var(--muted); text-align: center; line-height: 1.7; }
+  article { margin: 8px 0; }
+  .row {
+    display: grid;
+    grid-template-columns: 52px auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 3px 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+  }
+  .row:hover { background: color-mix(in srgb, var(--fg) 3%, transparent); }
+  .time { color: var(--muted-2); font: 11px/1.6 Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .who {
+    align-self: center;
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--other);
+    font: 700 9px/1.2 Consolas, monospace;
+  }
+  .p-chatgpt .who { color: var(--chatgpt); border-color: color-mix(in srgb, var(--chatgpt) 32%, transparent); background: color-mix(in srgb, var(--chatgpt) 8%, transparent); }
+  .p-gemini .who { color: var(--gemini); border-color: color-mix(in srgb, var(--gemini) 32%, transparent); background: color-mix(in srgb, var(--gemini) 8%, transparent); }
+  .p-claude .who { color: var(--claude); border-color: color-mix(in srgb, var(--claude) 32%, transparent); background: color-mix(in srgb, var(--claude) 8%, transparent); }
+  .tool { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--good); }
+  .row:has(.state.running) .tool { color: var(--start); }
+  .row:has(.state.error) .tool { color: var(--bad); }
+  .state { color: var(--muted-2); font: 10px/1.6 Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .state.error { color: var(--bad); font-weight: 700; }
+  .state.running { color: var(--start); }
+  .line { grid-column: 2 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--fg); }
+  .line.code { color: var(--muted); font: 11px/1.55 Consolas, "Microsoft JhengHei UI", monospace; }
+  .more { padding: 0 12px 12px 72px; }
+  .more h3 { margin: 8px 0 4px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+  .more > div { color: var(--fg); font: 11px/1.55 Consolas, "Microsoft JhengHei UI", monospace; }
+  .more pre {
+    margin: 0;
+    padding: 9px 10px;
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: linear-gradient(145deg, var(--glass-low), transparent 72%);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .more pre.error { color: var(--bad); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .state.running::before { content: "● "; animation: pulse 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .state.running::before { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><span class="dot" id="dot"></span><span>WebCoding Harness</span><span class="version" id="version"></span><button type="button" id="theme"></button></div>
+  <div class="meta" id="meta"></div>
+  <details class="info" id="info"><summary id="info-label"></summary><dl id="info-list"></dl></details>
+</header>
+<nav id="filters" aria-label="Filter"></nav>
+<div id="offline" hidden></div>
+<div id="help"></div>
+<div id="requests"></div>
+<main id="list"><div class="empty" id="empty"></div></main>
+<script>
+"use strict";
+
+const zh = /^zh/i.test(navigator.language || "");
+const T = zh ? {
+  all: "全部", other: "其他", local: "本機",
+  running: "執行中", failed: "失敗",
+  empty: "還沒有工具呼叫。AI 一叫用工具就會出現在這裡。",
+  offline: "連不到伺服器，持續重試中…",
+  info: "連線資訊", local_url: "本機 MCP", public_url: "對外 MCP", workspaces: "工作區", login: "登入",
+  login_on: "需要密碼登入", login_off: "不需登入（只接受本機）",
+  mode: "模式", mode_trusted: "一般：不可逆的指令會先問你", mode_yolo: "YOLO：不詢問",
+  up: "已執行", commands: "執行中指令", copy: "複製", copied: "已複製",
+  args: "參數", result: "回傳內容", error: "錯誤", caller: "呼叫者",
+  min: "分", hour: "小時", day: "天", sec: "秒",
+  browser: "瀏覽器", connected: "已連線", not_connected: "未連線", remove: "移除",
+  pair_request: (name, code) => "「" + name + "」想讓 AI 透過它操作網頁，會用到你在那個瀏覽器登入的帳號。代碼 " + code,
+  allow: "允許", refuse: "拒絕",
+  theme_auto: "自動", theme_light: "淺色", theme_dark: "深色", theme_title: "切換布景：自動（跟著系統）→ 淺色 → 深色",
+  help_title: "需要你協助", help_expected: "做完應該看到：", help_return: "要告訴 AI：", help_placeholder: "回覆給 AI（選填）",
+  help_done: "完成，送出", help_skip: "略過", help_left: (seconds) => "剩 " + seconds + " 秒",
+  admin_open: (until) => "ADMIN 到 " + until, admin_close: "關閉管理員模式", admin_title: "Admin YOLO 開啟中：AI 可以用管理員權限執行指令",
+  admin_ask_title: "老闆，幫我收個碼", admin_minutes: (m) => "管理員模式 " + m + " 分鐘", admin_reason: (text) => "（理由：" + (text || "沒寫") + "）",
+  admin_ask_note: (m) => "同意的話，輸入手機驗證器 App 上 WebCoding Harness 的 6 位數碼。開啟後 AI 可以用管理員權限執行指令 " + m + " 分鐘。",
+  admin_open_button: "開啟", admin_refuse: "拒絕", admin_opened: "已開啟。", admin_wrong: "碼不對或已用過，等下一組再試（連錯 5 次會鎖住）。",
+  admin_locked: "錯太多次，暫時鎖住了。", admin_gone: "這個請求已經結束了。",
+  reasons: { permission_blocked: "權限卡住", gui_required: "要操作畫面", physical_action: "要實際動手", faster_by_human: "你做比較快",
+    need_information: "需要資訊", need_decision: "需要你決定", other: "其他" }
+} : {
+  all: "All", other: "Other", local: "Local",
+  running: "running", failed: "failed",
+  empty: "No tool calls yet. They appear here as soon as a model makes one.",
+  offline: "The server is not answering. Retrying…",
+  info: "Connection", local_url: "Local MCP", public_url: "Public MCP", workspaces: "Workspaces", login: "Login",
+  login_on: "Password required", login_off: "None (local requests only)",
+  mode: "Mode", mode_trusted: "Trusted: asks before irreversible commands", mode_yolo: "YOLO: never asks",
+  up: "Up", commands: "Running commands", copy: "Copy", copied: "Copied",
+  args: "Arguments", result: "Returned", error: "Error", caller: "Caller",
+  min: "min", hour: "h", day: "d", sec: "s",
+  browser: "Browser", connected: "connected", not_connected: "not connected", remove: "Remove",
+  pair_request: (name, code) => name + " asks to let the assistants work in it, signed in to whatever you are signed in to there. Code " + code,
+  allow: "Allow", refuse: "Refuse",
+  theme_auto: "Auto", theme_light: "Light", theme_dark: "Dark", theme_title: "Theme: auto (follows the system) → light → dark",
+  help_title: "NEEDS YOU", help_expected: "When done you should see: ", help_return: "Tell the assistant: ", help_placeholder: "Reply to the assistant (optional)",
+  help_done: "Done, send", help_skip: "Skip", help_left: (seconds) => seconds + " s left",
+  admin_open: (until) => "ADMIN until " + until, admin_close: "Close admin mode", admin_title: "Admin YOLO is open: assistants can run commands as administrator",
+  admin_ask_title: "BOSS, A CODE PLEASE", admin_minutes: (m) => "admin mode, " + m + " min", admin_reason: (text) => "(Reason: " + (text || "none given") + ")",
+  admin_ask_note: (m) => "To approve, enter the 6-digit WebCoding Harness code from your authenticator app. Assistants can then run commands as administrator for " + m + " minutes.",
+  admin_open_button: "Open", admin_refuse: "Refuse", admin_opened: "Opened.", admin_wrong: "Wrong or used code; wait for the next one (5 wrong codes lock it).",
+  admin_locked: "Too many wrong codes; it is locked for now.", admin_gone: "This request is over.",
+  reasons: { permission_blocked: "permission", gui_required: "on screen", physical_action: "by hand", faster_by_human: "faster by you",
+    need_information: "information", need_decision: "decision", other: "other" }
+};
+const TOOL_NAMES = zh ? {
+  server_info: "伺服器資訊", check_exec_environment: "檢查執行環境", get_default_cwd: "查看目前目錄",
+  set_default_cwd: "切換目錄", read_file: "讀取檔案", list_dir: "瀏覽資料夾", list_files: "找檔案",
+  search_text: "搜尋程式碼", apply_patch: "修改檔案", exec_command: "執行指令", write_stdin: "輸入到指令",
+  kill_session: "停止指令", read_output: "讀取輸出", git_status: "Git 狀態", git_diff: "查看程式變更",
+  git_log: "Git 紀錄", request_permissions: "請求核准", set_mode: "切換模式", pair_browser: "配對瀏覽器", unpair_browser: "移除瀏覽器",
+  browser_use: "操作瀏覽器", view_image: "看圖片", human_help_me: "請你幫忙", admin_mode: "管理員模式", exec_admin_command: "管理員指令"
+} : {
+  server_info: "Server info", check_exec_environment: "Check environment", get_default_cwd: "Current directory",
+  set_default_cwd: "Change directory", read_file: "Read file", list_dir: "List directory", list_files: "Find files",
+  search_text: "Search text", apply_patch: "Edit files", exec_command: "Run command", write_stdin: "Send input",
+  kill_session: "Stop command", read_output: "Read output", git_status: "Git status", git_diff: "Git diff",
+  git_log: "Git log", request_permissions: "Ask for approval", set_mode: "Change mode", pair_browser: "Pair browser", unpair_browser: "Remove browser",
+  browser_use: "Browser", view_image: "View image", human_help_me: "Asks you", admin_mode: "Admin mode", exec_admin_command: "Admin command"
+};
+const PLATFORMS = [
+  ["all", T.all], ["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["claude", "Claude"], ["other", T.other]
+];
+const SHORT = { chatgpt: "GPT", gemini: "Gemini", claude: "Claude", local: T.local };
+const DOM_LIMIT = 400;
+
+const $ = (id) => document.getElementById(id);
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+function remember(key, value) {
+  try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (_) { return null; }
+  return null;
+}
+
+const THEMES = ["auto", "light", "dark"];
+let theme = THEMES.includes(remember("theme")) ? remember("theme") : "auto";
+function applyTheme() {
+  if (theme === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  const button = $("theme");
+  button.textContent = { auto: "◐ ", light: "☀ ", dark: "☾ " }[theme] + T["theme_" + theme];
+  button.title = T.theme_title;
+  // The extension's side panel around this page follows along.
+  if (window.parent !== window) window.parent.postMessage({ type: "webcoding-harness:theme", theme }, "*");
+}
+$("theme").addEventListener("click", () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  remember("theme", theme);
+  applyTheme();
+});
+applyTheme();
+
+const state = {
+  startedAt: null,
+  revision: 0,
+  events: new Map(),
+  nodes: new Map(),
+  open: new Set(),
+  filter: new URLSearchParams(location.search).get("platform") || remember("platform") || "all",
+  status: null,
+  online: true
+};
+
+function groupOf(event) {
+  const p = event.caller && event.caller.platform;
+  return p === "chatgpt" || p === "gemini" || p === "claude" ? p : "other";
+}
+function visible(event) {
+  return state.filter === "all" || groupOf(event) === state.filter;
+}
+
+function duration(ms) {
+  if (ms === null || ms === undefined) return "";
+  if (ms < 1000) return ms + " ms";
+  if (ms < 60000) return (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + " s";
+  return Math.floor(ms / 60000) + " " + T.min + " " + Math.round((ms % 60000) / 1000) + " " + T.sec;
+}
+function uptime(since) {
+  const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(since)) / 60000));
+  if (minutes < 60) return minutes + " " + T.min;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + " " + T.hour + " " + (minutes % 60) + " " + T.min;
+  return Math.floor(hours / 24) + " " + T.day + " " + (hours % 24) + " " + T.hour;
+}
+function clock(iso) {
+  const date = new Date(iso);
+  const time = date.toLocaleTimeString(zh ? "zh-TW" : undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  if (date.toDateString() === new Date().toDateString()) return time;
+  return date.toLocaleDateString(zh ? "zh-TW" : undefined, { month: "numeric", day: "numeric" }) + " " + time;
+}
+function who(event) {
+  const caller = event.caller || {};
+  return SHORT[caller.platform] || caller.name || T.other;
+}
+
+/** The one thing that best says what a call was about: files, a command, a path or a query. */
+function subject(event) {
+  const a = event.args || {};
+  if (event.tool === "browser_use" && a.action) {
+    const parts = [a.action];
+    if (a.url) parts.push(a.url);
+    else if (a.tab_id !== undefined) parts.push("tab " + a.tab_id);
+    if (a.element !== undefined) parts.push("[" + a.element + "]");
+    if (a.x !== undefined) parts.push(a.x + "," + a.y);
+    if (a.text !== undefined) parts.push(JSON.stringify(String(a.text).slice(0, 80)));
+    if (a.key) parts.push(a.key);
+    if (a.option !== undefined) parts.push(JSON.stringify(a.option));
+    if (a.wait_for) parts.push("wait " + a.wait_for.condition + (a.wait_for.value ? " " + JSON.stringify(a.wait_for.value) : ""));
+    return parts.join(" ");
+  }
+  if (typeof a.patch === "string") {
+    const files = [];
+    const pattern = /^\*\*\* (?:Add|Update|Delete) File: (.+)$/gm;
+    let match;
+    while ((match = pattern.exec(a.patch)) && files.length < 6) files.push(match[1].trim());
+    if (files.length) return files.join(", ");
+  }
+  for (const key of ["cmd", "chars", "path", "query", "glob", "workspace", "session_id", "output_ref", "ref", "request", "mode"]) {
+    if (a[key] !== undefined && a[key] !== null && a[key] !== "") return String(a[key]);
+  }
+  for (const key of ["paths", "patterns", "include_globs"]) {
+    if (Array.isArray(a[key]) && a[key].length) return a[key].join(", ");
+  }
+  return "";
+}
+
+function renderEvent(event) {
+  const node = el("article", "p-" + groupOf(event));
+  const row = el("button", "row");
+  row.type = "button";
+  row.setAttribute("aria-expanded", state.open.has(event.id) ? "true" : "false");
+  row.append(el("span", "time", clock(event.time)), el("span", "who", who(event)), el("span", "tool", TOOL_NAMES[event.tool] || event.tool));
+  let stateText;
+  if (event.status === "running") stateText = T.running;
+  else if (event.status === "error") stateText = (event.error && event.error.code) || T.failed;
+  else stateText = "✓ " + duration(event.duration_ms);
+  row.append(el("span", "state " + event.status, stateText));
+  if (event.intent) row.append(el("span", "line", event.intent));
+  const about = subject(event);
+  if (about) row.append(el("span", "line code mono", about));
+  row.addEventListener("click", () => {
+    if (state.open.has(event.id)) state.open.delete(event.id); else state.open.add(event.id);
+    update(state.events.get(event.id));
+  });
+  node.append(row);
+
+  if (state.open.has(event.id)) {
+    const more = el("div", "more");
+    const caller = event.caller || {};
+    more.append(el("h3", null, T.caller), el("div", null,
+      [caller.name || who(event), caller.id ? "(" + caller.id.slice(0, 8) + ")" : "", event.tool].filter(Boolean).join(" ")));
+    more.append(el("h3", null, T.args), el("pre", null, JSON.stringify(event.args || {}, null, 2)));
+    if (event.error) more.append(el("h3", null, T.error), el("pre", "error", event.error.code + ": " + event.error.message));
+    if (event.summary) more.append(el("h3", null, T.result), el("pre", null, event.summary));
+    node.append(more);
+  }
+  return node;
+}
+
+function update(event) {
+  const old = state.nodes.get(event.id);
+  if (!visible(event)) {
+    if (old) { old.remove(); state.nodes.delete(event.id); }
+    return;
+  }
+  const node = renderEvent(event);
+  if (old) old.replaceWith(node);
+  else insertInOrder(event.id, node);
+  state.nodes.set(event.id, node);
+}
+
+/** Newest first. Events normally arrive in order, so this is almost always a prepend. */
+function insertInOrder(id, node) {
+  const list = $("list");
+  let before = null;
+  for (const [otherId, other] of state.nodes) {
+    if (otherId < id && (!before || otherId > before.id)) before = { id: otherId, node: other };
+  }
+  if (before) list.insertBefore(node, before.node); else list.append(node);
+}
+
+function rebuild() {
+  for (const node of state.nodes.values()) node.remove();
+  state.nodes.clear();
+  const shown = [...state.events.values()].filter(visible).sort((a, b) => b.id - a.id).slice(0, DOM_LIMIT);
+  for (const event of shown.reverse()) {
+    const node = renderEvent(event);
+    $("list").prepend(node);
+    state.nodes.set(event.id, node);
+  }
+  refreshChrome();
+}
+
+function trim() {
+  if (state.events.size <= DOM_LIMIT * 3) return;
+  const ids = [...state.events.keys()].sort((a, b) => a - b);
+  for (const id of ids.slice(0, ids.length - DOM_LIMIT * 2)) {
+    state.events.delete(id);
+    state.open.delete(id);
+    const node = state.nodes.get(id);
+    if (node) { node.remove(); state.nodes.delete(id); }
+  }
+}
+
+function refreshChrome() {
+  $("empty").hidden = state.nodes.size > 0;
+  $("empty").textContent = T.empty;
+  const counts = { all: 0, chatgpt: 0, gemini: 0, claude: 0, other: 0 };
+  for (const event of state.events.values()) { counts.all += 1; counts[groupOf(event)] += 1; }
+  const nav = $("filters");
+  nav.replaceChildren();
+  for (const [key, label] of PLATFORMS) {
+    if (key !== "all" && key !== state.filter && counts[key] === 0) continue;
+    const button = el("button", null, label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(key === state.filter));
+    button.append(el("span", "count", counts[key]));
+    button.addEventListener("click", () => {
+      state.filter = key;
+      remember("platform", key);
+      rebuild();
+    });
+    nav.append(button);
+  }
+}
+
+function renderStatus() {
+  const s = state.status;
+  $("dot").className = "dot" + (state.online ? "" : " down");
+  $("offline").hidden = state.online;
+  $("offline").textContent = T.offline;
+  if (!s) return;
+  $("version").textContent = "v" + s.version;
+  const meta = $("meta");
+  meta.replaceChildren();
+  const mode = el("span", "mode " + s.mode, s.mode === "yolo" ? "YOLO" : (zh ? "一般模式" : "Trusted"));
+  mode.title = s.mode === "yolo" ? T.mode_yolo : T.mode_trusted;
+  meta.append(mode, el("span", null, T.up + " " + uptime(s.started_at)), el("span", null, T.commands + " " + s.running_commands));
+  if (s.admin && s.admin.open && s.admin.expires_at) {
+    const until = new Date(s.admin.expires_at).toLocaleTimeString(zh ? "zh-TW" : undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+    const pill = el("span", "mode yolo admin", T.admin_open(until));
+    pill.title = T.admin_title;
+    const close = el("button", "copy", T.admin_close);
+    close.type = "button";
+    close.addEventListener("click", () => send("/api/admin/close", {}));
+    meta.append(pill, close);
+  }
+
+  renderRequests(s.browsers ? s.browsers.pending : []);
+  renderHelp(s.human_help || []);
+
+  // Rebuilt only when something in it changed, so a button is never replaced under the pointer.
+  const browsers = s.browsers || { paired: [], connected: [] };
+  const online = new Set(browsers.connected.map((browser) => browser.pairing_id));
+  const infoKey = JSON.stringify([s.public_mcp_urls, s.mcp_url, s.login, s.mode, s.workspaces, browsers.paired.map((p) => p.id), [...online]]);
+  if (infoKey === state.infoKey) return;
+  state.infoKey = infoKey;
+  $("info-label").textContent = T.info;
+  const list = $("info-list");
+  list.replaceChildren();
+  const add = (label, value, copy) => {
+    const dd = el("dd", null, value);
+    if (copy) {
+      const button = el("button", "copy", T.copy);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        navigator.clipboard.writeText(value).then(() => { button.textContent = T.copied; setTimeout(() => (button.textContent = T.copy), 1500); }, () => undefined);
+      });
+      dd.append(button);
+    }
+    list.append(el("dt", null, label), dd);
+  };
+  for (const url of s.public_mcp_urls) add(T.public_url, url, true);
+  add(T.local_url, s.mcp_url, true);
+  add(T.login, s.login ? T.login_on : T.login_off);
+  add(T.mode, s.mode === "yolo" ? T.mode_yolo : T.mode_trusted);
+  for (const workspace of s.workspaces) add(T.workspaces, workspace.name + " — " + workspace.path);
+  for (const pairing of browsers.paired) {
+    const dd = el("dd", null, pairing.name + " · " + (online.has(pairing.id) ? T.connected : T.not_connected));
+    const button = el("button", "remove", T.remove);
+    button.type = "button";
+    button.addEventListener("click", () => send("/api/browser/unpair", { id: pairing.id }));
+    dd.append(button);
+    list.append(el("dt", null, T.browser), dd);
+  }
+}
+
+/** Extensions asking to be paired, each with the code it shows, and the owner's two answers. */
+function renderRequests(pending) {
+  const key = JSON.stringify(pending.map((request) => request.id));
+  if (key === state.requestsKey) return;
+  state.requestsKey = key;
+  const box = $("requests");
+  box.replaceChildren();
+  for (const request of pending) {
+    const card = el("div", "request");
+    card.append(el("p", null, T.pair_request(request.name, request.code)));
+    const allow = el("button", null, T.allow);
+    allow.type = "button";
+    allow.addEventListener("click", () => send("/api/browser/pairing", { id: request.id, approve: true }));
+    const refuse = el("button", "secondary", T.refuse);
+    refuse.type = "button";
+    refuse.addEventListener("click", () => send("/api/browser/pairing", { id: request.id, approve: false }));
+    card.append(allow, refuse);
+    box.append(card);
+  }
+}
+
+/**
+ * Small steps an assistant asked the owner to do. Rebuilt only when the set of
+ * questions changes, so a half-typed answer survives the polling; the time
+ * left is updated in place.
+ */
+function renderHelp(list) {
+  const box = $("help");
+  const key = JSON.stringify(list.map((item) => item.id));
+  if (key !== state.helpKey) {
+    state.helpKey = key;
+    state.helpClocks = [];
+    box.replaceChildren();
+    for (const item of list) {
+      if (item.kind === "admin_code") {
+        box.append(adminCodeCard(item));
+        continue;
+      }
+      const card = el("div", "request");
+      const eyebrow = el("div", "help-eyebrow");
+      card.append(eyebrow, el("p", "help-ask", item.request));
+      if (item.expected_result) card.append(el("p", "help-note", T.help_expected + item.expected_result));
+      if (item.return_to_agent) card.append(el("p", "help-note", T.help_return + item.return_to_agent));
+      const reply = el("textarea");
+      reply.placeholder = T.help_placeholder;
+      let lastTyping = 0;
+      reply.addEventListener("input", () => {
+        // Typing keeps the question open; tell the server at most every few seconds.
+        if (Date.now() - lastTyping < 3000) return;
+        lastTyping = Date.now();
+        fetch("/api/human-help/typing", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: item.id }) }).catch(() => undefined);
+      });
+      const done = el("button", null, T.help_done);
+      done.type = "button";
+      done.addEventListener("click", () => send("/api/human-help", { id: item.id, outcome: "done", answer: reply.value }));
+      const skip = el("button", "secondary", T.help_skip);
+      skip.type = "button";
+      skip.addEventListener("click", () => send("/api/human-help", { id: item.id, outcome: "skip", answer: reply.value }));
+      card.append(reply, done, skip);
+      box.append(card);
+      state.helpClocks.push({ eyebrow, item });
+    }
+  }
+  // The deadline moves while the owner types, so take it from the latest status.
+  const latest = new Map(list.map((item) => [item.id, item]));
+  for (const clock of state.helpClocks) {
+    const item = latest.get(clock.item.id) || clock.item;
+    const left = Math.max(0, Math.round((Date.parse(item.deadline) - Date.now()) / 1000));
+    clock.eyebrow.textContent = item.kind === "admin_code"
+      ? [T.admin_ask_title, who({ caller: item.caller }), T.admin_minutes(item.minutes || 30), T.help_left(left)].join(" · ")
+      : [T.help_title, who({ caller: item.caller }), T.reasons[item.reason] || item.reason, T.help_left(left)].join(" · ");
+  }
+}
+
+/**
+ * A model asks to open Admin YOLO: the owner approves by typing the code from their authenticator app.
+ * The code goes to the server and on to the admin helper; the model never sees it.
+ */
+function adminCodeCard(item) {
+  const card = el("div", "request");
+  const eyebrow = el("div", "help-eyebrow");
+  card.append(eyebrow, el("p", "help-ask", T.admin_reason(item.request)));
+  card.append(el("p", "help-note", T.admin_ask_note(item.minutes || 30)));
+  const code = el("input", "admin-code");
+  code.type = "text";
+  code.inputMode = "numeric";
+  code.autocomplete = "one-time-code";
+  code.maxLength = 6;
+  code.placeholder = "000000";
+  const message = el("p", "help-note admin-message");
+  const open = el("button", null, T.admin_open_button);
+  open.type = "button";
+  const refuse = el("button", "secondary", T.admin_refuse);
+  refuse.type = "button";
+  const submit = async () => {
+    open.disabled = true;
+    message.textContent = "";
+    try {
+      const response = await fetch("/api/admin/code", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: item.id, code: code.value.trim() }) });
+      const body = await response.json().catch(() => ({}));
+      if (response.ok) { message.textContent = T.admin_opened; return; }
+      message.textContent = body.error === "ADMIN_LOCKED" ? T.admin_locked : body.error === "gone" ? T.admin_gone : T.admin_wrong;
+      code.value = "";
+    } catch (_) {
+      message.textContent = T.offline;
+    } finally {
+      open.disabled = false;
+    }
+  };
+  open.addEventListener("click", submit);
+  code.addEventListener("keydown", (event) => { if (event.key === "Enter") submit(); });
+  refuse.addEventListener("click", () => send("/api/human-help", { id: item.id, outcome: "skip", answer: "" }));
+  card.append(code, message, open, refuse);
+  state.helpClocks.push({ eyebrow, item });
+  return card;
+}
+
+/** A change made on this page. The server answers with its new status. */
+async function send(path, body) {
+  try {
+    const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    state.status = response.ok ? await response.json() : await getJson("/api/status");
+  } catch (_) {
+    return;
+  }
+  state.infoKey = null;
+  state.requestsKey = null;
+  renderStatus();
+}
+
+async function getJson(path) {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+
+async function pollActivity() {
+  const page = await getJson("/api/activity?since=" + state.revision);
+  if (page.started_at !== state.startedAt) {
+    // A restarted server numbers its revisions from the start again.
+    if (state.startedAt !== null && state.revision !== 0) {
+      state.startedAt = page.started_at;
+      state.revision = 0;
+      // Calls still running on the old server will never finish; the new one does not know them.
+      for (const [id, event] of state.events) {
+        if (event.status !== "running") continue;
+        state.events.delete(id);
+        const node = state.nodes.get(id);
+        if (node) { node.remove(); state.nodes.delete(id); }
+      }
+      return pollActivity();
+    }
+    state.startedAt = page.started_at;
+  }
+  for (const event of page.events) {
+    state.events.set(event.id, event);
+    update(event);
+  }
+  state.revision = page.revision;
+  if (page.events.length) { trim(); refreshChrome(); }
+}
+
+async function pollStatus() {
+  state.status = await getJson("/api/status");
+}
+
+let statusDue = 0;
+async function tick() {
+  try {
+    if (Date.now() >= statusDue) { await pollStatus(); statusDue = Date.now() + 2000; }
+    await pollActivity();
+    state.online = true;
+  } catch (_) {
+    state.online = false;
+    statusDue = 0;
+  }
+  renderStatus();
+  setTimeout(tick, document.hidden ? 5000 : 1500);
+}
+
+// The extension's side panel shows this page in a frame and tells it which assistant the active tab is.
+window.addEventListener("message", (event) => {
+  if (window.parent === window || event.source !== window.parent) return;
+  const data = event.data;
+  if (!data || data.type !== "webcoding-harness:filter") return;
+  if (!PLATFORMS.some(([key]) => key === data.platform) || data.platform === state.filter) return;
+  state.filter = data.platform;
+  rebuild();
+});
+
+document.documentElement.lang = zh ? "zh-Hant-TW" : "en";
+refreshChrome();
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,1522 @@
+{
+ "files": [
+  {
+   "path": "notes.txt",
+   "text": "alpha\nbeta\ngamma\ndelta\n"
+  },
+  {
+   "path": "src/app.py",
+   "text": "import os\n\n\ndef main():\n    print('one')\n    print('two')\n\n\ndef other():\n    print('one')\n    print('two')\n"
+  },
+  {
+   "path": "win.txt",
+   "text": "one\r\ntwo\r\nthree\r\n"
+  },
+  {
+   "path": "bom.txt",
+   "base64": "77u/Zmlyc3QKc2Vjb25kCg=="
+  },
+  {
+   "path": "no-newline.txt",
+   "text": "last line without newline"
+  },
+  {
+   "path": "empty.txt",
+   "text": ""
+  },
+  {
+   "path": "mixed.txt",
+   "text": "a\r\nb\nc\rd\n"
+  },
+  {
+   "path": "latin1.txt",
+   "base64": "Y2Fm6Qo="
+  },
+  {
+   "path": "dir/keep.txt",
+   "text": "keep\n"
+  }
+ ],
+ "cases": [
+  {
+   "name": "update one line",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n alpha\n-beta\n+BETA\n gamma\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKQkVUQQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "bare hunk marker",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n@@\n-gamma\n+GAMMA\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpHQU1NQQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "hunk marker with a label",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: src/app.py\n@@ def other():\n def other():\n-    print('one')\n+    print('1')\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M src/app.py",
+    "affected_files": [
+     {
+      "path": "src/app.py",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM src/app.py",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnMScpCiAgICBwcmludCgndHdvJykK",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "add a file in new directories",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Add File: new/deep/file.txt\n+hello\n+world\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "A new/deep/file.txt",
+    "affected_files": [
+     {
+      "path": "new/deep/file.txt",
+      "operation": "add"
+     }
+    ],
+    "additions": 2,
+    "removals": 0,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+2 -0).\nA new/deep/file.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "new/deep/file.txt": "aGVsbG8Kd29ybGQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "add a file with no lines",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Add File: blank.txt\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "A blank.txt",
+    "affected_files": [
+     {
+      "path": "blank.txt",
+      "operation": "add"
+     }
+    ],
+    "additions": 1,
+    "removals": 0,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -0).\nA blank.txt",
+   "after": {
+    "blank.txt": "Cg==",
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "delete a file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Delete File: notes.txt\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "D notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "delete"
+     }
+    ],
+    "additions": 0,
+    "removals": 4,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+0 -4).\nD notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "move and edit",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n*** Move to: renamed/notes.md\n-alpha\n+ALPHA\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "R notes.txt -> renamed/notes.md",
+    "affected_files": [
+     {
+      "path": "renamed/notes.md",
+      "old_path": "notes.txt",
+      "operation": "move"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nR notes.txt -> renamed/notes.md",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "renamed/notes.md": "QUxQSEEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "move without editing",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n*** Move to: moved.txt\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "R notes.txt -> moved.txt",
+    "affected_files": [
+     {
+      "path": "moved.txt",
+      "old_path": "notes.txt",
+      "operation": "move"
+     }
+    ],
+    "additions": 0,
+    "removals": 0,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+0 -0).\nR notes.txt -> moved.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "moved.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "two hunks in one file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: src/app.py\n@@\n def main():\n-    print('one')\n+    print('first')\n@@\n def other():\n     print('one')\n-    print('two')\n+    print('second')\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M src/app.py",
+    "affected_files": [
+     {
+      "path": "src/app.py",
+      "operation": "update"
+     }
+    ],
+    "additions": 2,
+    "removals": 2,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+2 -2).\nM src/app.py",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdmaXJzdCcpCiAgICBwcmludCgndHdvJykKCgpkZWYgb3RoZXIoKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3NlY29uZCcpCg==",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "several files",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n-delta\n+DELTA\n*** Add File: extra.txt\n+extra\n*** Delete File: dir/keep.txt\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt\nA extra.txt\nD dir/keep.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     },
+     {
+      "path": "extra.txt",
+      "operation": "add"
+     },
+     {
+      "path": "dir/keep.txt",
+      "operation": "delete"
+     }
+    ],
+    "additions": 2,
+    "removals": 2,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 3 files (+2 -2).\nM notes.txt\nA extra.txt\nD dir/keep.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "empty.txt": "",
+    "extra.txt": "ZXh0cmEK",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpERUxUQQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "blank lines between sections",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n-delta\n+DELTA\n\n*** Add File: extra.txt\n+extra\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Invalid empty patch line.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "crlf line endings are kept",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: win.txt\n one\n-two\n+TWO\n three\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M win.txt",
+    "affected_files": [
+     {
+      "path": "win.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM win.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQpUV08NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "byte order mark is kept",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: bom.txt\n-first\n+FIRST\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M bom.txt",
+    "affected_files": [
+     {
+      "path": "bom.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM bom.txt",
+   "after": {
+    "bom.txt": "77u/RklSU1QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "missing final newline is kept",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: no-newline.txt\n-last line without newline\n+changed\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M no-newline.txt",
+    "affected_files": [
+     {
+      "path": "no-newline.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM no-newline.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "Y2hhbmdlZA==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "first line of an empty file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: empty.txt\n+added\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M empty.txt",
+    "affected_files": [
+     {
+      "path": "empty.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 0,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -0).\nM empty.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "YWRkZWQK",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "insertion without context goes to the top",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n+top\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 0,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -0).\nM notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "dG9wCmFscGhhCmJldGEKZ2FtbWEKZGVsdGEK",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "removing every line",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n-alpha\n-beta\n-gamma\n-delta\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 0,
+    "removals": 4,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+0 -4).\nM notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "Cg==",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "mixed line endings become the first kind",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: mixed.txt\n-b\n+B\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M mixed.txt",
+    "affected_files": [
+     {
+      "path": "mixed.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM mixed.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KQg0KYw0KZA0K",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "context not found",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n alpha\n-nope\n+x\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_CONTEXT_NOT_FOUND",
+    "message": "Patch context did not match in notes.txt.",
+    "category": "validation",
+    "retryable": true,
+    "details": {
+     "path": "notes.txt",
+     "hunk_index": 0,
+     "match_count": 0,
+     "retry_hint": "Read the current file and regenerate this hunk with current context."
+    }
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "ambiguous context",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: src/app.py\n-    print('one')\n+    print('ONE')\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_CONTEXT_AMBIGUOUS",
+    "message": "Patch context matched 2 locations in src/app.py at lines [5, 10]; add a location hint or more context.",
+    "category": "validation",
+    "retryable": true,
+    "details": {
+     "path": "src/app.py",
+     "hunk_index": 0,
+     "match_count": 2,
+     "candidate_lines": [
+      5,
+      10
+     ],
+     "candidate_lines_truncated": false,
+     "location_hint_line": null,
+     "retry_hint": "Use a standard unified hunk header such as @@ -120,3 +120,3 @@ or include additional unchanged context lines."
+    }
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "ambiguous context settled by a line hint",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: src/app.py\n@@ -10,1 +10,1 @@\n-    print('one')\n+    print('ONE')\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M src/app.py",
+    "affected_files": [
+     {
+      "path": "src/app.py",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM src/app.py",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnT05FJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "line hint near the first occurrence",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: src/app.py\n@@ -4,2 +4,2 @@ def main():\n-    print('one')\n+    print('ONE')\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M src/app.py",
+    "affected_files": [
+     {
+      "path": "src/app.py",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM src/app.py",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdPTkUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "overlapping hunks",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n@@\n alpha\n-beta\n+B\n@@\n-beta\n-gamma\n+G\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_HUNKS_OVERLAP",
+    "message": "Patch hunks 0 and 1 overlap in notes.txt.",
+    "category": "validation",
+    "retryable": false,
+    "details": {
+     "path": "notes.txt",
+     "hunk_indexes": [
+      0,
+      1
+     ],
+     "retry_hint": "Merge the overlapping hunks into one hunk."
+    }
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "add over an existing file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Add File: notes.txt\n+x\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Cannot add file that already exists.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "delete a directory",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Delete File: dir\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Cannot delete a directory.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "update a directory",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: dir\n-x\n+y\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Cannot update a directory.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "update a missing file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: missing.txt\n-x\n+y\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "NOT_FOUND",
+    "message": "Path not found: missing.txt",
+    "category": "not_found",
+    "retryable": false,
+    "details": {
+     "requested_path": "missing.txt",
+     "base": ".",
+     "attempted_path": "missing.txt",
+     "recovery_hint": "Check get_default_cwd or use the path relative to the reported base."
+    }
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "delete a missing file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Delete File: missing.txt\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "NOT_FOUND",
+    "message": "Path not found: missing.txt",
+    "category": "not_found",
+    "retryable": false,
+    "details": {
+     "requested_path": "missing.txt",
+     "base": ".",
+     "attempted_path": "missing.txt",
+     "recovery_hint": "Check get_default_cwd or use the path relative to the reported base."
+    }
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "dry run",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n-beta\n+BETA\n*** Add File: extra.txt\n+extra\n*** End Patch\n",
+    "dry_run": true
+   },
+   "result": {
+    "dry_run": true,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt\nA extra.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     },
+     {
+      "path": "extra.txt",
+      "operation": "add"
+     }
+    ],
+    "additions": 2,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch validated to 2 files (+2 -1).\nM notes.txt\nA extra.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "no envelope",
+   "cwd": ".",
+   "args": {
+    "patch": "just some text\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Patch must use *** Begin Patch / *** End Patch envelope.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "unknown section",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Frobnicate: notes.txt\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Unrecognized patch line: *** Frobnicate: notes.txt",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "add line without a plus",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Add File: a.txt\nhello\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Add file lines must start with '+'.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "update line without a marker",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\nalpha\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Update lines must start with space, '-' or '+'.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "update then delete the same file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n-beta\n+BETA\n*** Delete File: notes.txt\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt\nD notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     },
+     {
+      "path": "notes.txt",
+      "operation": "delete"
+     }
+    ],
+    "additions": 1,
+    "removals": 5,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 2 files (+1 -5).\nM notes.txt\nD notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "delete then update the same file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Delete File: notes.txt\n*** Update File: notes.txt\n-beta\n+BETA\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Cannot update a deleted file.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "two sections for the same file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n-beta\n+BETA\n*** Update File: notes.txt\n-BETA\n+beta again\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt\nM notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     },
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 2,
+    "removals": 2,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 2 files (+2 -2).\nM notes.txt\nM notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YSBhZ2FpbgpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "path climbs out",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: ../outside.txt\n-x\n+y\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATH_OUTSIDE_WORKSPACE",
+    "message": "Path escapes the configured workspace.",
+    "category": "security",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "absolute path outside",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Add File: /etc/webcoding-test.txt\n+x\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "ABSOLUTE_PATH_DENIED",
+    "message": "Absolute paths are denied.",
+    "category": "security",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "absolute path inside",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: {ROOT}/notes.txt\n-beta\n+BETA\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKQkVUQQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "empty patch",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "No files were modified.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "target is not utf-8",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: latin1.txt\n-x\n+y\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "UNSUPPORTED_ENCODING",
+    "message": "Patch target is not valid UTF-8: latin1.txt",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "relative to a default cwd",
+   "cwd": "src",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: app.py\n def main():\n-    print('one')\n+    print('uno')\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": "src",
+    "summary": "M src/app.py",
+    "affected_files": [
+     {
+      "path": "src/app.py",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM src/app.py",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCd1bm8nKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "move over an existing file",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n*** Move to: win.txt\n-beta\n+BETA\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_FAILED",
+    "message": "Cannot move over an existing file.",
+    "category": "validation",
+    "retryable": false,
+    "details": {}
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "a failing section leaves every file untouched",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File: notes.txt\n-beta\n+BETA\n*** Add File: extra.txt\n+extra\n*** Update File: win.txt\n-not there\n+x\n*** End Patch\n",
+    "dry_run": false
+   },
+   "failure": {
+    "code": "PATCH_CONTEXT_NOT_FOUND",
+    "message": "Patch context did not match in win.txt.",
+    "category": "validation",
+    "retryable": true,
+    "details": {
+     "path": "win.txt",
+     "hunk_index": 0,
+     "match_count": 0,
+     "retry_hint": "Read the current file and regenerate this hunk with current context."
+    }
+   },
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKYmV0YQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  },
+  {
+   "name": "spaces around the path",
+   "cwd": ".",
+   "args": {
+    "patch": "*** Begin Patch\n*** Update File:   notes.txt  \n-beta\n+BETA\n*** End Patch\n",
+    "dry_run": false
+   },
+   "result": {
+    "dry_run": false,
+    "clean": true,
+    "base": ".",
+    "summary": "M notes.txt",
+    "affected_files": [
+     {
+      "path": "notes.txt",
+      "operation": "update"
+     }
+    ],
+    "additions": 1,
+    "removals": 1,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "Patch applied to 1 file (+1 -1).\nM notes.txt",
+   "after": {
+    "bom.txt": "77u/Zmlyc3QKc2Vjb25kCg==",
+    "dir/keep.txt": "a2VlcAo=",
+    "empty.txt": "",
+    "latin1.txt": "Y2Fm6Qo=",
+    "mixed.txt": "YQ0KYgpjDWQK",
+    "no-newline.txt": "bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==",
+    "notes.txt": "YWxwaGEKQkVUQQpnYW1tYQpkZWx0YQo=",
+    "src/app.py": "aW1wb3J0IG9zCgoKZGVmIG1haW4oKToKICAgIHByaW50KCdvbmUnKQogICAgcHJpbnQoJ3R3bycpCgoKZGVmIG90aGVyKCk6CiAgICBwcmludCgnb25lJykKICAgIHByaW50KCd0d28nKQo=",
+    "win.txt": "b25lDQp0d28NCnRocmVlDQo="
+   }
+  }
+ ]
+}

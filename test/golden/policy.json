@@ -1,0 +1,388 @@
+{
+ "commands": [
+  {
+   "cmd": "ls -la",
+   "irreversible": false
+  },
+  {
+   "cmd": "git status",
+   "irreversible": false
+  },
+  {
+   "cmd": "git add . && git commit -m 'wip'",
+   "irreversible": false
+  },
+  {
+   "cmd": "git push",
+   "irreversible": false
+  },
+  {
+   "cmd": "git push origin main",
+   "irreversible": false
+  },
+  {
+   "cmd": "git push -u origin feature",
+   "irreversible": false
+  },
+  {
+   "cmd": "git branch -d merged-branch",
+   "irreversible": false
+  },
+  {
+   "cmd": "git branch --list",
+   "irreversible": false
+  },
+  {
+   "cmd": "git checkout main",
+   "irreversible": false
+  },
+  {
+   "cmd": "git checkout -b new-branch",
+   "irreversible": false
+  },
+  {
+   "cmd": "git restore --staged file.txt",
+   "irreversible": false
+  },
+  {
+   "cmd": "git stash",
+   "irreversible": false
+  },
+  {
+   "cmd": "git stash pop",
+   "irreversible": false
+  },
+  {
+   "cmd": "git reset HEAD~1",
+   "irreversible": false
+  },
+  {
+   "cmd": "git reset --soft HEAD~1",
+   "irreversible": false
+  },
+  {
+   "cmd": "git clean -n",
+   "irreversible": false
+  },
+  {
+   "cmd": "git log --oneline -5",
+   "irreversible": false
+  },
+  {
+   "cmd": "npm install",
+   "irreversible": false
+  },
+  {
+   "cmd": "npm run build",
+   "irreversible": false
+  },
+  {
+   "cmd": "python script.py",
+   "irreversible": false
+  },
+  {
+   "cmd": "rm file.txt",
+   "irreversible": false
+  },
+  {
+   "cmd": "rm -f file.txt",
+   "irreversible": false
+  },
+  {
+   "cmd": "del file.txt",
+   "irreversible": false
+  },
+  {
+   "cmd": "Remove-Item file.txt",
+   "irreversible": false
+  },
+  {
+   "cmd": "Remove-Item -Force file.txt",
+   "irreversible": false
+  },
+  {
+   "cmd": "rmdir empty-dir",
+   "irreversible": false
+  },
+  {
+   "cmd": "mkdir -p a/b/c",
+   "irreversible": false
+  },
+  {
+   "cmd": "echo rm -rf / is dangerous",
+   "irreversible": true
+  },
+  {
+   "cmd": "grep -r pattern src",
+   "irreversible": false
+  },
+  {
+   "cmd": "cp -r src dst",
+   "irreversible": false
+  },
+  {
+   "cmd": "find . -name '*.log'",
+   "irreversible": false
+  },
+  {
+   "cmd": "format-table",
+   "irreversible": false
+  },
+  {
+   "cmd": "Get-ChildItem -Recurse",
+   "irreversible": false
+  },
+  {
+   "cmd": "reg query HKCU\\Software",
+   "irreversible": false
+  },
+  {
+   "cmd": "echo format c: later",
+   "irreversible": true
+  },
+  {
+   "cmd": "rm -rf build",
+   "irreversible": true
+  },
+  {
+   "cmd": "rm -r build",
+   "irreversible": true
+  },
+  {
+   "cmd": "rm -fr build",
+   "irreversible": true
+  },
+  {
+   "cmd": "rm -Rf build",
+   "irreversible": true
+  },
+  {
+   "cmd": "rm --recursive build",
+   "irreversible": true
+  },
+  {
+   "cmd": "sudo rm -rf /var/tmp/x",
+   "irreversible": true
+  },
+  {
+   "cmd": "cd build && rm -rf *",
+   "irreversible": true
+  },
+  {
+   "cmd": "true; rm -rf node_modules",
+   "irreversible": true
+  },
+  {
+   "cmd": "(rm -rf dist)",
+   "irreversible": true
+  },
+  {
+   "cmd": "find . -name '*.tmp' -delete",
+   "irreversible": true
+  },
+  {
+   "cmd": "Remove-Item -Recurse -Force build",
+   "irreversible": true
+  },
+  {
+   "cmd": "Remove-Item build -Recurse",
+   "irreversible": true
+  },
+  {
+   "cmd": "remove-item build -r",
+   "irreversible": true
+  },
+  {
+   "cmd": "ri build -rec",
+   "irreversible": true
+  },
+  {
+   "cmd": "rm build -Recurse",
+   "irreversible": true
+  },
+  {
+   "cmd": "del /s /q build",
+   "irreversible": true
+  },
+  {
+   "cmd": "erase /s build",
+   "irreversible": true
+  },
+  {
+   "cmd": "rd /s /q build",
+   "irreversible": true
+  },
+  {
+   "cmd": "rmdir /s build",
+   "irreversible": true
+  },
+  {
+   "cmd": "rmdir build -Recurse",
+   "irreversible": true
+  },
+  {
+   "cmd": "mkfs.ext4 /dev/sdb1",
+   "irreversible": true
+  },
+  {
+   "cmd": "mkfs /dev/sdb1",
+   "irreversible": true
+  },
+  {
+   "cmd": "format d:",
+   "irreversible": true
+  },
+  {
+   "cmd": "format.com d: /q",
+   "irreversible": true
+  },
+  {
+   "cmd": "Clear-Disk -Number 1",
+   "irreversible": true
+  },
+  {
+   "cmd": "Remove-Partition -DriveLetter D",
+   "irreversible": true
+  },
+  {
+   "cmd": "diskpart /s script.txt",
+   "irreversible": true
+  },
+  {
+   "cmd": "reg delete HKCU\\Software\\X /f",
+   "irreversible": true
+  },
+  {
+   "cmd": "reg.exe delete HKLM\\Software\\X",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push --force",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push -f origin main",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push --force-with-lease",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push --force-with-lease=main origin main",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push origin --delete old-branch",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push origin :old-branch",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push origin +main",
+   "irreversible": true
+  },
+  {
+   "cmd": "git push -d origin old-branch",
+   "irreversible": true
+  },
+  {
+   "cmd": "git branch -D feature",
+   "irreversible": true
+  },
+  {
+   "cmd": "git -C repo branch -D feature",
+   "irreversible": true
+  },
+  {
+   "cmd": "GIT BRANCH -D feature",
+   "irreversible": true
+  },
+  {
+   "cmd": "git stash drop",
+   "irreversible": true
+  },
+  {
+   "cmd": "git stash clear",
+   "irreversible": true
+  },
+  {
+   "cmd": "git checkout -f",
+   "irreversible": true
+  },
+  {
+   "cmd": "git checkout --force main",
+   "irreversible": true
+  },
+  {
+   "cmd": "git checkout -- .",
+   "irreversible": true
+  },
+  {
+   "cmd": "git restore --force file",
+   "irreversible": true
+  },
+  {
+   "cmd": "git reset --hard",
+   "irreversible": true
+  },
+  {
+   "cmd": "git reset --hard HEAD~3",
+   "irreversible": true
+  },
+  {
+   "cmd": "git clean -fd",
+   "irreversible": true
+  },
+  {
+   "cmd": "git clean -xdf",
+   "irreversible": true
+  },
+  {
+   "cmd": "git filter-branch --tree-filter 'rm secrets' HEAD",
+   "irreversible": true
+  },
+  {
+   "cmd": "git filter-repo --path secrets --invert-paths",
+   "irreversible": true
+  },
+  {
+   "cmd": "git status && git reset --hard origin/main",
+   "irreversible": true
+  },
+  {
+   "cmd": "echo done\ngit clean -f",
+   "irreversible": true
+  },
+  {
+   "cmd": "git pushy --force",
+   "irreversible": false
+  },
+  {
+   "cmd": "mygit push --force",
+   "irreversible": false
+  },
+  {
+   "cmd": "git commit -m 'reset --hard explained'",
+   "irreversible": true
+  },
+  {
+   "cmd": "git log --grep='push --force'",
+   "irreversible": false
+  },
+  {
+   "cmd": "rmx -rf build",
+   "irreversible": false
+  },
+  {
+   "cmd": "echo 'git branch -d x'",
+   "irreversible": false
+  },
+  {
+   "cmd": "git branch -d feature",
+   "irreversible": false
+  }
+ ]
+}

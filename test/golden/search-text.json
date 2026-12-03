@@ -1,0 +1,663 @@
+{
+ "files": [
+  {
+   "path": "app/main.py",
+   "text": "import os\n\ndef main():\n    print('Hello World')\n    return os.getcwd()\n"
+  },
+  {
+   "path": "app/util/text.py",
+   "text": "def hello(name):\r\n    return f'hello {name}'\r\n"
+  },
+  {
+   "path": "app/notes.md",
+   "text": "# Notes\nHello again\nnothing here\nHELLO LOUD\n"
+  },
+  {
+   "path": "docs/guide.md",
+   "text": "Guide\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx hello tail\nshort hello\n"
+  },
+  {
+   "path": "docs/data.bin",
+   "base64": "aGVsbG8AYmluYXJ5"
+  },
+  {
+   "path": "docs/latin1.txt",
+   "base64": "aGVsbG8gY2Fm6Qo="
+  },
+  {
+   "path": "docs/.hidden/secret.md",
+   "text": "hello hidden\n"
+  },
+  {
+   "path": "docs/node_modules/pkg/index.js",
+   "text": "hello dependency\n"
+  }
+ ],
+ "cases": [
+  {
+   "name": "literal, case-insensitive by default",
+   "cwd": ".",
+   "args": {
+    "query": "hello"
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 4,
+      "column": 12,
+      "preview": "    print('Hello World')",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     },
+     {
+      "path": "app/notes.md",
+      "line": 2,
+      "column": 1,
+      "preview": "Hello again",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     },
+     {
+      "path": "app/notes.md",
+      "line": 4,
+      "column": 1,
+      "preview": "HELLO LOUD",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 1,
+      "column": 5,
+      "preview": "def hello(name):",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 2,
+      "column": 14,
+      "preview": "    return f'hello {name}'",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     },
+     {
+      "path": "docs/guide.md",
+      "line": 2,
+      "column": 602,
+      "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated]",
+      "before": [],
+      "after": [],
+      "preview_truncated": true,
+      "preview_truncated_by": "chars",
+      "absolute_path": "{ROOT}\\docs\\guide.md"
+     },
+     {
+      "path": "docs/guide.md",
+      "line": 3,
+      "column": 7,
+      "preview": "short hello",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\docs\\guide.md"
+     }
+    ],
+    "total_matches": 7,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:4:12:     print('Hello World')\n{ROOT}\\app\\notes.md:2:1: Hello again\n{ROOT}\\app\\notes.md:4:1: HELLO LOUD\n{ROOT}\\app\\util\\text.py:1:5: def hello(name):\n{ROOT}\\app\\util\\text.py:2:14:     return f'hello {name}'\n{ROOT}\\docs\\guide.md:2:602: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated]\n  [Preview truncated; use read_file for the full line.]\n{ROOT}\\docs\\guide.md:3:7: short hello"
+  },
+  {
+   "name": "literal, case-sensitive",
+   "cwd": ".",
+   "args": {
+    "query": "Hello",
+    "case_sensitive": true
+   },
+   "result": {
+    "query": "Hello",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 4,
+      "column": 12,
+      "preview": "    print('Hello World')",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     },
+     {
+      "path": "app/notes.md",
+      "line": 2,
+      "column": 1,
+      "preview": "Hello again",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     }
+    ],
+    "total_matches": 2,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:4:12:     print('Hello World')\n{ROOT}\\app\\notes.md:2:1: Hello again"
+  },
+  {
+   "name": "regex",
+   "cwd": ".",
+   "args": {
+    "query": "def \\w+\\(",
+    "regex": true
+   },
+   "result": {
+    "query": "def \\w+\\(",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 3,
+      "column": 1,
+      "preview": "def main():",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 1,
+      "column": 1,
+      "preview": "def hello(name):",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     }
+    ],
+    "total_matches": 2,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:3:1: def main():\n{ROOT}\\app\\util\\text.py:1:1: def hello(name):"
+  },
+  {
+   "name": "regex, case-sensitive",
+   "cwd": ".",
+   "args": {
+    "query": "^HELLO",
+    "regex": true,
+    "case_sensitive": true
+   },
+   "result": {
+    "query": "^HELLO",
+    "matches": [
+     {
+      "path": "app/notes.md",
+      "line": 4,
+      "column": 1,
+      "preview": "HELLO LOUD",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     }
+    ],
+    "total_matches": 1,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\notes.md:4:1: HELLO LOUD"
+  },
+  {
+   "name": "regex metacharacters are literal without regex",
+   "cwd": ".",
+   "args": {
+    "query": "main()"
+   },
+   "result": {
+    "query": "main()",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 3,
+      "column": 5,
+      "preview": "def main():",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     }
+    ],
+    "total_matches": 1,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:3:5: def main():"
+  },
+  {
+   "name": "context lines",
+   "cwd": ".",
+   "args": {
+    "query": "nothing",
+    "path": "app/notes.md",
+    "context_lines": 1
+   },
+   "result": {
+    "query": "nothing",
+    "matches": [
+     {
+      "path": "app/notes.md",
+      "line": 3,
+      "column": 1,
+      "preview": "nothing here",
+      "before": [
+       "Hello again"
+      ],
+      "after": [
+       "HELLO LOUD"
+      ],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     }
+    ],
+    "total_matches": 1,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "  Hello again\n{ROOT}\\app\\notes.md:3:1: nothing here\n  HELLO LOUD"
+  },
+  {
+   "name": "context at the edges of a file",
+   "cwd": ".",
+   "args": {
+    "query": "Notes",
+    "path": "app",
+    "context_lines": 2
+   },
+   "result": {
+    "query": "Notes",
+    "matches": [
+     {
+      "path": "app/notes.md",
+      "line": 1,
+      "column": 3,
+      "preview": "# Notes",
+      "before": [],
+      "after": [
+       "Hello again",
+       "nothing here"
+      ],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     }
+    ],
+    "total_matches": 1,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\notes.md:1:3: # Notes\n  Hello again\n  nothing here"
+  },
+  {
+   "name": "result limit",
+   "cwd": ".",
+   "args": {
+    "query": "hello",
+    "max_results": 2
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 4,
+      "column": 12,
+      "preview": "    print('Hello World')",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     },
+     {
+      "path": "app/notes.md",
+      "line": 2,
+      "column": 1,
+      "preview": "Hello again",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     }
+    ],
+    "total_matches": 7,
+    "truncated": true,
+    "warnings": [
+     "result limit reached"
+    ],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:4:12:     print('Hello World')\n{ROOT}\\app\\notes.md:2:1: Hello again\n… showing 2 of 7 matches; narrow the query/path or raise max_results."
+  },
+  {
+   "name": "include globs",
+   "cwd": ".",
+   "args": {
+    "query": "hello",
+    "include_globs": [
+     "*.md"
+    ]
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "app/notes.md",
+      "line": 2,
+      "column": 1,
+      "preview": "Hello again",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     },
+     {
+      "path": "app/notes.md",
+      "line": 4,
+      "column": 1,
+      "preview": "HELLO LOUD",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\notes.md"
+     },
+     {
+      "path": "docs/guide.md",
+      "line": 2,
+      "column": 602,
+      "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated]",
+      "before": [],
+      "after": [],
+      "preview_truncated": true,
+      "preview_truncated_by": "chars",
+      "absolute_path": "{ROOT}\\docs\\guide.md"
+     },
+     {
+      "path": "docs/guide.md",
+      "line": 3,
+      "column": 7,
+      "preview": "short hello",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\docs\\guide.md"
+     }
+    ],
+    "total_matches": 4,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\notes.md:2:1: Hello again\n{ROOT}\\app\\notes.md:4:1: HELLO LOUD\n{ROOT}\\docs\\guide.md:2:602: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated]\n  [Preview truncated; use read_file for the full line.]\n{ROOT}\\docs\\guide.md:3:7: short hello"
+  },
+  {
+   "name": "single glob argument",
+   "cwd": ".",
+   "args": {
+    "query": "hello",
+    "glob": "*.py"
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 4,
+      "column": 12,
+      "preview": "    print('Hello World')",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 1,
+      "column": 5,
+      "preview": "def hello(name):",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 2,
+      "column": 14,
+      "preview": "    return f'hello {name}'",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     }
+    ],
+    "total_matches": 3,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:4:12:     print('Hello World')\n{ROOT}\\app\\util\\text.py:1:5: def hello(name):\n{ROOT}\\app\\util\\text.py:2:14:     return f'hello {name}'"
+  },
+  {
+   "name": "exclude globs",
+   "cwd": ".",
+   "args": {
+    "query": "hello",
+    "exclude_globs": [
+     "*.md"
+    ]
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 4,
+      "column": 12,
+      "preview": "    print('Hello World')",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 1,
+      "column": 5,
+      "preview": "def hello(name):",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 2,
+      "column": 14,
+      "preview": "    return f'hello {name}'",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     }
+    ],
+    "total_matches": 3,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:4:12:     print('Hello World')\n{ROOT}\\app\\util\\text.py:1:5: def hello(name):\n{ROOT}\\app\\util\\text.py:2:14:     return f'hello {name}'"
+  },
+  {
+   "name": "a single file",
+   "cwd": ".",
+   "args": {
+    "query": "hello",
+    "path": "app/util/text.py"
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "app/util/text.py",
+      "line": 1,
+      "column": 5,
+      "preview": "def hello(name):",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 2,
+      "column": 14,
+      "preview": "    return f'hello {name}'",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     }
+    ],
+    "total_matches": 2,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\util\\text.py:1:5: def hello(name):\n{ROOT}\\app\\util\\text.py:2:14:     return f'hello {name}'"
+  },
+  {
+   "name": "a subdirectory",
+   "cwd": ".",
+   "args": {
+    "query": "hello",
+    "path": "docs"
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "docs/guide.md",
+      "line": 2,
+      "column": 602,
+      "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated]",
+      "before": [],
+      "after": [],
+      "preview_truncated": true,
+      "preview_truncated_by": "chars",
+      "absolute_path": "{ROOT}\\docs\\guide.md"
+     },
+     {
+      "path": "docs/guide.md",
+      "line": 3,
+      "column": 7,
+      "preview": "short hello",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\docs\\guide.md"
+     }
+    ],
+    "total_matches": 2,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\docs\\guide.md:2:602: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ... [truncated]\n  [Preview truncated; use read_file for the full line.]\n{ROOT}\\docs\\guide.md:3:7: short hello"
+  },
+  {
+   "name": "relative to a default cwd",
+   "cwd": "app",
+   "args": {
+    "query": "hello",
+    "path": "util"
+   },
+   "result": {
+    "query": "hello",
+    "matches": [
+     {
+      "path": "app/util/text.py",
+      "line": 1,
+      "column": 5,
+      "preview": "def hello(name):",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     },
+     {
+      "path": "app/util/text.py",
+      "line": 2,
+      "column": 14,
+      "preview": "    return f'hello {name}'",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\util\\text.py"
+     }
+    ],
+    "total_matches": 2,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\util\\text.py:1:5: def hello(name):\n{ROOT}\\app\\util\\text.py:2:14:     return f'hello {name}'"
+  },
+  {
+   "name": "small preview budget",
+   "cwd": ".",
+   "args": {
+    "query": "Hello World",
+    "max_preview_bytes": 80
+   },
+   "result": {
+    "query": "Hello World",
+    "matches": [
+     {
+      "path": "app/main.py",
+      "line": 4,
+      "column": 12,
+      "preview": "    print('Hello World')",
+      "before": [],
+      "after": [],
+      "absolute_path": "{ROOT}\\app\\main.py"
+     }
+    ],
+    "total_matches": 1,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "{ROOT}\\app\\main.py:4:12:     print('Hello World')"
+  },
+  {
+   "name": "no matches",
+   "cwd": ".",
+   "args": {
+    "query": "definitely-not-present"
+   },
+   "result": {
+    "query": "definitely-not-present",
+    "matches": [],
+    "total_matches": 0,
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "No matches found."
+  },
+  {
+   "name": "path is missing",
+   "cwd": ".",
+   "args": {
+    "query": "hello",
+    "path": "nowhere"
+   },
+   "failure": {
+    "code": "NOT_FOUND",
+    "message": "Path not found: nowhere",
+    "category": "not_found"
+   }
+  }
+ ]
+}

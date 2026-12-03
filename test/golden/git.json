@@ -1,0 +1,1013 @@
+{
+ "identity": {
+  "GIT_AUTHOR_NAME": "Test Author",
+  "GIT_AUTHOR_EMAIL": "author@example.com",
+  "GIT_COMMITTER_NAME": "Test Author",
+  "GIT_COMMITTER_EMAIL": "author@example.com",
+  "GIT_CONFIG_NOSYSTEM": "1"
+ },
+ "steps": [
+  {
+   "write": "repo/README.md",
+   "text": "# Demo\n"
+  },
+  {
+   "write": "repo/src/app.py",
+   "text": "print('one')\n"
+  },
+  {
+   "write": "repo/src/util.py",
+   "text": "def helper():\n    return 1\n"
+  },
+  {
+   "write": "repo/docs/guide.md",
+   "text": "Guide\n"
+  },
+  {
+   "write": "plain/note.txt",
+   "text": "not in a repository\n"
+  },
+  {
+   "git": [
+    "init",
+    "--quiet",
+    "--initial-branch=main",
+    "repo"
+   ]
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "add",
+    "."
+   ]
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "commit",
+    "--quiet",
+    "-m",
+    "Initial commit"
+   ],
+   "date": "2024-01-01T10:00:00+00:00"
+  },
+  {
+   "write": "repo/src/app.py",
+   "text": "print('one')\nprint('two')\n"
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "commit",
+    "--quiet",
+    "-am",
+    "Add second line"
+   ],
+   "date": "2024-01-02T10:00:00+00:00"
+  },
+  {
+   "write": "repo/docs/guide.md",
+   "text": "Guide\nMore\n"
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "commit",
+    "--quiet",
+    "-am",
+    "Expand guide"
+   ],
+   "date": "2024-01-03T10:00:00+00:00"
+  },
+  {
+   "write": "repo/src/new file.py",
+   "text": "x = 1\n"
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "add",
+    "."
+   ]
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "commit",
+    "--quiet",
+    "-m",
+    "Add file with a space"
+   ],
+   "date": "2024-01-04T10:00:00+00:00"
+  },
+  {
+   "write": "repo/README.md",
+   "text": "# Demo\n\nUnstaged change\n"
+  },
+  {
+   "write": "repo/src/app.py",
+   "text": "print('one')\nprint('two')\nprint('three')\n"
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "add",
+    "src/app.py"
+   ]
+  },
+  {
+   "write": "repo/scratch.txt",
+   "text": "tmp\n"
+  },
+  {
+   "remove": "repo/src/util.py"
+  },
+  {
+   "git": [
+    "-C",
+    "repo",
+    "mv",
+    "docs/guide.md",
+    "docs/manual.md"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "tool": "git_status",
+   "name": "working tree with every kind of change",
+   "cwd": "repo",
+   "args": {},
+   "result": {
+    "is_repo": true,
+    "branch": "main",
+    "head": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+    "upstream": "",
+    "ahead": 0,
+    "behind": 0,
+    "clean": false,
+    "entries": [
+     {
+      "path": "README.md",
+      "original_path": null,
+      "index_status": " ",
+      "worktree_status": "M"
+     },
+     {
+      "path": "docs/manual.md",
+      "original_path": "docs/guide.md",
+      "index_status": "R",
+      "worktree_status": " "
+     },
+     {
+      "path": "src/app.py",
+      "original_path": null,
+      "index_status": "M",
+      "worktree_status": " "
+     },
+     {
+      "path": "src/util.py",
+      "original_path": null,
+      "index_status": " ",
+      "worktree_status": "D"
+     },
+     {
+      "path": "scratch.txt",
+      "original_path": null,
+      "index_status": "?",
+      "worktree_status": "?"
+     }
+    ],
+    "truncated": false,
+    "ok": true
+   },
+   "text": "## main\n M README.md\nR  docs/manual.md\nM  src/app.py\n D src/util.py\n?? scratch.txt"
+  },
+  {
+   "tool": "git_status",
+   "name": "without untracked files",
+   "cwd": "repo",
+   "args": {
+    "include_untracked": false
+   },
+   "result": {
+    "is_repo": true,
+    "branch": "main",
+    "head": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+    "upstream": "",
+    "ahead": 0,
+    "behind": 0,
+    "clean": false,
+    "entries": [
+     {
+      "path": "README.md",
+      "original_path": null,
+      "index_status": " ",
+      "worktree_status": "M"
+     },
+     {
+      "path": "docs/manual.md",
+      "original_path": "docs/guide.md",
+      "index_status": "R",
+      "worktree_status": " "
+     },
+     {
+      "path": "src/app.py",
+      "original_path": null,
+      "index_status": "M",
+      "worktree_status": " "
+     },
+     {
+      "path": "src/util.py",
+      "original_path": null,
+      "index_status": " ",
+      "worktree_status": "D"
+     }
+    ],
+    "truncated": false,
+    "ok": true
+   },
+   "text": "## main\n M README.md\nR  docs/manual.md\nM  src/app.py\n D src/util.py"
+  },
+  {
+   "tool": "git_status",
+   "name": "entry limit",
+   "cwd": "repo",
+   "args": {
+    "max_entries": 2
+   },
+   "result": {
+    "is_repo": true,
+    "branch": "main",
+    "head": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+    "upstream": "",
+    "ahead": 0,
+    "behind": 0,
+    "clean": false,
+    "entries": [
+     {
+      "path": "README.md",
+      "original_path": null,
+      "index_status": " ",
+      "worktree_status": "M"
+     },
+     {
+      "path": "docs/manual.md",
+      "original_path": "docs/guide.md",
+      "index_status": "R",
+      "worktree_status": " "
+     }
+    ],
+    "truncated": true,
+    "ok": true
+   },
+   "text": "## main\n M README.md\nR  docs/manual.md\n… status entries truncated; narrow path or raise max_entries."
+  },
+  {
+   "tool": "git_status",
+   "name": "from a subdirectory",
+   "cwd": "repo",
+   "args": {
+    "path": "src"
+   },
+   "result": {
+    "is_repo": true,
+    "branch": "main",
+    "head": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+    "upstream": "",
+    "ahead": 0,
+    "behind": 0,
+    "clean": false,
+    "entries": [
+     {
+      "path": "README.md",
+      "original_path": null,
+      "index_status": " ",
+      "worktree_status": "M"
+     },
+     {
+      "path": "docs/manual.md",
+      "original_path": "docs/guide.md",
+      "index_status": "R",
+      "worktree_status": " "
+     },
+     {
+      "path": "src/app.py",
+      "original_path": null,
+      "index_status": "M",
+      "worktree_status": " "
+     },
+     {
+      "path": "src/util.py",
+      "original_path": null,
+      "index_status": " ",
+      "worktree_status": "D"
+     },
+     {
+      "path": "scratch.txt",
+      "original_path": null,
+      "index_status": "?",
+      "worktree_status": "?"
+     }
+    ],
+    "truncated": false,
+    "ok": true
+   },
+   "text": "## main\n M README.md\nR  docs/manual.md\nM  src/app.py\n D src/util.py\n?? scratch.txt"
+  },
+  {
+   "tool": "git_status",
+   "name": "outside any repository",
+   "cwd": ".",
+   "args": {
+    "path": "plain"
+   },
+   "result": {
+    "is_repo": false,
+    "clean": true,
+    "entries": [],
+    "truncated": false,
+    "warnings": [
+     "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+    ],
+    "ok": true
+   },
+   "text": "Not a Git repository."
+  },
+  {
+   "tool": "git_diff",
+   "name": "unstaged changes",
+   "cwd": "repo",
+   "args": {},
+   "result": {
+    "diff": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\ndiff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\n",
+    "files": [
+     {
+      "path": "README.md",
+      "status": "modified",
+      "binary": false
+     },
+     {
+      "path": "src/util.py",
+      "status": "deleted",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 17,
+    "output_bytes": 302,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\ndiff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "staged changes only",
+   "cwd": "repo",
+   "args": {
+    "staged": true,
+    "unstaged": false
+   },
+   "result": {
+    "diff": "diff --git a/docs/guide.md b/docs/manual.md\nsimilarity index 100%\nrename from docs/guide.md\nrename to docs/manual.md\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n",
+    "files": [
+     {
+      "path": "docs/manual.md",
+      "status": "modified",
+      "binary": false
+     },
+     {
+      "path": "src/app.py",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 13,
+    "output_bytes": 278,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/docs/guide.md b/docs/manual.md\nsimilarity index 100%\nrename from docs/guide.md\nrename to docs/manual.md\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "staged and unstaged",
+   "cwd": "repo",
+   "args": {
+    "staged": true
+   },
+   "result": {
+    "diff": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\ndiff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\ndiff --git a/docs/guide.md b/docs/manual.md\nsimilarity index 100%\nrename from docs/guide.md\nrename to docs/manual.md\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n",
+    "files": [
+     {
+      "path": "README.md",
+      "status": "modified",
+      "binary": false
+     },
+     {
+      "path": "src/util.py",
+      "status": "deleted",
+      "binary": false
+     },
+     {
+      "path": "docs/manual.md",
+      "status": "modified",
+      "binary": false
+     },
+     {
+      "path": "src/app.py",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 29,
+    "output_bytes": 580,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\ndiff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\ndiff --git a/docs/guide.md b/docs/manual.md\nsimilarity index 100%\nrename from docs/guide.md\nrename to docs/manual.md\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "one path",
+   "cwd": "repo",
+   "args": {
+    "path": "README.md"
+   },
+   "result": {
+    "diff": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\n",
+    "files": [
+     {
+      "path": "README.md",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 9,
+    "output_bytes": 138,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "several paths",
+   "cwd": "repo",
+   "args": {
+    "paths": [
+     "src/app.py",
+     "README.md"
+    ],
+    "staged": true
+   },
+   "result": {
+    "diff": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n",
+    "files": [
+     {
+      "path": "README.md",
+      "status": "modified",
+      "binary": false
+     },
+     {
+      "path": "src/app.py",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 17,
+    "output_bytes": 299,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "a deleted file",
+   "cwd": "repo",
+   "args": {
+    "path": "src/util.py"
+   },
+   "result": {
+    "diff": "diff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\n",
+    "files": [
+     {
+      "path": "src/util.py",
+      "status": "deleted",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 9,
+    "output_bytes": 164,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "a directory",
+   "cwd": "repo",
+   "args": {
+    "path": "src",
+    "staged": true
+   },
+   "result": {
+    "diff": "diff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n",
+    "files": [
+     {
+      "path": "src/util.py",
+      "status": "deleted",
+      "binary": false
+     },
+     {
+      "path": "src/app.py",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 17,
+    "output_bytes": 325,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/src/util.py b/src/util.py\ndeleted file mode 100644\nindex 4c8b581..0000000\n--- a/src/util.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def helper():\n-    return 1\ndiff --git a/src/app.py b/src/app.py\nindex e8c8587..35133df 100644\n--- a/src/app.py\n+++ b/src/app.py\n@@ -1,2 +1,3 @@\n print('one')\n print('two')\n+print('three')\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "no context lines",
+   "cwd": "repo",
+   "args": {
+    "path": "README.md",
+    "context_lines": 0
+   },
+   "result": {
+    "diff": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,0 +2,2 @@\n+\n+Unstaged change\n",
+    "files": [
+     {
+      "path": "README.md",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 8,
+    "output_bytes": 132,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,0 +2,2 @@\n+\n+Unstaged change\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "byte limit",
+   "cwd": "repo",
+   "args": {
+    "max_bytes": 120
+   },
+   "result": {
+    "diff": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+",
+    "files": [
+     {
+      "path": "README.md",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": true,
+    "truncated_by": "bytes",
+    "output_lines": 7,
+    "output_bytes": 120,
+    "warnings": [
+     "diff truncated"
+    ],
+    "ok": true
+   },
+   "text": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n… diff truncated; raise max_bytes or diff specific paths."
+  },
+  {
+   "tool": "git_diff",
+   "name": "nothing changed at this path",
+   "cwd": "repo",
+   "args": {
+    "path": "src/new file.py"
+   },
+   "result": {
+    "diff": "",
+    "files": [],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 1,
+    "output_bytes": 0,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "No diff."
+  },
+  {
+   "tool": "git_diff",
+   "name": "from the workspace root",
+   "cwd": ".",
+   "args": {
+    "path": "repo/README.md"
+   },
+   "result": {
+    "diff": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\n",
+    "files": [
+     {
+      "path": "README.md",
+      "status": "modified",
+      "binary": false
+     }
+    ],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 9,
+    "output_bytes": 138,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "diff --git a/README.md b/README.md\nindex 0805455..efd0543 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,3 @@\n # Demo\n+\n+Unstaged change\n"
+  },
+  {
+   "tool": "git_diff",
+   "name": "outside any repository",
+   "cwd": ".",
+   "args": {
+    "path": "plain"
+   },
+   "result": {
+    "diff": "",
+    "files": [],
+    "truncated": false,
+    "truncated_by": null,
+    "output_lines": 1,
+    "output_bytes": 0,
+    "warnings": [
+     "non-git diff fallback"
+    ],
+    "ok": true
+   },
+   "text": "No diff."
+  },
+  {
+   "tool": "git_log",
+   "name": "whole history",
+   "cwd": "repo",
+   "args": {},
+   "result": {
+    "is_repo": true,
+    "ref": "HEAD",
+    "path": "repo",
+    "max_count": 20,
+    "skip": 0,
+    "commits": [
+     {
+      "hash": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+      "short_hash": "7c17ade",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-04T10:00:00Z",
+      "subject": "Add file with a space"
+     },
+     {
+      "hash": "a2396f29581b0fc1bf97983da37f7a56d0be64b0",
+      "short_hash": "a2396f2",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-03T10:00:00Z",
+      "subject": "Expand guide"
+     },
+     {
+      "hash": "db2cfbca486c464ab091c5b67f8d9dfb99e0be3e",
+      "short_hash": "db2cfbc",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-02T10:00:00Z",
+      "subject": "Add second line"
+     },
+     {
+      "hash": "16019f1d0d651c92ae0f9229de0fa7f6d2dad716",
+      "short_hash": "16019f1",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-01T10:00:00Z",
+      "subject": "Initial commit"
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "7c17ade Add file with a space\na2396f2 Expand guide\ndb2cfbc Add second line\n16019f1 Initial commit"
+  },
+  {
+   "tool": "git_log",
+   "name": "first page",
+   "cwd": "repo",
+   "args": {
+    "max_count": 2
+   },
+   "result": {
+    "is_repo": true,
+    "ref": "HEAD",
+    "path": "repo",
+    "max_count": 2,
+    "skip": 0,
+    "commits": [
+     {
+      "hash": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+      "short_hash": "7c17ade",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-04T10:00:00Z",
+      "subject": "Add file with a space"
+     },
+     {
+      "hash": "a2396f29581b0fc1bf97983da37f7a56d0be64b0",
+      "short_hash": "a2396f2",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-03T10:00:00Z",
+      "subject": "Expand guide"
+     }
+    ],
+    "truncated": true,
+    "warnings": [
+     "commit limit reached"
+    ],
+    "next_action": {
+     "tool": "git_log",
+     "arguments": {
+      "path": ".",
+      "ref": "HEAD",
+      "max_count": 2,
+      "skip": 2
+     }
+    },
+    "ok": true
+   },
+   "text": "7c17ade Add file with a space\na2396f2 Expand guide\n… more commits available; continue with git_log(path=\".\", ref=\"HEAD\", max_count=2, skip=2)."
+  },
+  {
+   "tool": "git_log",
+   "name": "second page",
+   "cwd": "repo",
+   "args": {
+    "max_count": 2,
+    "skip": 2
+   },
+   "result": {
+    "is_repo": true,
+    "ref": "HEAD",
+    "path": "repo",
+    "max_count": 2,
+    "skip": 2,
+    "commits": [
+     {
+      "hash": "db2cfbca486c464ab091c5b67f8d9dfb99e0be3e",
+      "short_hash": "db2cfbc",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-02T10:00:00Z",
+      "subject": "Add second line"
+     },
+     {
+      "hash": "16019f1d0d651c92ae0f9229de0fa7f6d2dad716",
+      "short_hash": "16019f1",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-01T10:00:00Z",
+      "subject": "Initial commit"
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "db2cfbc Add second line\n16019f1 Initial commit"
+  },
+  {
+   "tool": "git_log",
+   "name": "history of a directory",
+   "cwd": "repo",
+   "args": {
+    "path": "src"
+   },
+   "result": {
+    "is_repo": true,
+    "ref": "HEAD",
+    "path": "repo/src",
+    "max_count": 20,
+    "skip": 0,
+    "commits": [
+     {
+      "hash": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+      "short_hash": "7c17ade",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-04T10:00:00Z",
+      "subject": "Add file with a space"
+     },
+     {
+      "hash": "db2cfbca486c464ab091c5b67f8d9dfb99e0be3e",
+      "short_hash": "db2cfbc",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-02T10:00:00Z",
+      "subject": "Add second line"
+     },
+     {
+      "hash": "16019f1d0d651c92ae0f9229de0fa7f6d2dad716",
+      "short_hash": "16019f1",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-01T10:00:00Z",
+      "subject": "Initial commit"
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "7c17ade Add file with a space\ndb2cfbc Add second line\n16019f1 Initial commit"
+  },
+  {
+   "tool": "git_log",
+   "name": "history of a file",
+   "cwd": "repo",
+   "args": {
+    "path": "README.md"
+   },
+   "result": {
+    "is_repo": true,
+    "ref": "HEAD",
+    "path": "repo/README.md",
+    "max_count": 20,
+    "skip": 0,
+    "commits": [
+     {
+      "hash": "16019f1d0d651c92ae0f9229de0fa7f6d2dad716",
+      "short_hash": "16019f1",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-01T10:00:00Z",
+      "subject": "Initial commit"
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "16019f1 Initial commit"
+  },
+  {
+   "tool": "git_log",
+   "name": "from another revision",
+   "cwd": "repo",
+   "args": {
+    "ref": "HEAD~2"
+   },
+   "result": {
+    "is_repo": true,
+    "ref": "HEAD~2",
+    "path": "repo",
+    "max_count": 20,
+    "skip": 0,
+    "commits": [
+     {
+      "hash": "db2cfbca486c464ab091c5b67f8d9dfb99e0be3e",
+      "short_hash": "db2cfbc",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-02T10:00:00Z",
+      "subject": "Add second line"
+     },
+     {
+      "hash": "16019f1d0d651c92ae0f9229de0fa7f6d2dad716",
+      "short_hash": "16019f1",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-01T10:00:00Z",
+      "subject": "Initial commit"
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "db2cfbc Add second line\n16019f1 Initial commit"
+  },
+  {
+   "tool": "git_log",
+   "name": "from the workspace root",
+   "cwd": ".",
+   "args": {
+    "path": "repo/src"
+   },
+   "result": {
+    "is_repo": true,
+    "ref": "HEAD",
+    "path": "repo/src",
+    "max_count": 20,
+    "skip": 0,
+    "commits": [
+     {
+      "hash": "7c17ade35c4fe99d0a8332636bc443972c8b45f2",
+      "short_hash": "7c17ade",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-04T10:00:00Z",
+      "subject": "Add file with a space"
+     },
+     {
+      "hash": "db2cfbca486c464ab091c5b67f8d9dfb99e0be3e",
+      "short_hash": "db2cfbc",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-02T10:00:00Z",
+      "subject": "Add second line"
+     },
+     {
+      "hash": "16019f1d0d651c92ae0f9229de0fa7f6d2dad716",
+      "short_hash": "16019f1",
+      "author_name": "Test Author",
+      "author_email": "author@example.com",
+      "author_date": "2024-01-01T10:00:00Z",
+      "subject": "Initial commit"
+     }
+    ],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "7c17ade Add file with a space\ndb2cfbc Add second line\n16019f1 Initial commit"
+  },
+  {
+   "tool": "git_log",
+   "name": "revision that looks like an option",
+   "cwd": "repo",
+   "args": {
+    "ref": "--all"
+   },
+   "failure": {
+    "code": "INVALID_ARGUMENT",
+    "message": "Invalid git revision.",
+    "category": "validation"
+   }
+  },
+  {
+   "tool": "git_log",
+   "name": "unknown revision",
+   "cwd": "repo",
+   "args": {
+    "ref": "no-such-branch"
+   },
+   "failure": {
+    "code": "GIT_ERROR",
+    "message": "fatal: ambiguous argument 'no-such-branch': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+    "category": "runtime"
+   }
+  },
+  {
+   "tool": "git_log",
+   "name": "outside any repository",
+   "cwd": ".",
+   "args": {
+    "path": "plain"
+   },
+   "result": {
+    "is_repo": false,
+    "commits": [],
+    "truncated": false,
+    "warnings": [],
+    "ok": true
+   },
+   "text": "No commits found."
+  }
+ ]
+}
