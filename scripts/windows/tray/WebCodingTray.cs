@@ -14,15 +14,18 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Text;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Management;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace WebCodingHarness
 {
@@ -940,21 +943,826 @@ namespace WebCodingHarness
         }
     }
 
-    /// <summary>One human_help_me question on the desktop, answered here or on the status page.</summary>
+    internal sealed class PopupPalette
+    {
+        public bool Dark;
+        public bool Admin;
+        public Color Surface;
+        public Color SurfaceBorder;
+        public Color BubbleBg;
+        public Color BubbleBorder;
+        public Color CardBg;
+        public Color CardBorder;
+        public Color HaloBg;
+        public Color Ledge;
+        public Color TextPrimary;
+        public Color TextMuted;
+        public Color Accent;
+        public Color AccentSoft;
+        public Color AccentText;
+        public Color PrimaryBtn;
+        public Color PrimaryBtnHover;
+        public Color PrimaryBtnText;
+        public Color ReadyBtn;
+        public Color ReadyBtnHover;
+        public Color SecondaryBtnBg;
+        public Color SecondaryBtnHover;
+        public Color SecondaryBtnBorder;
+        public Color Danger;
+        public Color SlotBg;
+        public Color SlotBorder;
+        public Color SlotFocusBorder;
+        public Color SlotFilledBg;
+        public Color RobotBodyTop;
+        public Color RobotBodyBottom;
+        public Color RobotOutline;
+        public Color RobotVisor;
+        public Color RobotEye;
+
+        public static PopupPalette Create(bool admin)
+        {
+            bool dark = IsDarkTheme();
+            PopupPalette p = new PopupPalette();
+            p.Dark = dark;
+            p.Admin = admin;
+            if (dark)
+            {
+                p.Surface = Color.FromArgb(28, 30, 35);
+                p.SurfaceBorder = admin ? Color.FromArgb(118, 92, 48) : Color.FromArgb(62, 68, 78);
+                p.BubbleBg = admin ? Color.FromArgb(42, 37, 29) : Color.FromArgb(36, 41, 48);
+                p.BubbleBorder = admin ? Color.FromArgb(110, 86, 44) : Color.FromArgb(60, 70, 82);
+                p.CardBg = Color.FromArgb(37, 40, 47);
+                p.CardBorder = Color.FromArgb(56, 61, 71);
+                p.HaloBg = admin ? Color.FromArgb(52, 43, 28) : Color.FromArgb(31, 49, 54);
+                p.Ledge = Color.FromArgb(74, 80, 92);
+                p.TextPrimary = Color.FromArgb(241, 245, 249);
+                p.TextMuted = Color.FromArgb(164, 175, 189);
+                p.Accent = admin ? Color.FromArgb(251, 191, 36) : Color.FromArgb(98, 214, 166);
+                p.AccentSoft = admin ? Color.FromArgb(66, 51, 24) : Color.FromArgb(26, 61, 49);
+                p.AccentText = admin ? Color.FromArgb(255, 214, 112) : Color.FromArgb(110, 231, 183);
+                p.PrimaryBtn = admin ? Color.FromArgb(245, 158, 11) : Color.FromArgb(21, 154, 111);
+                p.PrimaryBtnHover = admin ? Color.FromArgb(251, 177, 36) : Color.FromArgb(28, 176, 128);
+                p.PrimaryBtnText = admin ? Color.FromArgb(24, 18, 8) : Color.White;
+                p.ReadyBtn = Color.FromArgb(16, 185, 129);
+                p.ReadyBtnHover = Color.FromArgb(32, 202, 144);
+                p.SecondaryBtnBg = Color.FromArgb(41, 45, 53);
+                p.SecondaryBtnHover = Color.FromArgb(54, 59, 70);
+                p.SecondaryBtnBorder = Color.FromArgb(70, 76, 88);
+                p.Danger = Color.FromArgb(255, 134, 146);
+                p.SlotBg = Color.FromArgb(35, 38, 46);
+                p.SlotBorder = Color.FromArgb(68, 75, 88);
+                p.SlotFocusBorder = Color.FromArgb(251, 191, 36);
+                p.SlotFilledBg = Color.FromArgb(48, 43, 32);
+                p.RobotBodyTop = Color.FromArgb(84, 92, 108);
+                p.RobotBodyBottom = Color.FromArgb(58, 64, 76);
+                p.RobotOutline = Color.FromArgb(124, 134, 152);
+                p.RobotVisor = Color.FromArgb(18, 22, 30);
+                p.RobotEye = admin ? Color.FromArgb(255, 210, 96) : Color.FromArgb(98, 226, 190);
+            }
+            else
+            {
+                p.Surface = Color.FromArgb(255, 255, 255);
+                p.SurfaceBorder = admin ? Color.FromArgb(236, 201, 138) : Color.FromArgb(207, 218, 230);
+                p.BubbleBg = admin ? Color.FromArgb(255, 250, 235) : Color.FromArgb(241, 247, 254);
+                p.BubbleBorder = admin ? Color.FromArgb(245, 214, 152) : Color.FromArgb(199, 222, 245);
+                p.CardBg = Color.FromArgb(246, 248, 251);
+                p.CardBorder = Color.FromArgb(224, 230, 238);
+                p.HaloBg = admin ? Color.FromArgb(254, 243, 199) : Color.FromArgb(224, 242, 254);
+                p.Ledge = Color.FromArgb(203, 213, 225);
+                p.TextPrimary = Color.FromArgb(17, 24, 39);
+                p.TextMuted = Color.FromArgb(92, 104, 118);
+                p.Accent = admin ? Color.FromArgb(217, 119, 6) : Color.FromArgb(21, 154, 111);
+                p.AccentSoft = admin ? Color.FromArgb(254, 235, 188) : Color.FromArgb(217, 247, 235);
+                p.AccentText = admin ? Color.FromArgb(161, 82, 4) : Color.FromArgb(15, 118, 86);
+                p.PrimaryBtn = admin ? Color.FromArgb(217, 119, 6) : Color.FromArgb(21, 154, 111);
+                p.PrimaryBtnHover = admin ? Color.FromArgb(234, 136, 16) : Color.FromArgb(18, 136, 98);
+                p.PrimaryBtnText = Color.White;
+                p.ReadyBtn = Color.FromArgb(16, 158, 112);
+                p.ReadyBtnHover = Color.FromArgb(13, 138, 97);
+                p.SecondaryBtnBg = Color.FromArgb(248, 250, 252);
+                p.SecondaryBtnHover = Color.FromArgb(236, 240, 245);
+                p.SecondaryBtnBorder = Color.FromArgb(203, 213, 225);
+                p.Danger = Color.FromArgb(196, 51, 69);
+                p.SlotBg = Color.FromArgb(248, 250, 252);
+                p.SlotBorder = Color.FromArgb(203, 213, 225);
+                p.SlotFocusBorder = Color.FromArgb(217, 119, 6);
+                p.SlotFilledBg = Color.FromArgb(255, 251, 235);
+                p.RobotBodyTop = Color.FromArgb(255, 255, 255);
+                p.RobotBodyBottom = Color.FromArgb(228, 235, 244);
+                p.RobotOutline = Color.FromArgb(148, 163, 184);
+                p.RobotVisor = Color.FromArgb(24, 30, 42);
+                p.RobotEye = admin ? Color.FromArgb(255, 206, 84) : Color.FromArgb(56, 217, 169);
+            }
+            return p;
+        }
+
+        private static bool IsDarkTheme()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                {
+                    if (key != null)
+                    {
+                        object value = key.GetValue("AppsUseLightTheme");
+                        if (value is int)
+                        {
+                            return ((int)value) == 0;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return false;
+        }
+
+        public static GraphicsPath RoundedRect(RectangleF bounds, float radius)
+        {
+            GraphicsPath path = new GraphicsPath();
+            float d = radius * 2f;
+            if (d > bounds.Width) d = bounds.Width;
+            if (d > bounds.Height) d = bounds.Height;
+            if (d <= 0.1f)
+            {
+                path.AddRectangle(bounds);
+                return path;
+            }
+            path.AddArc(bounds.X, bounds.Y, d, d, 180, 90);
+            path.AddArc(bounds.Right - d, bounds.Y, d, d, 270, 90);
+            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
+            path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+    }
+
+    internal enum RobotMood
+    {
+        Idle,
+        Typing,
+        Ready,
+        Sending,
+        Error,
+    }
+
+    /// <summary>Little mascot robot peeking over the card edge, blinking and reacting as the user types.</summary>
+    internal sealed class RobotMascotControl : Control
+    {
+        private readonly PopupPalette palette;
+        private readonly System.Windows.Forms.Timer animTimer;
+        private RobotMood mood = RobotMood.Idle;
+        private float climbProgress = 0f;
+        private float phase = 0f;
+        private int blinkFrames = 0;
+        private int nextBlinkTicks = 55;
+        private int tickCount = 0;
+
+        public RobotMascotControl(PopupPalette palette)
+        {
+            this.palette = palette;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = palette.Surface;
+            TabStop = false;
+            animTimer = new System.Windows.Forms.Timer { Interval = 40 };
+            animTimer.Tick += (sender, e) => StepAnimation();
+            animTimer.Start();
+        }
+
+        public void SetMood(RobotMood next)
+        {
+            if (mood != next)
+            {
+                mood = next;
+                Invalidate();
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && animTimer != null)
+            {
+                animTimer.Stop();
+                animTimer.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private void StepAnimation()
+        {
+            tickCount++;
+            phase += 0.16f;
+            if (climbProgress < 1f)
+            {
+                climbProgress = Math.Min(1f, climbProgress + 0.085f);
+            }
+            if (blinkFrames > 0)
+            {
+                blinkFrames--;
+            }
+            else if (tickCount >= nextBlinkTicks)
+            {
+                blinkFrames = 4;
+                nextBlinkTicks = tickCount + 68 + (tickCount % 29);
+            }
+            Invalidate();
+        }
+
+        private static float EaseOutBack(float t)
+        {
+            float c1 = 1.70158f;
+            float c3 = c1 + 1f;
+            float u = t - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(palette.Surface);
+
+            // Soft circular halo behind the little robot.
+            using (SolidBrush halo = new SolidBrush(palette.HaloBg))
+            {
+                g.FillEllipse(halo, 7f, 11f, 84f, 84f);
+            }
+
+            float climbOffset = (1f - EaseOutBack(climbProgress)) * 46f;
+            float bob = (float)Math.Sin(phase) * (mood == RobotMood.Typing ? 1.8f : 1.3f);
+            float offset = climbOffset + bob;
+            float ledgeY = 92f;
+
+            // Clip the peeking robot body cleanly at the ledge line so it looks like it climbed up from behind it.
+            GraphicsState saved = g.Save();
+            g.SetClip(new RectangleF(0f, 0f, Width, ledgeY));
+
+            float cx = Width / 2f;
+            float headW = 60f;
+            float headH = 46f;
+            float headX = cx - headW / 2f;
+            float headY = 27f + offset;
+
+            // Antenna stem & glowing orb.
+            float sway = (float)Math.Sin(phase * 1.2f) * (mood == RobotMood.Ready ? 2.4f : 1.1f);
+            float orbX = cx + sway;
+            float orbY = headY - 12f;
+            using (Pen stem = new Pen(palette.RobotOutline, 2.4f))
+            {
+                stem.StartCap = LineCap.Round;
+                stem.EndCap = LineCap.Round;
+                g.DrawLine(stem, cx, headY + 1f, orbX, orbY + 3f);
+            }
+            Color orbColor = mood == RobotMood.Ready
+                ? Color.FromArgb(52, 211, 153)
+                : (mood == RobotMood.Error ? palette.Danger : palette.Accent);
+            int glowAlpha = 55 + (int)(Math.Sin(phase * 2.2f) * 30.0);
+            using (SolidBrush glow = new SolidBrush(Color.FromArgb(Math.Max(20, Math.Min(110, glowAlpha)), orbColor)))
+            {
+                g.FillEllipse(glow, orbX - 9f, orbY - 9f, 18f, 18f);
+            }
+            using (SolidBrush orb = new SolidBrush(orbColor))
+            {
+                g.FillEllipse(orb, orbX - 4.8f, orbY - 4.8f, 9.6f, 9.6f);
+            }
+            using (SolidBrush spec = new SolidBrush(Color.FromArgb(200, 255, 255, 255)))
+            {
+                g.FillEllipse(spec, orbX - 2.3f, orbY - 2.8f, 2.8f, 2.8f);
+            }
+
+            // Little shoulders/body below head.
+            RectangleF bodyRect = new RectangleF(cx - 21f, headY + headH - 4f, 42f, 26f);
+            using (GraphicsPath bodyPath = PopupPalette.RoundedRect(bodyRect, 11f))
+            using (LinearGradientBrush bodyBrush = new LinearGradientBrush(bodyRect, palette.RobotBodyTop, palette.RobotBodyBottom, LinearGradientMode.Vertical))
+            using (Pen outline = new Pen(palette.RobotOutline, 1.5f))
+            {
+                g.FillPath(bodyBrush, bodyPath);
+                g.DrawPath(outline, bodyPath);
+            }
+            // Tiny chest badge light.
+            using (SolidBrush badge = new SolidBrush(orbColor))
+            {
+                g.FillEllipse(badge, cx - 3.5f, headY + headH + 5f, 7f, 7f);
+            }
+
+            // Side ear pods.
+            using (SolidBrush earBrush = new SolidBrush(palette.RobotBodyBottom))
+            using (Pen earPen = new Pen(palette.RobotOutline, 1.4f))
+            {
+                RectangleF leftEar = new RectangleF(headX - 5f, headY + 15f, 7f, 16f);
+                RectangleF rightEar = new RectangleF(headX + headW - 2f, headY + 15f, 7f, 16f);
+                using (GraphicsPath lp = PopupPalette.RoundedRect(leftEar, 3.2f))
+                using (GraphicsPath rp = PopupPalette.RoundedRect(rightEar, 3.2f))
+                {
+                    g.FillPath(earBrush, lp);
+                    g.DrawPath(earPen, lp);
+                    g.FillPath(earBrush, rp);
+                    g.DrawPath(earPen, rp);
+                }
+            }
+
+            // Chubby rounded head.
+            RectangleF headRect = new RectangleF(headX, headY, headW, headH);
+            using (GraphicsPath headPath = PopupPalette.RoundedRect(headRect, 15f))
+            using (LinearGradientBrush headBrush = new LinearGradientBrush(headRect, palette.RobotBodyTop, palette.RobotBodyBottom, LinearGradientMode.Vertical))
+            using (Pen headPen = new Pen(palette.RobotOutline, 1.6f))
+            {
+                g.FillPath(headBrush, headPath);
+                g.DrawPath(headPen, headPath);
+            }
+            // Subtle top highlight streak on forehead.
+            using (Pen sheen = new Pen(Color.FromArgb(palette.Dark ? 55 : 170, 255, 255, 255), 2f))
+            {
+                sheen.StartCap = LineCap.Round;
+                sheen.EndCap = LineCap.Round;
+                g.DrawLine(sheen, headX + 15f, headY + 3.5f, headX + headW - 15f, headY + 3.5f);
+            }
+
+            // Dark visor face.
+            RectangleF visorRect = new RectangleF(headX + 7f, headY + 8f, headW - 14f, headH - 16f);
+            using (GraphicsPath visorPath = PopupPalette.RoundedRect(visorRect, 10f))
+            using (SolidBrush visorBrush = new SolidBrush(palette.RobotVisor))
+            {
+                g.FillPath(visorBrush, visorPath);
+            }
+
+            // Rosy cheeks inside visor.
+            using (SolidBrush cheek = new SolidBrush(Color.FromArgb(mood == RobotMood.Error ? 130 : 82, 251, 113, 133)))
+            {
+                g.FillEllipse(cheek, visorRect.X + 4.5f, visorRect.Bottom - 10.5f, 7.5f, 4.5f);
+                g.FillEllipse(cheek, visorRect.Right - 12f, visorRect.Bottom - 10.5f, 7.5f, 4.5f);
+            }
+
+            // Eyes & mouth.
+            float lookX = mood == RobotMood.Typing ? 2.4f : 1.0f;
+            float lookY = mood == RobotMood.Typing ? 1.4f : 0f;
+            float leftEyeX = visorRect.X + 12.5f + lookX;
+            float rightEyeX = visorRect.Right - 12.5f + lookX;
+            float eyeY = visorRect.Y + 11.5f + lookY;
+            Color eyeColor = mood == RobotMood.Ready
+                ? Color.FromArgb(74, 222, 128)
+                : (mood == RobotMood.Error ? Color.FromArgb(251, 113, 133) : palette.RobotEye);
+
+            if (mood == RobotMood.Error)
+            {
+                using (Pen xp = new Pen(eyeColor, 2.2f))
+                {
+                    xp.StartCap = LineCap.Round;
+                    xp.EndCap = LineCap.Round;
+                    xp.LineJoin = LineJoin.Round;
+                    // > < dizzy eyes
+                    g.DrawLines(xp, new[] { new PointF(leftEyeX - 3.5f, eyeY - 3.2f), new PointF(leftEyeX + 2.5f, eyeY), new PointF(leftEyeX - 3.5f, eyeY + 3.2f) });
+                    g.DrawLines(xp, new[] { new PointF(rightEyeX + 3.5f, eyeY - 3.2f), new PointF(rightEyeX - 2.5f, eyeY), new PointF(rightEyeX + 3.5f, eyeY + 3.2f) });
+                    // tiny wavy mouth
+                    g.DrawArc(xp, cx - 4f, visorRect.Bottom - 9.5f, 8f, 6f, 200, 140);
+                }
+                // Cute sweat drop on top right of head.
+                using (SolidBrush drop = new SolidBrush(Color.FromArgb(125, 211, 252)))
+                {
+                    g.FillEllipse(drop, headX + headW - 11f, headY + 4f, 5.5f, 7.5f);
+                }
+            }
+            else if (mood == RobotMood.Ready)
+            {
+                using (Pen happy = new Pen(eyeColor, 2.5f))
+                {
+                    happy.StartCap = LineCap.Round;
+                    happy.EndCap = LineCap.Round;
+                    g.DrawArc(happy, leftEyeX - 4.5f, eyeY - 2.5f, 9f, 7f, 195, 150);
+                    g.DrawArc(happy, rightEyeX - 4.5f, eyeY - 2.5f, 9f, 7f, 195, 150);
+                    g.DrawArc(happy, cx - 5f + lookX * 0.4f, visorRect.Bottom - 11.5f, 10f, 6.5f, 15, 150);
+                }
+            }
+            else if (blinkFrames > 0)
+            {
+                using (Pen blink = new Pen(eyeColor, 2.4f))
+                {
+                    blink.StartCap = LineCap.Round;
+                    blink.EndCap = LineCap.Round;
+                    g.DrawLine(blink, leftEyeX - 4f, eyeY, leftEyeX + 4f, eyeY);
+                    g.DrawLine(blink, rightEyeX - 4f, eyeY, rightEyeX + 4f, eyeY);
+                }
+                using (Pen smile = new Pen(eyeColor, 1.8f))
+                {
+                    smile.StartCap = LineCap.Round;
+                    smile.EndCap = LineCap.Round;
+                    g.DrawArc(smile, cx - 4f + lookX * 0.4f, visorRect.Bottom - 11f, 8f, 5.5f, 20, 140);
+                }
+            }
+            else
+            {
+                using (SolidBrush eb = new SolidBrush(eyeColor))
+                using (SolidBrush hi = new SolidBrush(Color.FromArgb(230, 255, 255, 255)))
+                {
+                    float ew = 7.4f;
+                    float eh = mood == RobotMood.Sending ? 6.4f : 9.2f;
+                    g.FillEllipse(eb, leftEyeX - ew / 2f, eyeY - eh / 2f, ew, eh);
+                    g.FillEllipse(eb, rightEyeX - ew / 2f, eyeY - eh / 2f, ew, eh);
+                    g.FillEllipse(hi, leftEyeX - 2.2f, eyeY - 3.2f, 2.5f, 2.5f);
+                    g.FillEllipse(hi, rightEyeX - 2.2f, eyeY - 3.2f, 2.5f, 2.5f);
+                }
+                using (Pen smile = new Pen(eyeColor, 1.8f))
+                {
+                    smile.StartCap = LineCap.Round;
+                    smile.EndCap = LineCap.Round;
+                    if (mood == RobotMood.Typing)
+                    {
+                        // Tiny eager 'o' mouth while boss types the code.
+                        g.DrawEllipse(smile, cx - 2.4f + lookX * 0.5f, visorRect.Bottom - 9.8f, 4.8f, 4.8f);
+                    }
+                    else
+                    {
+                        g.DrawArc(smile, cx - 4.2f + lookX * 0.4f, visorRect.Bottom - 11.2f, 8.4f, 5.8f, 18, 144);
+                    }
+                }
+            }
+
+            // Little sparkle next to head when typing or ready.
+            if (mood == RobotMood.Typing || mood == RobotMood.Ready)
+            {
+                float spAlpha = 140f + (float)Math.Sin(phase * 3f) * 90f;
+                using (Pen sp = new Pen(Color.FromArgb(Math.Max(50, Math.Min(255, (int)spAlpha)), orbColor), 1.8f))
+                {
+                    sp.StartCap = LineCap.Round;
+                    sp.EndCap = LineCap.Round;
+                    float sx = headX + headW + 5f;
+                    float sy = headY + 4f;
+                    g.DrawLine(sp, sx - 4f, sy, sx + 4f, sy);
+                    g.DrawLine(sp, sx, sy - 4f, sx, sy + 4f);
+                }
+            }
+
+            g.Restore(saved);
+
+            // Desk ledge line + two cute little paws gripping right over the ledge.
+            using (GraphicsPath ledgePath = PopupPalette.RoundedRect(new RectangleF(8f, ledgeY - 1.5f, Width - 16f, 4.5f), 2.2f))
+            using (SolidBrush ledgeBrush = new SolidBrush(palette.Ledge))
+            {
+                g.FillPath(ledgeBrush, ledgePath);
+            }
+
+            float pawOffset = Math.Max(0f, climbOffset * 0.45f) + bob * 0.35f;
+            using (LinearGradientBrush pawBrush = new LinearGradientBrush(new RectangleF(0f, ledgeY - 8f, 20f, 16f), palette.RobotBodyTop, palette.RobotBodyBottom, LinearGradientMode.Vertical))
+            using (Pen pawPen = new Pen(palette.RobotOutline, 1.5f))
+            {
+                RectangleF leftPaw = new RectangleF(20f, ledgeY - 6.5f + pawOffset, 17f, 11.5f);
+                RectangleF rightPaw = new RectangleF(Width - 37f, ledgeY - 6.5f + pawOffset, 17f, 11.5f);
+                using (GraphicsPath lp = PopupPalette.RoundedRect(leftPaw, 5.5f))
+                using (GraphicsPath rp = PopupPalette.RoundedRect(rightPaw, 5.5f))
+                {
+                    g.FillPath(pawBrush, lp);
+                    g.DrawPath(pawPen, lp);
+                    g.FillPath(pawBrush, rp);
+                    g.DrawPath(pawPen, rp);
+                }
+            }
+        }
+    }
+
+    /// <summary>6-box grouped OTP input (123 - 456) with IME disabled so Zhuyin/CJK never intercepts digits.</summary>
+    internal sealed class OtpCodeInput : Control
+    {
+        private readonly PopupPalette palette;
+        private readonly System.Windows.Forms.Timer caretTimer;
+        private string code = "";
+        private bool caretOn = true;
+
+        public event EventHandler CodeChanged;
+        public event EventHandler SubmitRequested;
+
+        public OtpCodeInput(PopupPalette palette)
+        {
+            this.palette = palette;
+            SetStyle(ControlStyles.Selectable | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            TabStop = true;
+            Cursor = Cursors.IBeam;
+            ImeMode = ImeMode.Disable;
+            BackColor = palette.Surface;
+            caretTimer = new System.Windows.Forms.Timer { Interval = 520 };
+            caretTimer.Tick += (sender, e) =>
+            {
+                if (Focused && code.Length < 6)
+                {
+                    caretOn = !caretOn;
+                    Invalidate();
+                }
+            };
+            caretTimer.Start();
+        }
+
+        public string Code
+        {
+            get { return code; }
+            set
+            {
+                string filtered = FilterDigits(value);
+                if (filtered != code)
+                {
+                    code = filtered;
+                    Invalidate();
+                    if (CodeChanged != null) CodeChanged(this, EventArgs.Empty);
+                }
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && caretTimer != null)
+            {
+                caretTimer.Stop();
+                caretTimer.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private static string FilterDigits(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            StringBuilder sb = new StringBuilder(6);
+            for (int i = 0; i < raw.Length && sb.Length < 6; i++)
+            {
+                char ch = raw[i];
+                if (ch >= '0' && ch <= '9') sb.Append(ch);
+            }
+            return sb.ToString();
+        }
+
+        protected override bool IsInputKey(Keys keyData)
+        {
+            Keys key = keyData & Keys.KeyCode;
+            if (key == Keys.Enter || key == Keys.Back || key == Keys.Delete) return true;
+            return base.IsInputKey(keyData);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            Focus();
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            caretOn = true;
+            Invalidate();
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            Invalidate();
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                if (SubmitRequested != null) SubmitRequested(this, EventArgs.Empty);
+                return;
+            }
+            if (e.KeyCode == Keys.Back)
+            {
+                e.SuppressKeyPress = true;
+                if (code.Length > 0)
+                {
+                    Code = code.Substring(0, code.Length - 1);
+                }
+                return;
+            }
+            if (e.KeyCode == Keys.Delete)
+            {
+                e.SuppressKeyPress = true;
+                Code = "";
+                return;
+            }
+            if (e.Control && e.KeyCode == Keys.V)
+            {
+                e.SuppressKeyPress = true;
+                try
+                {
+                    if (Clipboard.ContainsText())
+                    {
+                        string pasted = FilterDigits(Clipboard.GetText());
+                        if (pasted.Length > 0) Code = pasted;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+                return;
+            }
+            base.OnKeyDown(e);
+        }
+
+        protected override void OnKeyPress(KeyPressEventArgs e)
+        {
+            if (e.KeyChar >= '0' && e.KeyChar <= '9')
+            {
+                e.Handled = true;
+                if (code.Length < 6)
+                {
+                    caretOn = true;
+                    Code = code + e.KeyChar;
+                }
+                return;
+            }
+            base.OnKeyPress(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(palette.Surface);
+
+            const float boxW = 54f;
+            const float boxH = 56f;
+            const float gap = 9f;
+            const float midGap = 24f;
+            float totalW = boxW * 6f + gap * 4f + midGap;
+            float startX = (Width - totalW) / 2f;
+            float topY = (Height - boxH) / 2f;
+            int activeIdx = Math.Min(code.Length, 5);
+            bool allReady = code.Length == 6;
+
+            using (Font digitFont = new Font("Consolas", 21f, FontStyle.Bold))
+            using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    float x = startX + i * (boxW + gap) + (i >= 3 ? (midGap - gap) : 0f);
+                    RectangleF box = new RectangleF(x, topY, boxW, boxH);
+                    bool filled = i < code.Length;
+                    bool active = Focused && ((i == activeIdx && !allReady) || (allReady && i == 5));
+
+                    Color fill = filled ? palette.SlotFilledBg : palette.SlotBg;
+                    Color border = allReady
+                        ? palette.ReadyBtn
+                        : (active ? palette.SlotFocusBorder : palette.SlotBorder);
+                    float borderW = (active || allReady) ? 2f : 1.2f;
+
+                    using (GraphicsPath path = PopupPalette.RoundedRect(box, 11f))
+                    using (SolidBrush bg = new SolidBrush(fill))
+                    using (Pen pen = new Pen(border, borderW))
+                    {
+                        g.FillPath(bg, path);
+                        g.DrawPath(pen, path);
+                    }
+
+                    if (filled)
+                    {
+                        using (SolidBrush fg = new SolidBrush(palette.TextPrimary))
+                        {
+                            g.DrawString(code[i].ToString(), digitFont, fg, new RectangleF(box.X, box.Y + 1f, box.Width, box.Height), sf);
+                        }
+                    }
+                    else if (active && caretOn)
+                    {
+                        using (Pen caret = new Pen(palette.SlotFocusBorder, 2f))
+                        {
+                            caret.StartCap = LineCap.Round;
+                            caret.EndCap = LineCap.Round;
+                            float cx = box.X + box.Width / 2f;
+                            g.DrawLine(caret, cx, box.Y + 15f, cx, box.Bottom - 15f);
+                        }
+                    }
+                    else
+                    {
+                        using (SolidBrush dot = new SolidBrush(Color.FromArgb(palette.Dark ? 60 : 85, palette.TextMuted)))
+                        {
+                            g.FillEllipse(dot, box.X + box.Width / 2f - 3f, box.Y + box.Height / 2f - 3f, 6f, 6f);
+                        }
+                    }
+                }
+            }
+
+            // Center separator dash between 3rd and 4th digit (matches authenticator grouping 123 - 456).
+            float dashCenter = startX + boxW * 3f + gap * 2f + midGap / 2f;
+            using (Pen dash = new Pen(palette.SlotBorder, 2.2f))
+            {
+                dash.StartCap = LineCap.Round;
+                dash.EndCap = LineCap.Round;
+                g.DrawLine(dash, dashCenter - 4.5f, Height / 2f, dashCenter + 4.5f, Height / 2f);
+            }
+        }
+    }
+
+    /// <summary>Flat rounded modern button with crisp anti-aliased edges and hover state.</summary>
+    internal sealed class RoundedButton : Control
+    {
+        private bool hovered;
+        private bool pressed;
+        public Color FillColor;
+        public Color HoverColor;
+        public Color BorderColor;
+        public Color LabelColor;
+        public float Radius = 9f;
+
+        public RoundedButton()
+        {
+            SetStyle(ControlStyles.Selectable | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            Cursor = Cursors.Hand;
+            TabStop = true;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hovered = true; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hovered = false; pressed = false; Invalidate(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); if (e.Button == MouseButtons.Left) { pressed = true; Invalidate(); } }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); pressed = false; Invalidate(); }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
+            {
+                e.SuppressKeyPress = true;
+                OnClick(EventArgs.Empty);
+                return;
+            }
+            base.OnKeyDown(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Parent != null ? Parent.BackColor : BackColor);
+
+            RectangleF rect = new RectangleF(1f, 1f, Width - 2.5f, Height - 2.5f);
+            Color fill = !Enabled ? Color.FromArgb(140, FillColor) : (pressed || hovered ? HoverColor : FillColor);
+            using (GraphicsPath path = PopupPalette.RoundedRect(rect, Radius))
+            using (SolidBrush bg = new SolidBrush(fill))
+            {
+                g.FillPath(bg, path);
+                if (BorderColor.A > 0)
+                {
+                    using (Pen pen = new Pen(BorderColor, 1.2f))
+                    {
+                        g.DrawPath(pen, path);
+                    }
+                }
+            }
+            using (SolidBrush fg = new SolidBrush(Enabled ? LabelColor : Color.FromArgb(165, LabelColor)))
+            using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                g.DrawString(Text, Font, fg, rect, sf);
+            }
+        }
+    }
+
+    /// <summary>One human_help_me or admin_code question on the desktop: a little robot climbs up from the corner.</summary>
     internal sealed class HelpWindow : Form
     {
+        private const int WM_NCLBUTTONDOWN = 0xA1;
+        private const int HTCAPTION = 0x2;
+        private const int CS_DROPSHADOW = 0x00020000;
+        private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        private const int DWMWA_BORDER_COLOR = 34;
+        private const int DWMWCP_ROUND = 2;
+
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
         private readonly string id;
         private readonly Func<string, string, Dictionary<string, object>> post;
-        private readonly string headerText;
-        private readonly Label header;
-        private readonly TextBox reply;
-        private readonly Label message;
-        /// <summary>A request to open Admin YOLO: the owner enters the code from their authenticator app.</summary>
+        private readonly PopupPalette palette;
         private readonly bool admin;
+        private readonly string titleText;
+        private readonly string callerText;
+        private readonly Color callerColor;
+        private readonly string tagText;
+        private readonly string subHintText;
+        private readonly RobotMascotControl mascot;
+        private readonly OtpCodeInput otpInput;
+        private readonly TextBox textReply;
+        private readonly Label message;
+        private readonly RoundedButton doneButton;
+        private readonly RoundedButton skipButton;
         private readonly System.Windows.Forms.Timer clock;
-        private DateTime deadline = DateTime.UtcNow.AddMinutes(1);
+        private readonly System.Windows.Forms.Timer slideTimer;
+        private readonly System.Windows.Forms.Timer shakeTimer;
+        private DateTime deadline = DateTime.UtcNow.AddMinutes(2);
+        private double totalSeconds = 120.0;
         private DateTime lastTyping = DateTime.MinValue;
         private bool sending;
+        private string countdownText = "";
+        private float progressRatio = 1f;
+        private bool closeHovered;
+        private Rectangle closeBounds;
+        private Rectangle bubbleBounds;
+        private Point targetLocation;
+        private int startY;
+        private int slideStep;
+        private int shakeStep;
+        private int shakeBaseX;
 
         public HelpWindow(Dictionary<string, object> item, Func<string, string, Dictionary<string, object>> post)
         {
@@ -962,78 +1770,274 @@ namespace WebCodingHarness
             id = Get(item, "id");
             Dictionary<string, object> caller = item.ContainsKey("caller") ? item["caller"] as Dictionary<string, object> : null;
             admin = Get(item, "kind") == "admin_code";
-            string minutes = Get(item, "minutes").Length > 0 ? Get(item, "minutes") : "30";
-            headerText = admin
-                ? Pick("老闆，幫我收個碼", "Boss, a code please") + " · " + Who(caller) + " · " + Pick("管理員模式 " + minutes + " 分鐘", "admin mode, " + minutes + " min")
-                : Pick("AI 需要你幫忙", "An assistant needs you") + " · " + Who(caller) + " · " + Reason(Get(item, "reason"));
-            string requestText = admin
-                ? Pick("（理由：", "(Reason: ") + (Get(item, "request").Length > 0 ? Get(item, "request") : Pick("沒寫", "none given")) + Pick("）", ")")
-                : Get(item, "request");
-            SetDeadline(Get(item, "deadline"));
+            palette = PopupPalette.Create(admin);
 
-            const int width = 440;
+            string minutes = Get(item, "minutes").Length > 0 ? Get(item, "minutes") : "30";
+            callerText = Who(caller);
+            callerColor = PlatformColor(caller, palette.Dark);
+            titleText = admin
+                ? Pick("老闆，幫我收個碼！", "Boss, a code please!")
+                : Pick("老闆，幫我一下！", "Boss, need a hand!");
+            tagText = admin
+                ? Pick("管理員模式 " + minutes + " 分鐘", "Admin " + minutes + " min")
+                : Reason(Get(item, "reason"));
+            subHintText = admin
+                ? Pick("輸入驗證器 App 上 6 位數碼就會開通", "Enter your 6-digit authenticator code")
+                : Pick("做完或有話跟我說，填下面送出就行", "Reply below when done or skip");
+
+            string rawRequest = Get(item, "request");
+            string requestText = rawRequest.Length > 0 ? rawRequest : Pick("沒寫理由", "No reason given");
+            SetDeadline(Get(item, "deadline"));
+            totalSeconds = Math.Max(10.0, (deadline - DateTime.UtcNow).TotalSeconds);
+
+            const int formWidth = 476;
+            const int pad = 18;
+            const int innerW = formWidth - pad * 2;
+
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             base.Text = "WebCoding Harness";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
+            FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
             MinimizeBox = false;
             TopMost = true;
             ShowInTaskbar = true;
             StartPosition = FormStartPosition.Manual;
-            BackColor = Color.White;
-            Font = new Font("Microsoft JhengHei UI", 10f);
+            BackColor = palette.Surface;
+            ForeColor = palette.TextPrimary;
+            Font = new Font("Microsoft JhengHei UI", 9.5f);
+            Opacity = 0.0;
 
-            int y = 12;
-            header = new Label { AutoSize = false, Location = new Point(16, y), Size = new Size(width, 22), ForeColor = Color.FromArgb(167, 101, 0) };
-            header.Font = new Font(Font, FontStyle.Bold);
-            y += 28;
-            TextBox request = new TextBox
+            closeBounds = new Rectangle(formWidth - 44, 24, 22, 22);
+            bubbleBounds = new Rectangle(120, 16, formWidth - 120 - 16, 96);
+
+            mascot = new RobotMascotControl(palette);
+            mascot.Location = new Point(14, 12);
+            mascot.Size = new Size(98, 102);
+            mascot.MouseDown += (sender, e) => BeginDrag(e);
+            Controls.Add(mascot);
+
+            // Reason sub-card.
+            int y = 124;
+            int lineEstimate = Math.Max(1, Math.Min(4, (int)Math.Ceiling(requestText.Length / 30.0) + requestText.Split('\n').Length - 1));
+            int reqBoxH = Math.Max(38, Math.Min(82, lineEstimate * 22 + 8));
+            int reasonCardH = reqBoxH + 34;
+
+            Panel reasonCard = new Panel
+            {
+                Location = new Point(pad, y),
+                Size = new Size(innerW, reasonCardH),
+                BackColor = palette.Surface,
+            };
+            reasonCard.Paint += (sender, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                RectangleF r = new RectangleF(0.5f, 0.5f, reasonCard.Width - 1.5f, reasonCard.Height - 1.5f);
+                using (GraphicsPath path = PopupPalette.RoundedRect(r, 10f))
+                using (SolidBrush bg = new SolidBrush(palette.CardBg))
+                using (Pen pen = new Pen(palette.CardBorder, 1f))
+                {
+                    e.Graphics.FillPath(bg, path);
+                    e.Graphics.DrawPath(pen, path);
+                }
+            };
+            Label reasonTitle = new Label
+            {
+                Text = admin ? Pick("申請理由", "REASON") : Pick("請求內容", "REQUEST"),
+                Location = new Point(12, 8),
+                Size = new Size(innerW - 24, 16),
+                BackColor = palette.CardBg,
+                ForeColor = palette.TextMuted,
+                Font = new Font("Microsoft JhengHei UI", 8.2f, FontStyle.Bold),
+            };
+            reasonTitle.MouseDown += (sender, e) => BeginDrag(e);
+            TextBox requestBox = new TextBox
             {
                 Multiline = true,
                 ReadOnly = true,
                 BorderStyle = BorderStyle.None,
-                BackColor = Color.White,
-                // A scroll bar only when the request needs one.
-                ScrollBars = requestText.Length > 110 || requestText.Split('\n').Length > 3 ? ScrollBars.Vertical : ScrollBars.None,
+                BackColor = palette.CardBg,
+                ForeColor = palette.TextPrimary,
+                ScrollBars = requestText.Length > 105 || requestText.Split('\n').Length > 3 ? ScrollBars.Vertical : ScrollBars.None,
                 Text = requestText.Replace("\r\n", "\n").Replace("\n", "\r\n"),
-                Location = new Point(16, y),
-                Size = new Size(width, 88),
-                Font = new Font("Microsoft JhengHei UI", 11f),
+                Location = new Point(12, 26),
+                Size = new Size(innerW - 24, reqBoxH),
+                Font = new Font("Microsoft JhengHei UI", 10f),
                 TabStop = false,
             };
-            y += 94;
-            string notes = "";
-            if (admin) notes = Pick("同意的話，輸入手機驗證器 App 上 WebCoding Harness 的 6 位數碼。開啟後 AI 可以用管理員權限執行指令 " + minutes + " 分鐘。", "To approve, enter the 6-digit WebCoding Harness code from your authenticator app. Assistants can then run commands as administrator for " + minutes + " minutes.");
-            if (Get(item, "expected_result").Length > 0) notes += Pick("做完應該看到：", "When done you should see: ") + Get(item, "expected_result") + "\n";
-            if (Get(item, "return_to_agent").Length > 0) notes += Pick("要告訴 AI：", "Tell the assistant: ") + Get(item, "return_to_agent");
-            Label noteLabel = new Label { AutoSize = false, Location = new Point(16, y), Size = new Size(width, notes.Length > 0 ? 44 : 0), ForeColor = Color.FromArgb(89, 102, 115), Text = notes.Trim() };
-            y += noteLabel.Height + (notes.Length > 0 ? 6 : 0);
+            reasonCard.Controls.Add(reasonTitle);
+            reasonCard.Controls.Add(requestBox);
+            Controls.Add(reasonCard);
+            y += reasonCardH + 12;
+
+            // Optional notes for normal human_help_me requests.
+            if (!admin)
+            {
+                string notes = "";
+                if (Get(item, "expected_result").Length > 0) notes += Pick("做完應該看到：", "Expected: ") + Get(item, "expected_result") + "\n";
+                if (Get(item, "return_to_agent").Length > 0) notes += Pick("要告訴 AI：", "Tell AI: ") + Get(item, "return_to_agent");
+                notes = notes.Trim();
+                if (notes.Length > 0)
+                {
+                    Label noteLabel = new Label
+                    {
+                        AutoSize = false,
+                        Location = new Point(pad, y),
+                        Size = new Size(innerW, 38),
+                        ForeColor = palette.TextMuted,
+                        BackColor = palette.Surface,
+                        Text = notes,
+                        Font = new Font("Microsoft JhengHei UI", 8.8f),
+                    };
+                    Controls.Add(noteLabel);
+                    y += 42;
+                }
+            }
+
+            // Input area: 6-slot OTP input for admin_code, or clean rounded reply box for human_help_me.
             if (admin)
             {
-                reply = new TextBox { MaxLength = 6, TextAlign = HorizontalAlignment.Center, Location = new Point(16, y), Size = new Size(180, 40), Font = new Font("Consolas", 20f, FontStyle.Bold) };
-                reply.KeyDown += (sender, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Answer("done"); } };
+                otpInput = new OtpCodeInput(palette);
+                otpInput.Location = new Point(pad, y);
+                otpInput.Size = new Size(innerW, 60);
+                otpInput.CodeChanged += (sender, e) => OnOtpChanged();
+                otpInput.SubmitRequested += (sender, e) => Answer("done");
+                Controls.Add(otpInput);
+                y += 66;
             }
             else
             {
-                reply = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical, Location = new Point(16, y), Size = new Size(width, 64) };
+                Panel replyFrame = new Panel
+                {
+                    Location = new Point(pad, y),
+                    Size = new Size(innerW, 68),
+                    BackColor = palette.Surface,
+                };
+                replyFrame.Paint += (sender, e) =>
+                {
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    RectangleF r = new RectangleF(0.5f, 0.5f, replyFrame.Width - 1.5f, replyFrame.Height - 1.5f);
+                    using (GraphicsPath path = PopupPalette.RoundedRect(r, 10f))
+                    using (SolidBrush bg = new SolidBrush(palette.SlotBg))
+                    using (Pen pen = new Pen(palette.SlotBorder, 1.2f))
+                    {
+                        e.Graphics.FillPath(bg, path);
+                        e.Graphics.DrawPath(pen, path);
+                    }
+                };
+                textReply = new TextBox
+                {
+                    Multiline = true,
+                    BorderStyle = BorderStyle.None,
+                    BackColor = palette.SlotBg,
+                    ForeColor = palette.TextPrimary,
+                    ScrollBars = ScrollBars.Vertical,
+                    Location = new Point(10, 8),
+                    Size = new Size(innerW - 20, 52),
+                    Font = new Font("Microsoft JhengHei UI", 9.8f),
+                };
+                textReply.TextChanged += (sender, e) =>
+                {
+                    mascot.SetMood(textReply.Text.Trim().Length > 0 ? RobotMood.Typing : RobotMood.Idle);
+                    Typing();
+                };
+                replyFrame.Controls.Add(textReply);
+                Controls.Add(replyFrame);
+                y += 74;
             }
-            reply.TextChanged += (sender, e) => Typing();
-            y += reply.Height + 6;
-            message = new Label { AutoSize = false, Location = new Point(16, y), Size = new Size(width, 20), ForeColor = Color.FromArgb(196, 61, 77) };
-            y += 26;
-            Button done = new Button { Text = admin ? Pick("開啟", "Open") : Pick("完成，送出", "Done, send"), Size = new Size(120, 32), Location = new Point(16 + width - 120 - 96, y) };
-            done.Click += (sender, e) => Answer("done");
-            Button skip = new Button { Text = admin ? Pick("拒絕", "Refuse") : Pick("略過", "Skip"), Size = new Size(88, 32), Location = new Point(16 + width - 88, y) };
-            skip.Click += (sender, e) => Answer("skip");
-            Controls.AddRange(new Control[] { header, request, noteLabel, reply, message, done, skip });
-            ClientSize = new Size(width + 32, y + 46);
+
+            // Error / feedback line.
+            message = new Label
+            {
+                AutoSize = false,
+                Location = new Point(pad, y),
+                Size = new Size(innerW, 20),
+                BackColor = palette.Surface,
+                ForeColor = palette.Danger,
+                Font = new Font("Microsoft JhengHei UI", 8.8f, FontStyle.Bold),
+            };
+            Controls.Add(message);
+            y += 24;
+
+            // Action buttons.
+            skipButton = new RoundedButton
+            {
+                Text = admin ? Pick("拒絕", "Refuse") : Pick("略過", "Skip"),
+                Size = new Size(92, 36),
+                Location = new Point(pad + innerW - 92 - 10 - 134, y),
+                Font = new Font("Microsoft JhengHei UI", 9.5f, FontStyle.Bold),
+                FillColor = palette.SecondaryBtnBg,
+                HoverColor = palette.SecondaryBtnHover,
+                BorderColor = palette.SecondaryBtnBorder,
+                LabelColor = palette.TextPrimary,
+            };
+            skipButton.Click += (sender, e) => Answer("skip");
+
+            doneButton = new RoundedButton
+            {
+                Text = admin ? Pick("開啟管理員", "Open Admin") : Pick("完成，送出", "Done, send"),
+                Size = new Size(134, 36),
+                Location = new Point(pad + innerW - 134, y),
+                Font = new Font("Microsoft JhengHei UI", 9.5f, FontStyle.Bold),
+                FillColor = palette.PrimaryBtn,
+                HoverColor = palette.PrimaryBtnHover,
+                BorderColor = Color.Transparent,
+                LabelColor = palette.PrimaryBtnText,
+            };
+            doneButton.Click += (sender, e) => Answer("done");
+
+            Controls.Add(skipButton);
+            Controls.Add(doneButton);
+
+            ClientSize = new Size(formWidth, y + 52);
+
             Rectangle area = Screen.PrimaryScreen.WorkingArea;
-            Location = new Point(area.Right - Width - 16, area.Bottom - Height - 16);
+            targetLocation = new Point(area.Right - Width - 16, area.Bottom - Height - 16);
+            startY = area.Bottom + 8;
+            Location = new Point(targetLocation.X, startY);
+
+            slideTimer = new System.Windows.Forms.Timer { Interval = 16 };
+            slideTimer.Tick += (sender, e) => StepSlide();
+
+            shakeTimer = new System.Windows.Forms.Timer { Interval = 18 };
+            shakeTimer.Tick += (sender, e) => StepShake();
 
             clock = new System.Windows.Forms.Timer { Interval = 1000 };
             clock.Tick += (sender, e) => Tick();
             clock.Start();
             Tick();
-            FormClosed += (sender, e) => clock.Dispose();
+
+            Shown += (sender, e) => slideTimer.Start();
+            FormClosed += (sender, e) =>
+            {
+                clock.Dispose();
+                slideTimer.Dispose();
+                shakeTimer.Dispose();
+            };
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle |= CS_DROPSHADOW;
+                return cp;
+            }
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try
+            {
+                int round = DWMWCP_ROUND;
+                DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int));
+                int colorRef = palette.SurfaceBorder.R | (palette.SurfaceBorder.G << 8) | (palette.SurfaceBorder.B << 16);
+                DwmSetWindowAttribute(Handle, DWMWA_BORDER_COLOR, ref colorRef, sizeof(int));
+            }
+            catch (Exception)
+            {
+            }
         }
 
         /// <summary>Shown on top, but the keyboard stays where the owner was typing.</summary>
@@ -1042,20 +2046,264 @@ namespace WebCodingHarness
             get { return true; }
         }
 
+        private void StepSlide()
+        {
+            const int totalSteps = 22;
+            slideStep++;
+            float t = Math.Min(1f, slideStep / (float)totalSteps);
+            // Smooth ease-out-back climb so the robot playfully peeks up from the taskbar edge.
+            float c1 = 1.25f;
+            float c3 = c1 + 1f;
+            float u = t - 1f;
+            float eased = 1f + c3 * u * u * u + c1 * u * u;
+            int y = (int)Math.Round(startY + (targetLocation.Y - startY) * eased);
+            Location = new Point(targetLocation.X, y);
+            Opacity = Math.Min(1.0, t * 1.45);
+            if (slideStep >= totalSteps)
+            {
+                Location = targetLocation;
+                Opacity = 1.0;
+                slideTimer.Stop();
+            }
+        }
+
+        private void StartShake()
+        {
+            shakeBaseX = Location.X;
+            shakeStep = 0;
+            shakeTimer.Start();
+        }
+
+        private void StepShake()
+        {
+            const int totalSteps = 14;
+            shakeStep++;
+            if (shakeStep >= totalSteps)
+            {
+                Location = new Point(shakeBaseX, Location.Y);
+                shakeTimer.Stop();
+                return;
+            }
+            double progress = shakeStep / (double)totalSteps;
+            int dx = (int)Math.Round(Math.Sin(progress * Math.PI * 4.0) * (1.0 - progress) * 8.0);
+            Location = new Point(shakeBaseX + dx, Location.Y);
+        }
+
+        private void BeginDrag(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                ReleaseCapture();
+                SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            bool hit = closeBounds.Contains(e.Location);
+            if (hit != closeHovered)
+            {
+                closeHovered = hit;
+                Cursor = hit ? Cursors.Hand : Cursors.Default;
+                Invalidate(closeBounds);
+            }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (closeHovered)
+            {
+                closeHovered = false;
+                Cursor = Cursors.Default;
+                Invalidate(closeBounds);
+            }
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button == MouseButtons.Left)
+            {
+                if (closeBounds.Contains(e.Location))
+                {
+                    Close();
+                    return;
+                }
+                BeginDrag(e);
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(palette.Surface);
+
+            // Subtle outer 1px border (also protects Win10 without DWM border tint).
+            using (Pen borderPen = new Pen(palette.SurfaceBorder, 1f))
+            {
+                g.DrawRectangle(borderPen, 0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
+            }
+
+            // Top live countdown bar.
+            Color barColor = progressRatio <= 0.18f ? palette.Danger : palette.Accent;
+            using (SolidBrush track = new SolidBrush(palette.AccentSoft))
+            {
+                g.FillRectangle(track, 0, 0, Width, 4);
+            }
+            using (SolidBrush bar = new SolidBrush(barColor))
+            {
+                g.FillRectangle(bar, 0, 0, Math.Max(0, (int)Math.Round(Width * progressRatio)), 4);
+            }
+
+            // Speech bubble with left pointer aimed at the little robot.
+            RectangleF b = new RectangleF(bubbleBounds.X, bubbleBounds.Y, bubbleBounds.Width, bubbleBounds.Height);
+            using (GraphicsPath bp = PopupPalette.RoundedRect(b, 14f))
+            using (SolidBrush bFill = new SolidBrush(palette.BubbleBg))
+            using (Pen bPen = new Pen(palette.BubbleBorder, 1.2f))
+            {
+                g.FillPath(bFill, bp);
+                g.DrawPath(bPen, bp);
+
+                // Speech pointer triangle overlapping left edge cleanly.
+                PointF[] tail = new[]
+                {
+                    new PointF(b.X + 1.5f, b.Y + 34f),
+                    new PointF(b.X - 9.5f, b.Y + 42f),
+                    new PointF(b.X + 1.5f, b.Y + 50f),
+                };
+                g.FillPolygon(bFill, tail);
+                g.DrawLine(bPen, tail[0], tail[1]);
+                g.DrawLine(bPen, tail[1], tail[2]);
+            }
+
+            // Speech bubble Row 1: playful title + countdown pill.
+            using (Font titleFont = new Font("Microsoft JhengHei UI", 12.2f, FontStyle.Bold))
+            using (SolidBrush titleBrush = new SolidBrush(palette.TextPrimary))
+            {
+                g.DrawString(titleText, titleFont, titleBrush, b.X + 14f, b.Y + 11f);
+            }
+
+            if (countdownText.Length > 0)
+            {
+                using (Font cdFont = new Font("Consolas", 8.8f, FontStyle.Bold))
+                {
+                    SizeF cdSize = g.MeasureString(countdownText, cdFont);
+                    float pillW = cdSize.Width + 14f;
+                    float pillH = 21f;
+                    RectangleF pill = new RectangleF(b.Right - pillW - 36f, b.Y + 11f, pillW, pillH);
+                    Color pillBg = progressRatio <= 0.18f ? Color.FromArgb(40, palette.Danger) : palette.AccentSoft;
+                    Color pillFg = progressRatio <= 0.18f ? palette.Danger : palette.AccentText;
+                    using (GraphicsPath pp = PopupPalette.RoundedRect(pill, 10f))
+                    using (SolidBrush pb = new SolidBrush(pillBg))
+                    using (SolidBrush tf = new SolidBrush(pillFg))
+                    using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                    {
+                        g.FillPath(pb, pp);
+                        g.DrawString(countdownText, cdFont, tf, pill, sf);
+                    }
+                }
+            }
+
+            // Speech bubble Row 2: platform pill + duration/reason pill.
+            float px = b.X + 14f;
+            float py = b.Y + 41f;
+            using (Font pillFont = new Font("Microsoft JhengHei UI", 8.2f, FontStyle.Bold))
+            using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                SizeF cs = g.MeasureString(callerText, pillFont);
+                RectangleF callerPill = new RectangleF(px, py, cs.Width + 14f, 20f);
+                using (GraphicsPath cp = PopupPalette.RoundedRect(callerPill, 9f))
+                using (SolidBrush cb = new SolidBrush(Color.FromArgb(palette.Dark ? 55 : 32, callerColor)))
+                using (SolidBrush cf = new SolidBrush(callerColor))
+                {
+                    g.FillPath(cb, cp);
+                    g.DrawString(callerText, pillFont, cf, callerPill, sf);
+                }
+                px = callerPill.Right + 6f;
+
+                SizeF ts = g.MeasureString(tagText, pillFont);
+                RectangleF tagPill = new RectangleF(px, py, ts.Width + 14f, 20f);
+                using (GraphicsPath tp = PopupPalette.RoundedRect(tagPill, 9f))
+                using (SolidBrush tb = new SolidBrush(palette.AccentSoft))
+                using (SolidBrush tf = new SolidBrush(palette.AccentText))
+                {
+                    g.FillPath(tb, tp);
+                    g.DrawString(tagText, pillFont, tf, tagPill, sf);
+                }
+            }
+
+            // Speech bubble Row 3: gentle helper caption.
+            using (Font hintFont = new Font("Microsoft JhengHei UI", 8.5f))
+            using (SolidBrush hintBrush = new SolidBrush(palette.TextMuted))
+            {
+                g.DrawString(subHintText, hintFont, hintBrush, b.X + 14f, b.Y + 67f);
+            }
+
+            // Top-right close 'x' button.
+            if (closeHovered)
+            {
+                using (SolidBrush hb = new SolidBrush(palette.SecondaryBtnHover))
+                {
+                    g.FillEllipse(hb, closeBounds);
+                }
+            }
+            using (Pen xp = new Pen(closeHovered ? palette.TextPrimary : palette.TextMuted, 1.6f))
+            {
+                xp.StartCap = LineCap.Round;
+                xp.EndCap = LineCap.Round;
+                float cx = closeBounds.X + closeBounds.Width / 2f;
+                float cy = closeBounds.Y + closeBounds.Height / 2f;
+                g.DrawLine(xp, cx - 4f, cy - 4f, cx + 4f, cy + 4f);
+                g.DrawLine(xp, cx + 4f, cy - 4f, cx - 4f, cy + 4f);
+            }
+        }
+
+        private void OnOtpChanged()
+        {
+            message.Text = "";
+            int len = otpInput.Code.Length;
+            if (len >= 6)
+            {
+                mascot.SetMood(RobotMood.Ready);
+                doneButton.FillColor = palette.ReadyBtn;
+                doneButton.HoverColor = palette.ReadyBtnHover;
+                doneButton.LabelColor = Color.White;
+                doneButton.Invalidate();
+            }
+            else
+            {
+                mascot.SetMood(len > 0 ? RobotMood.Typing : RobotMood.Idle);
+                doneButton.FillColor = palette.PrimaryBtn;
+                doneButton.HoverColor = palette.PrimaryBtnHover;
+                doneButton.LabelColor = palette.PrimaryBtnText;
+                doneButton.Invalidate();
+            }
+            Typing();
+        }
+
         public void SetDeadline(string iso)
         {
             DateTime parsed;
             if (DateTime.TryParse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out parsed))
             {
                 deadline = parsed;
+                double left = (deadline - DateTime.UtcNow).TotalSeconds;
+                if (left > totalSeconds) totalSeconds = left;
             }
         }
 
         private void Tick()
         {
             if (sending) return;
-            int left = Math.Max(0, (int)Math.Ceiling((deadline - DateTime.UtcNow).TotalSeconds));
-            header.Text = headerText + " · " + Pick("剩 " + left + " 秒", left + " s left");
+            double leftSec = Math.Max(0.0, (deadline - DateTime.UtcNow).TotalSeconds);
+            int left = (int)Math.Ceiling(leftSec);
+            countdownText = Pick("剩 " + left + " 秒", left + "s");
+            progressRatio = totalSeconds > 0.1 ? (float)Math.Max(0.0, Math.Min(1.0, leftSec / totalSeconds)) : 0f;
+            Invalidate(new Rectangle(0, 0, Width, 120));
         }
 
         /// <summary>Typing keeps the question open; the server hears of it at most every few seconds.</summary>
@@ -1070,22 +2318,39 @@ namespace WebCodingHarness
         private void Answer(string outcome)
         {
             if (sending) return;
+            if (admin && outcome == "done")
+            {
+                string code = otpInput.Code.Trim();
+                if (code.Length != 6)
+                {
+                    message.Text = Pick("請先輸入完整的 6 位數驗證碼喔。", "Please enter all 6 digits first.");
+                    mascot.SetMood(RobotMood.Error);
+                    StartShake();
+                    otpInput.Focus();
+                    return;
+                }
+            }
+
             sending = true;
             Enabled = false;
             message.Text = "";
-            header.Text = Pick("傳送中…", "Sending…");
+            mascot.SetMood(RobotMood.Sending);
+            countdownText = Pick("傳送中…", "Sending…");
+            Invalidate(new Rectangle(0, 0, Width, 120));
+
             string path;
             Dictionary<string, object> payload;
             if (admin && outcome == "done")
             {
                 // The code goes to the server and on to the admin helper; the assistant never sees it.
                 path = "/api/admin/code";
-                payload = new Dictionary<string, object> { { "id", id }, { "code", reply.Text.Trim() }, { "via", "desktop" } };
+                payload = new Dictionary<string, object> { { "id", id }, { "code", otpInput.Code.Trim() }, { "via", "desktop" } };
             }
             else
             {
                 path = "/api/human-help";
-                payload = new Dictionary<string, object> { { "id", id }, { "outcome", outcome }, { "answer", admin ? "" : reply.Text }, { "via", "desktop" } };
+                string answerText = admin ? "" : (textReply != null ? textReply.Text : "");
+                payload = new Dictionary<string, object> { { "id", id }, { "outcome", outcome }, { "answer", answerText }, { "via", "desktop" } };
             }
             string body = new JavaScriptSerializer().Serialize(payload);
             ThreadPool.QueueUserWorkItem(unused =>
@@ -1102,11 +2367,16 @@ namespace WebCodingHarness
                     sending = false;
                     Enabled = true;
                     Tick();
+                    mascot.SetMood(RobotMood.Error);
+                    StartShake();
                     if (error == "ADMIN_CODE_WRONG")
                     {
                         message.Text = Pick("碼不對或已用過，等下一組再試（連錯 5 次會鎖住）。", "Wrong or used code; wait for the next one (5 wrong codes lock it).");
-                        reply.Text = "";
-                        reply.Focus();
+                        if (otpInput != null)
+                        {
+                            otpInput.Code = "";
+                            otpInput.Focus();
+                        }
                     }
                     else if (error == "ADMIN_LOCKED")
                     {
@@ -1120,6 +2390,7 @@ namespace WebCodingHarness
                 }));
             });
         }
+
         private static string Get(Dictionary<string, object> values, string key)
         {
             object value;
@@ -1134,6 +2405,17 @@ namespace WebCodingHarness
                 case "gemini": return "Gemini";
                 case "claude": return "Claude";
                 default: return Get(caller, "name").Length > 0 ? Get(caller, "name") : "AI";
+            }
+        }
+
+        private static Color PlatformColor(Dictionary<string, object> caller, bool dark)
+        {
+            switch (Get(caller, "platform"))
+            {
+                case "chatgpt": return dark ? Color.FromArgb(98, 214, 166) : Color.FromArgb(21, 154, 111);
+                case "gemini": return dark ? Color.FromArgb(122, 167, 255) : Color.FromArgb(59, 130, 246);
+                case "claude": return dark ? Color.FromArgb(229, 154, 107) : Color.FromArgb(194, 109, 58);
+                default: return dark ? Color.FromArgb(167, 178, 189) : Color.FromArgb(100, 116, 139);
             }
         }
 
