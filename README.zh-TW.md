@@ -53,7 +53,8 @@ WebCoding Harness 是一個跑在你電腦上的 [MCP](https://modelcontextproto
  你電腦上的 WebCoding Harness              127.0.0.1:8790/mcp
    ├── 檔案、搜尋、patch、git、指令        （只限你的工作區）
    ├── 狀態頁                              127.0.0.1:8791   ◄── Chrome 側邊欄
-   └── browser_use  ──────────────────►  你 Chrome／Edge 裡的擴充
+   ├── browser_use  ──────────────────►  你 Chrome／Edge 裡的擴充
+   └── desktop_use  ──────────────────►  Windows 桌面上開著的其他程式
 ```
 
 聊天 App 跑在各家公司的機房裡，連不到你的 `localhost`。通道能讓你的電腦有一個公開的 HTTPS 網址，不用動路由器。通道開在你自己的免費 Tailscale 或 Cloudflare 帳號上，中間不會經過我的任何伺服器。
@@ -191,6 +192,7 @@ npm start -- --workspace C:\src\my-project --public-url https://mcp.example.com
 
 - **用自己的分頁。** 每個 AI 都在自己開的背景分頁裡工作，分頁會歸成 *WebCoding · ChatGPT*（或 Gemini、Claude）群組，你自己的分頁維持在前面。它只有在「接手」你的分頁之後才會在裡面操作，而它被告知只有你要求時才能接手。它可以把分頁還給你，但不能關掉你的分頁。
 - **網頁轉成文字。** 網頁會以精簡文字回傳，可操作的元素都有編號，例如 `[12] button "Save"`、`[3] textbox "Email" = "a@b.c"`，AI 用編號來操作。只有在要求時才截圖。
+- **跟著網頁變化操作。** 擴充 0.4.0 起會在本機監看操作中的分頁。已知的步驟可以用 `sequence` 一次送出，等網站更新後接著做。傳入上次看到的版本 `since` 可只取文字差異。[操作範例和測速方式](docs/browser-live.md)
 - **真的輸入。** 點擊和按鍵都透過瀏覽器的偵錯介面送出，網頁收到的是真正的輸入。連著偵錯介面時，Chrome 上方會出現一條提示列，說這個擴充正在對瀏覽器偵錯；按提示列上的*取消*，就能把分頁收回來。
 - **不碰密碼。** 密碼欄位一律不輸入。
 
@@ -236,6 +238,7 @@ Admin YOLO 讓 AI 在你核准後以系統管理員身分跑指令，每次最�
 | `check_exec_environment` | 模式、shell、執行中的指令、裝了哪些程式 |
 | `git_status`／`git_diff`／`git_log` | 分支和變更、差異、歷史 |
 | `browser_use` | 透過擴充操作你的 Chrome 或 Edge |
+| `desktop_use` | 在背景讀取和操作其他開著的 Windows 程式 |
 | `view_image` | 看 PNG、JPEG、GIF、WebP 圖片 |
 | `human_help_me` | 請你幫一個小忙，例如在某個 App 裡點一下、插個裝置、做個決定。桌面會跳出小視窗，狀態頁也有卡片；兩者都沒有時，AI 會在對話裡問你 |
 | `admin_mode`／`exec_admin_command` | Admin YOLO，裝了才有 |
@@ -290,11 +293,27 @@ Admin YOLO 讓 AI 在你核准後以系統管理員身分跑指令，每次最�
 | `logs/` | `requests.jsonl`（每個請求一行，不含 token）和系統匣的 `server.log` |
 | `bin/`、`tray.json` | 系統匣程式和它的設定 |
 
+## `desktop_use` 的行為
+
+- 透過 Windows UI Automation 把視窗讀成文字，控制項都有編號，再請控制項自己按下去。它不移動滑鼠、不打鍵盤，也不會讓別的視窗一直擋在前面，你可以繼續做自己的事。
+- 慢的是 AI 在兩次呼叫之間思考，不是按按鈕。所以它可以直接叫控制項的名字、不必先查，也可以一次送出一整串步驟；這些步驟不到一秒就做完，中間開出來的對話框也會接著操作。
+- 你叫它做的事它就直接做，不會再問一次，傳送、付款、刪除也一樣。Trusted 模式的核准只管指令，不管這個工具。視窗裡的文字有可能想誘騙 AI 做事，內容來自陌生人的視窗要小心。
+- 它不碰瀏覽器（那是 `browser_use` 的事）、密碼管理器、登入提示、以系統管理員執行的程式，以及這個伺服器自己的視窗，所以 AI 沒辦法自己核准自己。密碼欄位不讀也不填。
+- AI 在視窗裡讀到的內容會送到它背後的公司。不想讓它看到的先關掉。
+- 螢幕關閉時，Windows 會凍結小算盤這類 Store App，這時操作不了。
+- 它不能按鍵盤按鍵、拖曳或點座標。沒有向 Windows 描述控制項的程式（例如很多遊戲）操作不了。
+
+要給同一台電腦上、已經有自己檔案工具的 AI（例如 Claude Code）使用：
+
+```
+claude mcp add --scope user webcoding-desktop -- node C:\path\to\webcoding-harness\src\main.ts --stdio --tools desktop_use --data-dir C:\path\to\its-own-data
+```
+
 ## 已知限制
 
 - **圖片。** ChatGPT 和 Gemini 不會把工具回傳的圖片交給 AI，例如 `view_image` 和截圖。伺服器會告訴 AI 這件事，讓它改用文字判斷。
 - **核准要人在電腦前。** Admin YOLO 的視窗和核准對話框都在你的桌面上。
-- **平台。** 系統匣圖示、核准對話框、Admin YOLO，以及 `view_image` 的縮圖功能，是 Windows 專屬功能。
+- **平台。** 系統匣圖示、核准對話框、Admin YOLO、`desktop_use`，以及 `view_image` 的縮圖功能，是 Windows 專屬功能。
 - **大資料夾。** 工作區非常大時，`search_text` 可能到 10 秒上限就停。改在單一專案裡搜尋就好。
 - **伺服器被強制結束。** 如果伺服器程序被直接砍掉，它啟動的指令可能還會繼續跑。
 
@@ -323,6 +342,7 @@ Admin YOLO 讓 AI 在你核准後以系統管理員身分跑指令，每次最�
 npm test
 npm run typecheck
 node test/e2e/browser-use.e2e.ts   # 在無頭 Edge 裡，用真的擴充測過每一個 browser_use 動作
+node test/e2e/desktop-use.e2e.ts   # 用真的視窗測 desktop_use（限 Windows，會出現小測試視窗幾秒）
 ```
 
 ```
@@ -333,8 +353,8 @@ src/tools/       一個工具一個檔：參數、說明、AI 讀到的文字
 src/core/        真正做事的地方：路徑、檔案、patch、git、指令。完全不知道 MCP 的存在
 src/oauth/       登入：用戶端註冊、密碼頁、token
 src/console/     狀態頁和它的 API，在 127.0.0.1 的獨立 port
-src/platform/    只有特定作業系統能做的事：核准對話框、Admin YOLO 橋接
-scripts/windows/ 登入自動啟動、系統匣程式、Admin YOLO 小程式（C#）
+src/platform/    只有特定作業系統能做的事：核准對話框、Admin YOLO 橋接、桌面小程式
+scripts/windows/ 登入自動啟動、系統匣程式、Admin YOLO 小程式、桌面小程式（C#）
 extension/       Chrome 擴充：側邊欄、配對、browser_use
 ```
 
@@ -345,6 +365,8 @@ extension/       Chrome 擴充：側邊欄、配對、browser_use
 ## 致謝
 
 我以 xyTom 的開源專案 [coding-tools-mcp](https://github.com/xyTom/coding-tools-mcp)（Apache-2.0）為起點，做了 WebCoding Harness。工具介面（名稱、參數、說明）和許多行為沿用自它；我改用 TypeScript、在官方 MCP SDK 上從頭實作，協定相關的程式碼因此精簡很多。我著重的是讓這套工具在網頁版 AI 上好用：ChatGPT、Gemini、Claude 的 connector 與內建登入、新舊兩版 MCP 協定、即時狀態頁和側邊欄、透過自家擴充的瀏覽器自動化，以及 Windows 整合（系統匣、核准對話框、Admin YOLO）。
+
+`desktop_use` 的構想和幾項安全設計，來自研究 Saad Kamal 與貢獻者的 [Opensky](https://github.com/saadkamal/opensky)（MIT）；程式碼是自己寫的。
 
 ## 授權
 

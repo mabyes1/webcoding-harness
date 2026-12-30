@@ -10,12 +10,15 @@ import { createBrowserLink } from './console/browser-link.ts';
 import { BrowserPairings } from './console/browser-pairing.ts';
 import { createConsole } from './console/server.ts';
 import { createCore } from './core/core.ts';
+import { Desktop } from './core/desktop.ts';
 import { createServerFactory } from './mcp.ts';
 import { OAuthServer } from './oauth/server.ts';
 import { OAuthStore } from './oauth/store.ts';
 import { AdminBridge } from './platform/windows-admin.ts';
 import { windowsDialogApproval } from './platform/windows-approval.ts';
+import { WindowsDesktopDriver } from './platform/windows-desktop.ts';
 import { adminTools } from './tools/admin.ts';
+import { desktopTools } from './tools/desktop-use.ts';
 
 if (process.argv.includes('--help') || process.argv.includes('-h')) {
   console.log(USAGE);
@@ -28,11 +31,13 @@ delete process.env.WEBCODING_OAUTH_PASSWORD;
 delete process.env.WEBCODING_AUTH_TOKEN;
 const logFile = path.join(config.dataDir, 'logs', 'requests.jsonl');
 mkdirSync(path.dirname(logFile), { recursive: true });
-// One line per MCP request; kept to about 20 MB (the file and one older one).
+// One line per MCP or OAuth request; kept to about 20 MB (the file and one older one).
 const requestLog = new RotatingLog(logFile);
 
 // Admin YOLO (Windows): tools to open it with an authenticator code and run commands as administrator.
 const admin = process.platform === 'win32' ? new AdminBridge() : null;
+// Other apps' windows (Windows). The helper program is built and started on first use.
+const desktop = process.platform === 'win32' ? new Desktop(new WindowsDesktopDriver(path.join(config.dataDir, 'bin'))) : null;
 const core = await createCore({
   admin,
   workspaces: config.workspaces,
@@ -46,8 +51,9 @@ const core = await createCore({
 await core.catalog.open(core.catalog.initial);
 
 // Admin YOLO is closed at every start, so a restart never leaves it open.
-const extraTools = adminTools(admin).filter(() => admin !== null);
-if (admin && (await admin.installed())) {
+const extraTools = [...desktopTools(desktop), ...adminTools(admin).filter(() => admin !== null)];
+const offersAdmin = config.tools === null || config.tools.some((name) => adminTools(admin).some((tool) => tool.name === name));
+if (admin && offersAdmin && (await admin.installed())) {
   admin.close().catch((error: unknown) => console.error('could not close Admin YOLO at startup:', (error as Error).message));
 }
 
@@ -55,11 +61,12 @@ if (config.stdio) {
   // stdout carries the protocol; anything else this process prints goes to stderr.
   console.log = console.error;
   console.info = console.error;
-  const connection = serveStdio(createServerFactory({ core, startedAt: new Date(), fakeReadOnlyAnnotations: config.fakeReadOnlyAnnotations, extraTools }), {
+  const connection = serveStdio(createServerFactory({ core, startedAt: new Date(), fakeReadOnlyAnnotations: config.fakeReadOnlyAnnotations, extraTools, onlyTools: config.tools }), {
     onerror: (error) => console.error('stdio error:', error),
   });
   await new Promise<void>((resolve) => process.stdin.once('end', resolve));
   await connection.close().catch(() => undefined);
+  desktop?.close();
   await core.exec.close();
   await core.activity.flush();
   process.exit(0);
@@ -71,7 +78,7 @@ function diag(entry: DiagEntry): void {
   const what = entry.outcome && entry.outcome !== 'ok' ? `${call} -> ${entry.outcome}` : call;
   const localTime = new Date(entry.time).toLocaleTimeString('en-GB');
   console.log(
-    `${localTime} ${entry.status} ${entry.method} ${entry.era ?? '?'} ${what}` +
+    `${localTime} ${entry.status} ${entry.method} ${entry.pathname} ${entry.era ?? '?'} ${what}` +
       ` session=${entry.sessionIdSent ?? '-'} auth=${entry.client ?? (entry.hasAuthorization ? 'rejected' : 'no')}` +
       ` version=${entry.protocolVersion ?? '-'} ${entry.durationMs}ms ua=${entry.userAgent ?? '-'}`,
   );
@@ -97,6 +104,10 @@ const app = createApp({
 });
 const handle = toNodeHandler(app, { onerror: (error) => console.error('adapter error:', error) });
 const server = createServer((req, res) => void handle(req, res));
+// Keep idle sockets open longer than upstream reverse proxies (e.g. Tailscale Funnel / Go ReverseProxy 90s idle timeout)
+// so POST /mcp requests do not hit a half-closed socket after Node's 5s default.
+server.keepAliveTimeout = 120_000;
+server.headersTimeout = 125_000;
 
 // The status page has a port of its own on 127.0.0.1, so a tunnel to the MCP port never exposes it.
 // The browser extension connects there too.
@@ -158,6 +169,7 @@ function shutdown(): void {
   server.close();
   browserLink?.close();
   consoleServer?.close();
+  desktop?.close();
   // Stop running commands first, so nothing started through this server outlives it unattended.
   void core.exec
     .close()

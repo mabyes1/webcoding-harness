@@ -146,7 +146,7 @@ export class ProjectContextCache {
 }
 
 /** What every client is told when it connects: how to use these tools, then the project's own instructions. */
-export function serverInstructions(context: ProjectContext | null, options: { adminYolo?: boolean } = {}): string {
+export function serverInstructions(context: ProjectContext | null, options: { adminYolo?: boolean; desktop?: boolean } = {}): string {
   const sections = [
     'Use these tools for coding work inside the configured workspaces. Tool calls and their results are not shown to the user; say in your reply what you did.',
     'Use apply_patch to change files; do not create or edit files through exec_command.',
@@ -154,6 +154,9 @@ export function serverInstructions(context: ProjectContext | null, options: { ad
     'When a tool returns PERMISSION_REQUIRED, call request_permissions with the same tool name and arguments. The signed-in user is asked to approve; retry the original call unchanged only after approval.',
     'When the user can do a small step faster or more safely than the tools (a click in an app, plugging in a device, a decision), use human_help_me.',
   ];
+  if (options.desktop) {
+    sections.push('For a step in a Windows app, try desktop_use first; it works in the background. Ask with human_help_me when the app cannot be operated that way.');
+  }
   if (options.adminYolo) {
     sections.push(
       'This computer has Admin YOLO. When a command needs administrator rights (access denied, requires elevation), do not just hand it back to the user: call admin_mode with action "open" and a clear reason. The user approves it on their computer, and the call waits for them; do not ask for codes in the chat. Then run the command with exec_admin_command. It stays open at most 30 minutes.',

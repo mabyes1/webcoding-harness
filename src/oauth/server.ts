@@ -157,7 +157,8 @@ export class OAuthServer {
       if (request.method === 'POST') return this.authorizeSubmit(request, base);
       return json({ error: 'method_not_allowed' }, 405);
     }
-    if (pathname === '/oauth/token') {
+    // Compatibility for clients that guess the token path instead of using discovery metadata.
+    if (pathname === '/oauth/token' || pathname === '/mcp/oauth/token' || pathname === '/oauth/token/' || pathname === '/token') {
       if (request.method === 'OPTIONS') return preflight();
       return request.method === 'POST' ? this.token(request, base) : json({ error: 'method_not_allowed' }, 405);
     }

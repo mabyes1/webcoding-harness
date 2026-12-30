@@ -17,6 +17,9 @@ const BACKGROUND_SHOT_MS = 3000;
 const FRONT_SHOT_MS = 8000;
 /** The longest a click waits for its mouse move to be answered before pressing. */
 const MOVE_ANSWER_MS = 3000;
+// Once attached and drawn, a background tab can take a second to acknowledge
+// a move. The following press carries its own coordinates and stays in order.
+const WARM_MOVE_MS = 35;
 /** The longest a freshly attached tab is given to draw its first frame. */
 const FIRST_FRAME_MS = 2000;
 const LOAD_TIMEOUT_MS = 30_000;
@@ -26,7 +29,7 @@ const DEFAULT_WAIT_MS = 5000;
 const BROWSER_ACTIONS = [
   "capabilities", "list_tabs", "open_tab", "select_tab", "claim_tab", "release_tab", "close_tab", "show_tab",
   "inspect", "screenshot", "navigate", "back", "forward", "reload",
-  "click", "hover", "type_text", "press_key", "scroll", "select_option", "drag", "wait_for",
+  "click", "hover", "type_text", "press_key", "scroll", "select_option", "drag", "wait_for", "sequence",
 ];
 const INPUT_ACTIONS = new Set(["click", "hover", "type_text", "press_key", "scroll", "select_option", "drag"]);
 
@@ -77,7 +80,20 @@ function ownerRecord(owner) {
   return record;
 }
 
+function dropView(tabId) {
+  views.delete(tabId);
+  const stream = streams.get(tabId);
+  if (!stream) return;
+  stream.wake?.();
+  streams.delete(tabId);
+  // Do not inject a new agent into a released or newly navigated page.
+  chrome.scripting.executeScript({
+    target: { tabId, frameIds: [0] }, world: "ISOLATED", func: agentCall, args: ["stopWatching", {}],
+  }).catch(() => undefined);
+}
+
 function forgetTab(tabId) {
+  dropView(tabId);
   delete registry.tabs[tabId];
   delete registry.scales[tabId];
   delete registry.stopped[tabId];
@@ -103,6 +119,7 @@ const busyTabs = new Map();
 const NEW_TAB_PAGE = /^(chrome|edge):\/\/newtab/;
 chrome.tabs.onCreated.addListener((tab) => {
   if (NEW_TAB_PAGE.test(tab.pendingUrl || tab.url || "")) return; // The user pressed Ctrl+T.
+  if (typeof isInternalGeminiUsageTab === "function" && isInternalGeminiUsageTab(tab)) return;
   const candidates = [...busyTabs.entries()].filter(([, busy]) => busy.windowId === tab.windowId);
   if (candidates.length !== 1) return;
   const [busyId, busy] = candidates[0];
@@ -228,13 +245,13 @@ async function withTabLock(tabId, work) {
 
 // ---------- the page script ----------
 
-function agentCall(operation, args) {
-  return globalThis.__webcodingAgent ? globalThis.__webcodingAgent.run(operation, args) : { missing: true };
+function agentCall(operation, args, expectedDocument) {
+  return globalThis.__webcodingAgent ? globalThis.__webcodingAgent.run(operation, args, expectedDocument) : { missing: true };
 }
 
-async function page(tabId, operation, args = {}) {
+async function page(tabId, operation, args = {}, expectedDocument = null) {
   const target = { tabId, frameIds: [0] };
-  const call = () => chrome.scripting.executeScript({ target, world: "ISOLATED", func: agentCall, args: [operation, args] });
+  const call = () => chrome.scripting.executeScript({ target, world: "ISOLATED", func: agentCall, args: [operation, args, expectedDocument] });
   let results;
   try {
     results = await call();
@@ -373,20 +390,25 @@ const BUTTON_BITS = { left: 1, right: 2, middle: 4 };
 
 /*
  * A background tab draws about once a second, and the browser answers a mouse
- * move only after the next frame. The first move of a click or drag is waited
+ * move only after the next frame. The move on initial attachment is waited
  * for (a press sent before it is answered can be lost); the moves of a drag are
  * then sent without waiting for each answer, and still arrive in order.
  */
 
-async function click(tabId, point, button = "left", count = 1) {
+async function click(tabId, point, button, count, job, owner, expectedDocument) {
   const { x, y } = point;
   const before = (await getTab(tabId))?.url;
   // Right after the debugger attaches, a press sent before the move is answered
   // is lost: links do not open. The answer waits for the tab's next frame, so a
   // tab hidden for long gets a deadline rather than an error.
+  const moveTimeout = attached.has(tabId) ? WARM_MOVE_MS : MOVE_ANSWER_MS;
   const moved = cdp(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", x, y }).catch(() => undefined);
-  await Promise.race([moved, sleep(MOVE_ANSWER_MS)]);
+  await Promise.race([moved, sleep(moveTimeout)]);
+  if (expectedDocument) await page(tabId, "watch", {}, expectedDocument);
   for (let i = 1; i <= count; i++) {
+    if (job.cancelled) cancelled();
+    if (registry.tabs[tabId]?.owner !== owner.key) fail("TAB_NOT_YOURS", "The tab was released.");
+    job.dispatched = true;
     await cdp(tabId, "Input.dispatchMouseEvent", { type: "mousePressed", x, y, button, buttons: BUTTON_BITS[button], clickCount: i });
     try {
       await cdp(tabId, "Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button, buttons: 0, clickCount: i });
@@ -564,9 +586,56 @@ async function navigation(tabId, start) {
   return loaded;
 }
 
-/** After input: give the page a moment, and wait out a navigation the input started. */
-async function settle(tabId) {
-  await sleep(250);
+// The page is live between calls. Keep only the latest rendered view and
+// activity timestamp per owned tab, in memory, never in chrome.storage.
+const streams = new Map();
+const views = new Map();
+
+function track(tabId, documentKey) {
+  let stream = streams.get(tabId);
+  if (stream?.documentKey !== documentKey) {
+    stream = { documentKey, last: 0, wake: null };
+    streams.set(tabId, stream);
+    views.delete(tabId);
+  }
+  return stream;
+}
+
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || message?.type !== "page_changed") return;
+  const stream = streams.get(sender.tab?.id);
+  if (stream && stream.documentKey === message.documentKey) {
+    stream.last = Date.now();
+    stream.wake?.();
+  }
+});
+
+function nextChange(stream, ms) {
+  if (!stream) return sleep(ms);
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, ms);
+    function done() {
+      clearTimeout(timer);
+      stream.wake = null;
+      resolve();
+    }
+    stream.wake = done;
+  });
+}
+
+/** Brief quiet window for unplanned changes. Explicit waits have their own
+ * completion signal and can start immediately. Timers live in the worker,
+ * since background pages can throttle their own timers to one per second. */
+async function settle(tabId, stream, request) {
+  if (request.wait_for && request.wait_for.condition !== "page_loaded") return;
+  const start = Date.now();
+  const grace = request.action === "scroll" ? 80 : 45;
+  for (;;) {
+    const end = Math.min(start + 300, Math.max(start + grace, (stream?.last ?? 0) + 35));
+    const remaining = end - Date.now();
+    if (remaining <= 0) break;
+    await nextChange(stream, remaining);
+  }
   const tab = await getTab(tabId);
   if (tab?.status === "loading") await waitLoaded(tabId, 15_000, true);
 }
@@ -664,6 +733,8 @@ async function waitFor(tabId, wait, job) {
   const started = Date.now();
   for (;;) {
     if (job.cancelled) cancelled();
+    const stream = streams.get(tabId);
+    const before = stream?.last;
     let met = false;
     if (wait.condition === "url_contains" || wait.condition === "page_loaded") {
       const tab = await getTab(tabId);
@@ -679,7 +750,9 @@ async function waitFor(tabId, wait, job) {
     }
     const elapsed = Date.now() - started;
     if (met || elapsed >= timeout) return { condition: wait.condition, met, elapsed_ms: elapsed, detail: describeWait(wait) || undefined };
-    await sleep(Math.min(150, timeout - elapsed));
+    // Recheck on a DOM event, including one racing the check. Polling is
+    // still needed for CSS, JS property writes and document replacements.
+    if (stream?.last === before) await nextChange(stream, Math.min(150, timeout - elapsed));
   }
 }
 
@@ -689,6 +762,39 @@ async function waitFor(tabId, wait, job) {
 function pageNote(tab, note) {
   const text = `Tab ${tab.id} · ${tab.title || "(no title)"}\n${tab.url || tab.pendingUrl || ""}\n\n${note}`;
   return { text, total_chars: 0, offset: 0, next_offset: null };
+}
+
+// Align unchanged lines in order. Each old line is consumed at most once,
+// even on tables with thousands of identical rows. Line numbers refer to
+// the old body, never to the bracketed element IDs.
+function diffLines(previous, current) {
+  if (previous === current) return "(no changes to the page text)";
+  const old = previous ? previous.split("\n") : [];
+  const fresh = current ? current.split("\n") : [];
+  const positions = new Map();
+  for (let i = old.length - 1; i >= 0; i--) {
+    if (!positions.has(old[i])) positions.set(old[i], []);
+    positions.get(old[i]).push(i);
+  }
+  const output = [];
+  let from = 0, start = 0;
+  for (let j = 0; j <= fresh.length; j++) {
+    let anchor = old.length;
+    if (j < fresh.length) {
+      const candidates = positions.get(fresh[j]);
+      while (candidates?.length && candidates.at(-1) < from) candidates.pop();
+      if (!candidates?.length) continue;
+      anchor = candidates.pop();
+    }
+    if (anchor > from || j > start) {
+      output.push(`@@ old line ${from + 1} @@`);
+      for (let i = from; i < anchor; i++) output.push("- " + old[i]);
+      for (let i = start; i < j; i++) output.push("+ " + fresh[i]);
+    }
+    from = anchor + 1;
+    start = j + 1;
+  }
+  return output.join("\n");
 }
 
 async function readPage(tab, request, viewportOnly) {
@@ -705,7 +811,11 @@ async function readPage(tab, request, viewportOnly) {
     if (error.code === "PAGE_NOT_SCRIPTABLE") return pageNote(tab, `${error.message} A screenshot still shows it.`);
     throw error;
   }
-  const header = `Tab ${tab.id} · ${view.title || "(no title)"}\n${view.url}\n${view.header}`;
+  track(tab.id, view.documentKey);
+  const previous = views.get(tab.id);
+  const entry = registry.tabs[tab.id];
+  const revision = crypto.randomUUID().slice(0, 12);
+  const header = `Tab ${tab.id} · ${view.title || "(no title)"}\n${view.url}\n${view.header} · revision ${revision}`;
   const body = view.body;
   const total = body.length;
   const max = request.max_chars || 15000;
@@ -721,7 +831,24 @@ async function readPage(tab, request, viewportOnly) {
   text += slice || (request.find ? `No lines contain ${JSON.stringify(request.find)}.` : "(no text on the page)");
   if (end < total) text += `\n… shown ${offset}–${end} of ${total} characters; continue with offset=${end}, or narrow with find, within or viewport_only.`;
   if (view.limited) text += "\n… the page is very large and was read only in part; narrow with within, find or viewport_only.";
-  return { text, total_chars: total, offset, next_offset: end < total ? end : null };
+  const result = { text, total_chars: total, offset, next_offset: end < total ? end : null, revision };
+  // Never present an incomplete scan or a different filter as removed DOM.
+  if (!entry || offset || end < total || view.limited) {
+    views.delete(tab.id);
+    return result;
+  }
+  const scope = JSON.stringify([entry.owner, view.documentKey, view.url, request.find, request.within, viewportOnly || !!request.viewport_only]);
+  if (request.since && previous?.revision === request.since && previous.scope === scope) {
+    const changes = diffLines(previous.body, body);
+    const delta = `${header}\nChanges since ${request.since} (- removed, + added)\n\n${changes}`;
+    if (delta.length < text.length) {
+      result.text = delta;
+      result.since = request.since;
+      result.activity = view.revision - previous.activity;
+    }
+  }
+  views.set(tab.id, { scope, revision, body, activity: view.revision });
+  return result;
 }
 
 // ---------- jobs ----------
@@ -760,7 +887,11 @@ async function runBrowserJob(request, job) {
       break;
   }
   const tab = await workingTab(owner, request.tab_id);
-  return withTabLock(tab.id, () => pageAction(owner, tab, request, job));
+  return withTabLock(tab.id, () => {
+    if (job.cancelled) cancelled();
+    if (registry.tabs[tab.id]?.owner !== owner.key) fail("TAB_NOT_YOURS", "The tab was released.");
+    return action === "sequence" ? sequence(owner, tab, request, job) : pageAction(owner, tab, request, job);
+  });
 }
 
 function capabilities() {
@@ -823,6 +954,7 @@ async function takeTab(owner, request, job) {
       fail("TAB_IN_USE", `Tab ${tabId} is in use by another assistant (${registry.owners[entry.owner]?.label || "unknown"}).`, "Use another tab, or ask the user.");
     }
     delete registry.stopped[tabId];
+    if (entry && entry.owner !== owner.key) dropView(tabId);
     const kind = entry && entry.owner === owner.key ? entry.kind : "claimed";
     registry.tabs[tabId] = { owner: owner.key, kind, used: Date.now() };
     message = kind === "claimed" ? `Claimed tab ${tabId}. It stays the user's: release_tab gives it back, and it cannot be closed by you.` : `Working in tab ${tabId} now.`;
@@ -885,14 +1017,57 @@ function pointArgs(tabId, element, x, y, purpose, scroll = true) {
   return { element, x, y, scale: registry.scales[tabId] || 1, purpose, scroll };
 }
 
-async function pageAction(owner, tab, request, job) {
+async function sequence(owner, tab, request, job) {
+  const entry = registry.tabs[tab.id];
+  const steps = [];
+  let stopped;
+  const initial = await page(tab.id, "watch");
+  const expected = { documentKey: initial.documentKey, url: initial.url };
+  for (const step of request.steps) {
+    if (job.cancelled) cancelled();
+    if (registry.tabs[tab.id] !== entry) fail("TAB_NOT_YOURS", "The tab was released.");
+    if (!INPUT_ACTIONS.has(step.action) && step.action !== "wait_for") fail("INVALID_ARGUMENT", "Invalid sequence step.");
+    const started = Date.now();
+    let result;
+    try {
+      result = await pageAction(owner, tab, { ...step, observe: false }, job, expected);
+    } catch (error) {
+      const advice = steps.length || job.dispatched ? " Inspect before retrying. Do not replay prior inputs." : "";
+      fail(error.code || "BROWSER_ERROR", `Stopped at step ${steps.length + 1} (${step.action}): ${error.message}${advice}`,
+        error.recovery, { ...error.details, steps });
+    }
+    steps.push({ action: step.action, message: result.message, wait: result.wait, elapsed_ms: Date.now() - started });
+    if (result.wait && !result.wait.met) stopped = "the wait timed out";
+    else if (steps.length < request.steps.length && result.opened_tabs) stopped = "a new tab opened";
+    if (stopped) break;
+  }
+  const message = stopped ? `Stopped after step ${steps.length}: ${stopped}. Inspect before retrying.` : undefined;
+  const result = await respond(owner, tab.id, request, job, { message, input: true });
+  return { ...result, steps, completed: !stopped };
+}
+
+async function pageAction(owner, tab, request, job, expectedDocument) {
   const tabId = tab.id;
   const action = request.action;
   const opened = [];
   let message = null;
   let wait = null;
   let shot = null;
+  let stream;
+  const onPage = (operation, args) => page(tabId, operation, args, expectedDocument);
+  if (INPUT_ACTIONS.has(action) || action === "wait_for") {
+    const state = await onPage("watch").catch((error) => {
+      if (expectedDocument || !["PAGE_NOT_SCRIPTABLE", "PAGE_LOAD_FAILED", "PAGE_BUSY"].includes(error.code)) throw error;
+    });
+    if (expectedDocument && (await getTab(tabId))?.status === "loading") {
+      fail("PAGE_CHANGED", "The document changed. Read the new page before continuing.");
+    }
+    if (state) stream = track(tabId, state.documentKey);
+    if (request.selector) request.element = await onPage("resolveSelector", { selector: request.selector });
+  }
   await watchingNewTabs(tab, opened, async () => {
+    if (job.cancelled) cancelled();
+    if (registry.tabs[tabId]?.owner !== owner.key) fail("TAB_NOT_YOURS", "The tab was released.");
     switch (action) {
       case "inspect":
       case "wait_for":
@@ -915,40 +1090,38 @@ async function pageAction(owner, tab, request, job) {
       }
       case "click":
       case "hover": {
-        const target = await page(tabId, "point", pointArgs(tabId, request.element, request.x, request.y, action));
+        const target = await onPage("point", pointArgs(tabId, request.element, request.x, request.y, action));
         if (job.cancelled) cancelled();
-        job.dispatched = true;
-        if (action === "click") await click(tabId, target, request.button || "left", request.click_count || 1);
-        else await cdp(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", x: target.x, y: target.y });
+        if (action === "click") await click(tabId, target, request.button || "left", request.click_count || 1, job, owner, expectedDocument);
+        else {
+          job.dispatched = true;
+          await cdp(tabId, "Input.dispatchMouseEvent", { type: "mouseMoved", x: target.x, y: target.y });
+        }
         const how = action === "hover" ? "Hovered over" : request.click_count === 2 ? "Double-clicked" : request.button === "right" ? "Right-clicked" : "Clicked";
         const where = target.target || "the page";
         message = request.element != null ? `${how} ${where}.` : `${how} at ${request.x},${request.y} (${where}).`;
-        await settle(tabId);
         break;
       }
       case "type_text": {
-        const field = await page(tabId, "prepareTyping", { element: request.element, replace: request.replace !== false });
+        const field = await onPage("prepareTyping", { element: request.element, replace: request.replace !== false });
         if (job.cancelled) cancelled();
         job.dispatched = true;
         await cdp(tabId, "Input.insertText", { text: request.text });
-        await sleep(50);
-        const value = await page(tabId, "valueOf", { number: field.number }).catch(() => null);
+        const value = await onPage("valueOf", { number: field.number }).catch(() => null);
         message = `Typed into ${field.target}${value ? `; it now holds ${value}` : ""}.`;
-        await settle(tabId);
         break;
       }
       case "press_key": {
         const parsed = parseKey(request.key);
-        const focused = request.element != null ? await page(tabId, "focusElement", { element: request.element }) : null;
+        const focused = request.element != null ? await onPage("focusElement", { element: request.element }) : null;
         if (job.cancelled) cancelled();
         job.dispatched = true;
         await pressKey(tabId, parsed);
         message = `Pressed ${request.key}${focused ? ` in ${focused.target}` : ""}.`;
-        await settle(tabId);
         break;
       }
       case "scroll": {
-        const result = await page(tabId, "scroll", {
+        const result = await onPage("scroll", {
           ...pointArgs(tabId, request.element, request.x, request.y, "scroll"),
           dx: request.scroll_x,
           dy: request.scroll_y,
@@ -957,19 +1130,16 @@ async function pageAction(owner, tab, request, job) {
         message = result.moved
           ? `Scrolled ${result.what} to ${result.after.y} of ${result.max_y} px${result.after.x ? ` (${result.after.x} px across)` : ""}.`
           : `${result.what} did not move: it is already at that end.`;
-        // Pages often load more content as they are scrolled.
-        await sleep(400);
         break;
       }
       case "select_option": {
-        const result = await page(tabId, "selectOption", { element: request.element, option: request.option });
+        const result = await onPage("selectOption", { element: request.element, option: request.option });
         job.dispatched = true;
         message = `Chose ${JSON.stringify(result.label)} in ${result.target}.`;
-        await settle(tabId);
         break;
       }
       case "drag": {
-        const { from, to } = await page(tabId, "dragPoints", {
+        const { from, to } = await onPage("dragPoints", {
           from: { element: request.element, x: request.x, y: request.y },
           to: { element: request.to_element, x: request.to_x, y: request.to_y },
           scale: registry.scales[tabId] || 1,
@@ -977,24 +1147,28 @@ async function pageAction(owner, tab, request, job) {
         if (job.cancelled) cancelled();
         await drag(tabId, from, to, job);
         message = `Dragged ${from.target || `from ${request.x},${request.y}`} to ${to.target || `${request.to_x},${request.to_y}`}.`;
-        await settle(tabId);
         break;
       }
       default:
         fail("UNSUPPORTED_ACTION", `Unknown action ${action}.`);
     }
+    if (INPUT_ACTIONS.has(action)) await settle(tabId, stream, request);
   });
   if (request.wait_for) wait = await waitFor(tabId, request.wait_for, job);
   if (opened.length) {
     const list = opened.join(", ");
     message = `${message ? `${message} ` : ""}This opened new tab ${list}; it is yours now (select_tab to work in it).`;
   }
-  return respond(owner, tabId, request, job, { message, wait, shot, input: INPUT_ACTIONS.has(action) || !!wait });
+  const result = await respond(owner, tabId, request, job, { message, wait, shot, input: INPUT_ACTIONS.has(action) || !!wait });
+  if (opened.length) result.opened_tabs = opened;
+  return result;
 }
 
 async function respond(owner, tabId, request, job, { message, wait, shot, input }) {
   const tab = await getTab(tabId);
   if (!tab) fail("TAB_NOT_FOUND", `Tab ${tabId} closed during the action.`, "list_tabs shows the open tabs.");
+  if (job.cancelled) cancelled();
+  if (registry.tabs[tabId]?.owner !== owner.key) fail("TAB_NOT_YOURS", "The tab was released.");
   const result = { ok: true, action: request.action, tab: tabRow(tab, owner) };
   if (message) result.message = message;
   if (wait) result.wait = wait;

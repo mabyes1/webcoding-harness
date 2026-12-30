@@ -11,13 +11,14 @@ import { MCP_PATH, type OAuthServer } from './oauth/server.ts';
 import type { Tool } from './tools/tool.ts';
 
 /**
- * One request as seen at the MCP endpoint. Records what each client actually
+ * One HTTP request as seen by the server. Records what each MCP client actually
  * sends (session ids, protocol headers, whether a token was attached) so
  * client-specific behavior can be diagnosed from the log. Never holds a token.
  */
 export interface DiagEntry {
   time: string;
   method: string;
+  pathname: string;
   era: 'legacy' | 'modern' | null;
   rpcMethod: string | null;
   toolName: string | null;
@@ -151,6 +152,7 @@ export function createApp(options: AppOptions): App {
     options.diag?.({
       time: new Date().toISOString(),
       method: request.method,
+      pathname: new URL(request.url).pathname,
       era,
       rpcMethod: rpc.method,
       toolName: rpc.toolName,
@@ -170,6 +172,7 @@ export function createApp(options: AppOptions): App {
 
   return {
     async fetch(request) {
+      const began = performance.now();
       const { pathname } = new URL(request.url);
       if (pathname === '/healthz') {
         return Response.json({ status: 'ok', started_at: startedAt.toISOString() });
@@ -183,11 +186,11 @@ export function createApp(options: AppOptions): App {
         }
         return serveMcpLogged(request);
       }
-      if (wrongHost) {
-        return wrongHost;
-      }
-      const handled = oauth ? await oauth.handle(request, baseOf(request)) : null;
-      return handled ?? Response.json({ error: 'not_found' }, { status: 404 });
+      const handled = wrongHost ?? (oauth ? await oauth.handle(request, baseOf(request)) : null);
+      const response = handled ?? Response.json({ error: 'not_found' }, { status: 404 });
+      // Log only the path, never query parameters, form data, or authorization codes.
+      options.diag?.({ ...rejectedEntry(request, response.status), durationMs: Math.round(performance.now() - began) });
+      return response;
     },
     close: () => mcp.close(),
     startedAt,
@@ -203,6 +206,7 @@ function rejectedEntry(request: Request, status: number): DiagEntry {
   return {
     time: new Date().toISOString(),
     method: request.method,
+    pathname: new URL(request.url).pathname,
     era: null,
     rpcMethod: null,
     toolName: null,

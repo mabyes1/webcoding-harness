@@ -50,6 +50,7 @@ export class BrowserPairings {
   private readonly file: string | null;
   private pairings: StoredPairing[];
   private readonly requests = new Map<string, OpenRequest>();
+  private saveQueue: Promise<void> = Promise.resolve();
 
   private constructor(file: string | null, pairings: StoredPairing[]) {
     this.file = file;
@@ -172,12 +173,17 @@ export class BrowserPairings {
     }
   }
 
-  private async save(): Promise<void> {
-    if (this.file === null) return;
-    await mkdir(path.dirname(this.file), { recursive: true });
-    const temporary = `${this.file}.${process.pid}.tmp`;
-    await writeFile(temporary, `${JSON.stringify(this.pairings, null, 2)}\n`, { mode: 0o600 });
-    await rename(temporary, this.file);
+  private save(): Promise<void> {
+    if (this.file === null) return Promise.resolve();
+    const file = this.file;
+    const run = this.saveQueue.then(async () => {
+      await mkdir(path.dirname(file), { recursive: true });
+      const temporary = `${file}.${process.pid}.${randomUUID()}.tmp`;
+      await writeFile(temporary, `${JSON.stringify(this.pairings, null, 2)}\n`, { mode: 0o600 });
+      await rename(temporary, file);
+    });
+    this.saveQueue = run.catch(() => undefined);
+    return run;
   }
 }
 

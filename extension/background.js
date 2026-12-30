@@ -11,6 +11,8 @@ const VERSION = chrome.runtime.getManifest().version;
 const BROWSER = /Edg\//.test(navigator.userAgent) ? "msedge" : "chrome";
 
 importScripts("browser-use.js");
+importScripts("gemini-usage.js");
+importScripts("gemini-auto-approve-bg.js");
 
 let socket = null;
 /** Jobs in progress, so the server can cancel them. */
@@ -74,6 +76,8 @@ async function connect() {
     handle(ws, message);
   };
   ws.onclose = () => {
+    for (const job of jobs.values()) if (job.socket === ws) job.cancelled = true;
+    if (socket === ws) for (const tabId of streams.keys()) dropView(tabId);
     if (socket === ws) socket = null;
     if (state.status === "refused" || state.status === "unpaired") return;
     setState({ status: "disconnected", code: null });
@@ -110,7 +114,7 @@ async function handle(ws, message) {
       setState({ status: "unpaired", code: null });
       return;
     case "job": {
-      const job = { cancelled: false, dispatched: false };
+      const job = { cancelled: false, dispatched: false, socket: ws };
       jobs.set(message.id, job);
       let response;
       try {
@@ -144,7 +148,9 @@ async function handle(ws, message) {
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
 
 chrome.alarms.create("connect", { periodInMinutes: 0.5 });
-chrome.alarms.onAlarm.addListener(connect);
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (!alarm || alarm.name === "connect") connect();
+});
 chrome.runtime.onStartup.addListener(connect);
 chrome.runtime.onInstalled.addListener(connect);
 chrome.storage.onChanged.addListener((changes) => {
@@ -155,6 +161,8 @@ chrome.storage.onChanged.addListener((changes) => {
 });
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (!message || sender.id !== chrome.runtime.id) return;
+  if (typeof handleGeminiUsageMessage === "function" && handleGeminiUsageMessage(message, reply)) return true;
+  if (typeof handleGeminiAutoApproveMessage === "function" && handleGeminiAutoApproveMessage(message, sender, reply)) return true;
   if (message.type === "get_state") {
     reply(state);
     return;
@@ -168,4 +176,6 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     reply(true);
   }
 });
+initGeminiUsageTracker();
+initGeminiAutoApprove();
 connect();

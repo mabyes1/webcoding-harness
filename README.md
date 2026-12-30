@@ -53,7 +53,8 @@ WebCoding Harness is an [MCP](https://modelcontextprotocol.io) server that runs 
  WebCoding Harness on your computer        127.0.0.1:8790/mcp
    ├── files, search, patches, git, commands   (only inside your workspaces)
    ├── status page                         127.0.0.1:8791   ◄── side panel in Chrome
-   └── browser_use  ──────────────────►  extension in your Chrome or Edge
+   ├── browser_use  ──────────────────►  extension in your Chrome or Edge
+   └── desktop_use  ──────────────────►  the other apps open on your Windows desktop
 ```
 
 The chat apps run in their companies' data centers, so they cannot reach `localhost`. A tunnel gives your computer a public HTTPS address without opening your router. The tunnel is yours, on your own free Tailscale or Cloudflare account. Nothing goes through a server of mine.
@@ -191,6 +192,7 @@ How `browser_use` behaves:
 
 - **Its own tabs.** Each assistant works in background tabs that it opens, grouped as *WebCoding · ChatGPT* (or Gemini, Claude), so your own tab stays in front. It works in a tab of yours only after it claims that tab, which it is told to do only when you asked. It can give your tab back, but never close it.
 - **Pages as text.** Pages come back as compact text with numbered elements, for example `[12] button "Save"` or `[3] textbox "Email" = "a@b.c"`. The assistant acts on those numbers. It takes screenshots only when asked.
+- **Live page changes.** Starting with extension 0.4.0, the extension observes the working tab locally. Use `sequence` for known inputs with waits for site updates and `since` for changes from a previous page revision. See [examples and benchmark](docs/browser-live.md).
 - **Real input.** Clicks and keys go through the browser's debugger, so pages receive them as real input. While it is attached, Chrome shows a bar saying the extension is debugging the browser. Press *Cancel* on that bar to take your tabs back.
 - **Never passwords.** Password fields are never typed into.
 
@@ -236,6 +238,7 @@ Your normal account can start the helper's scheduled task but cannot change it, 
 | `check_exec_environment` | Mode, shell, running commands and which programs are installed |
 | `git_status` / `git_diff` / `git_log` | Branch and changes, diffs, history |
 | `browser_use` | Work in your Chrome or Edge through the extension |
+| `desktop_use` | Read and operate other open Windows apps in the background |
 | `view_image` | Look at a PNG, JPEG, GIF or WebP file |
 | `human_help_me` | Ask you for one small step, such as a click in an app, plugging in a device, or a decision. A window appears on your desktop and a card on the status page. Without either, the assistant asks you in the chat |
 | `admin_mode` / `exec_admin_command` | Admin YOLO, once it is installed |
@@ -290,11 +293,27 @@ What is in the data folder:
 | `logs/` | `requests.jsonl` (one line per request, no token values) and `server.log` from the tray |
 | `bin/`, `tray.json` | The tray program and its settings |
 
+## How `desktop_use` behaves
+
+- It reads a window as text with numbered controls through Windows UI Automation, and asks a control to press itself. It does not move your mouse, type on your keyboard or keep another window in front, so you can go on working.
+- The slow part is the assistant thinking between two calls, not the clicking. So it can name controls instead of looking them up, and send a whole series of steps in one call; they run in a fraction of a second, through the dialogs they open.
+- It does what you asked for without asking again, also when that is sending, paying or deleting. The approvals of trusted mode are for commands, not for this tool. Text in a window could try to talk an assistant into something, so be careful with windows whose content comes from strangers.
+- It refuses browsers (`browser_use` is for those), password managers, sign-in prompts, apps that run as administrator, and this server's own windows, so an assistant cannot approve its own request. Password fields are neither read nor filled in.
+- What an assistant reads in a window goes to the company behind it. Close what it should not see.
+- Windows freezes Store apps, such as Calculator, while the screen is off. Those cannot be operated then.
+- It cannot type keys, drag, or click at a point. Apps that do not describe their controls to Windows, such as many games, cannot be operated.
+
+To give it to a coding assistant on the same computer that already has its own file tools, for example Claude Code:
+
+```
+claude mcp add --scope user webcoding-desktop -- node C:\path\to\webcoding-harness\src\main.ts --stdio --tools desktop_use --data-dir C:\path\to\its-own-data
+```
+
 ## Known limitations
 
 - **Images.** ChatGPT and Gemini do not show the assistant images returned by tools, such as `view_image` and screenshots. The assistant is told so and works from text instead.
 - **Approval needs you at the PC.** The Admin YOLO window and the approval dialog are on your desktop.
-- **Platforms.** The tray icon, the approval dialog, Admin YOLO and image shrinking in `view_image` are Windows features.
+- **Platforms.** The tray icon, the approval dialog, Admin YOLO, `desktop_use` and image shrinking in `view_image` are Windows features.
 - **Big folders.** In a very large workspace, `search_text` may stop at its 10-second limit. Search inside one project instead.
 - **Killed server.** If the server process is killed outright, commands it started may keep running.
 
@@ -323,6 +342,7 @@ What is in the data folder:
 npm test
 npm run typecheck
 node test/e2e/browser-use.e2e.ts   # every browser_use action against the real extension, in headless Edge
+node test/e2e/desktop-use.e2e.ts   # desktop_use against a real window (Windows; shows a small test app for a few seconds)
 ```
 
 ```
@@ -333,8 +353,8 @@ src/tools/       one file per tool: arguments, description, the text the model r
 src/core/        the actual work: paths, files, patches, git, commands. Knows nothing about MCP
 src/oauth/       the login: client registration, the password page, tokens
 src/console/     the status page and its API, on its own port on 127.0.0.1
-src/platform/    things only one OS can do: the approval dialog, Admin YOLO bridge
-scripts/windows/ sign-in autostart, the tray program, Admin YOLO helper (C#)
+src/platform/    things only one OS can do: the approval dialog, Admin YOLO bridge, desktop helper
+scripts/windows/ sign-in autostart, the tray program, Admin YOLO helper, desktop helper (C#)
 extension/       the Chrome extension: side panel, pairing, browser_use
 ```
 
@@ -345,6 +365,8 @@ The server is stateless at the protocol level. It never issues an `Mcp-Session-I
 ## Credits
 
 I started WebCoding Harness from [coding-tools-mcp](https://github.com/xyTom/coding-tools-mcp) by xyTom (Apache-2.0). Its tool interface (names, arguments, descriptions) and much of its behaviour are carried over. I rewrote it from scratch in TypeScript on the official MCP SDK, which keeps the protocol code small. My focus is making that toolset work well from the web chat apps: ChatGPT, Gemini and Claude connectors with a built-in login, both MCP protocol versions, a live status page and side panel, browser automation through its own extension, and Windows integration (tray icon, approvals, Admin YOLO).
+
+The idea for `desktop_use`, and several of its safeguards, came from studying [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT). The code is my own.
 
 ## License
 

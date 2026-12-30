@@ -11,6 +11,85 @@
   <p id="pairing-text"></p>
   <button type="button" id="pairing-button" hidden></button>
 </div>
+<section id="gemini-panel" class="prism-deck" aria-label="Gemini" hidden>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gp-grad-normal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="52%" stop-color="#6366f1"/>
+        <stop offset="100%" stop-color="#c084fc"/>
+      </linearGradient>
+      <linearGradient id="gp-grad-warn" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fde047"/>
+        <stop offset="55%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#f97316"/>
+      </linearGradient>
+      <linearGradient id="gp-grad-bad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fb7185"/>
+        <stop offset="100%" stop-color="#ef4444"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="gp-aurora" aria-hidden="true"></div>
+  <div class="gp-spotlight" aria-hidden="true"></div>
+  <div class="gp-head">
+    <button type="button" id="usage-toggle" class="gp-toggle" aria-expanded="true">
+      <span class="gp-mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor">
+          <path d="M8 1c.5 3.6 2.9 6 6.5 6.5-3.6.5-6 2.9-6.5 6.5-.5-3.6-2.9-6-6.5-6.5C5.1 7 7.5 4.6 8 1Z"/>
+        </svg>
+      </span>
+      <span id="usage-title" class="gp-title"></span>
+      <span id="usage-plan" class="gp-pill gp-plan" hidden></span>
+      <span id="usage-account" class="gp-pill gp-account" hidden></span>
+    </button>
+    <div class="gp-dock" role="toolbar" aria-label="Gemini actions">
+      <button type="button" id="usage-auto" class="gp-dock-btn gp-auto"></button>
+      <button type="button" id="usage-refresh" class="gp-dock-btn gp-icon" aria-label="Refresh">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5"/>
+          <path d="M13.2 2.7v2.7h-2.7"/>
+        </svg>
+      </button>
+      <button type="button" id="usage-open" class="gp-dock-btn gp-icon" aria-label="Open">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.2 3.3H3.8a1 1 0 0 0-1 1v7.9a1 1 0 0 0 1 1h7.9a1 1 0 0 0 1-1V9.8"/>
+          <path d="M9.2 2.8h4v4"/>
+          <path d="M13.2 2.8 7.5 8.5"/>
+        </svg>
+      </button>
+      <button type="button" id="usage-collapse-btn" class="gp-dock-btn gp-icon gp-chevron" aria-label="Toggle usage" aria-expanded="true">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.25 8 9.75l3.5-3.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div id="usage-mini" class="gp-mini-strip" hidden></div>
+  <div id="usage-body" class="gp-body">
+    <div id="usage-list" class="usage-grid"></div>
+    <div id="usage-meta" class="usage-meta"></div>
+  </div>
+  <div id="auto-approve-bar" class="aa-strip">
+    <span id="aa-badge" class="aa-badge" aria-hidden="true">
+      <svg class="aa-shield" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 1.6 13 3.6v4.1c0 3.2-2.1 5.5-5 6.7-2.9-1.2-5-3.5-5-6.7V3.6L8 1.6Z"/>
+        <path d="M5.8 8.1 7.3 9.6 10.4 6.5"/>
+      </svg>
+    </span>
+    <div class="aa-info">
+      <div class="aa-title-row">
+        <span id="aa-title" class="aa-title"></span>
+        <span id="aa-target" class="aa-target">Webcoding Harness!</span>
+        <span id="aa-count" class="aa-count" hidden></span>
+      </div>
+      <div id="aa-status" class="aa-status"></div>
+    </div>
+    <button type="button" id="aa-toggle" class="aa-switch" role="switch" aria-checked="false">
+      <span class="aa-knob" aria-hidden="true"></span>
+    </button>
+  </div>
+</section>
 <section id="offline" hidden>
   <h1>WebCoding Harness</h1>
   <p id="offline-text"></p>

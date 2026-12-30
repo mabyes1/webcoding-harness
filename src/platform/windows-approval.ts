@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
+import { APPROVAL_TITLE } from '../core/desktop.ts';
 import type { ApprovalProvider, ApprovalRequest } from '../core/permissions.ts';
 
 /** `WScript.Shell.Popup` returns 6 for Yes, 7 for No and -1 when the time runs out. */
@@ -29,7 +30,7 @@ export function windowsDialogApproval(): ApprovalProvider {
           stdio: 'ignore',
           env: {
             ...process.env,
-            WCH_APPROVAL_TITLE: 'WebCoding Harness - approval needed',
+            WCH_APPROVAL_TITLE: APPROVAL_TITLE,
             WCH_APPROVAL_TEXT: dialogText(request),
             WCH_APPROVAL_TIMEOUT: String(Math.max(1, Math.round(request.timeoutSeconds))),
           },

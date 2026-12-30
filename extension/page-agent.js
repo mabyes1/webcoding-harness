@@ -15,6 +15,60 @@
   const VALUE_CHARS = 200;
   const MAX_OPTIONS = 50;
 
+  // One observer per live document. Only send wakeups, never raw DOM, field
+  // values or mutation records. The worker reads a fresh outline at a boundary.
+  const documentKey = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+  const observeOptions = { subtree: true, childList: true, characterData: true, attributes: true };
+  const events = ["input", "change", "focusin", "focusout", "scroll", "transitionend", "animationend"];
+  const observer = new MutationObserver(changed);
+  let active = false;
+  let expiry;
+  let trailing;
+  let lastSent = -Infinity;
+  let revision = 0;
+
+  function changed() {
+    revision++;
+    notifyWorker();
+  }
+
+  function notifyWorker() {
+    clearTimeout(trailing);
+    const now = performance.now();
+    if (now - lastSent < 16) {
+      trailing = setTimeout(notifyWorker, 16 - (now - lastSent));
+      return;
+    }
+    lastSent = now;
+    try {
+      chrome.runtime.sendMessage({ type: "page_changed", documentKey }).catch(stopWatching);
+    } catch {
+      stopWatching();
+    }
+  }
+
+  function stopWatching() {
+    clearTimeout(expiry);
+    clearTimeout(trailing);
+    active = false;
+    observer.disconnect();
+    for (const name of events) document.removeEventListener(name, changed, true);
+  }
+
+  function watch() {
+    if (!active) {
+      active = true;
+      observer.observe(document, observeOptions);
+      for (const name of events) document.addEventListener(name, changed, true);
+    }
+    clearTimeout(expiry);
+    expiry = setTimeout(stopWatching, 120000);
+    lastSent = -Infinity;
+    return { documentKey, revision, url: location.href };
+  }
+
+  addEventListener("pagehide", stopWatching);
+
   // ---------- numbers ----------
 
   const numbers = new WeakMap();
@@ -304,6 +358,7 @@
   const DIALOG_ROLES = new Set(["dialog", "alertdialog"]);
 
   function outline(options) {
+    const state = watch();
     const started = performance.now();
     const viewportOnly = !!options.viewport_only;
     const width = innerWidth;
@@ -324,6 +379,7 @@
     function visitChildren(element, context) {
       const shadow = shadowOf(element);
       if (shadow) {
+        observer.observe(shadow, observeOptions);
         for (const child of shadow.childNodes) visit(child, context);
         return;
       }
@@ -466,6 +522,7 @@
     if (focused) header += ` · focus ${shortDescription(focused)}`;
     if (options.find) header += ` · ${body.length} lines contain ${quote(options.find)}`;
     return {
+      ...state,
       title: document.title,
       url: location.href,
       header,
@@ -776,22 +833,32 @@
 
   // ---------- waiting ----------
 
-  function pageText() {
-    let text = document.body ? document.body.innerText : "";
-    // Shadow roots are not part of innerText.
-    const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT);
+  function hasPageText(needle) {
+    if (clean(document.body?.innerText).includes(needle)) return true;
+    // innerText misses control names. Match the same names as outline, without
+    // searching field values, element numbers or synthetic state descriptions.
+    const roots = [document.documentElement];
     let count = 0;
-    for (let node = walker.nextNode(); node && count < 30000; node = walker.nextNode(), count++) {
-      const shadow = shadowOf(node);
-      if (!shadow) continue;
-      for (const child of shadow.children) text += ` ${child.innerText || ""}`;
+    for (const root of roots) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (++count > MAX_NODES) return false;
+        if (node.matches("input, textarea, select, [role], [contenteditable], [aria-label], [aria-labelledby], [title]") &&
+            roleOf(node) && nameOf(node).includes(needle) && isShown(node)) return true;
+        const shadow = shadowOf(node);
+        if (!shadow) continue;
+        roots.push(shadow);
+        for (const child of shadow.children) {
+          if (child.checkVisibility({ checkVisibilityCSS: true }) && clean(child.innerText).includes(needle)) return true;
+        }
+      }
     }
-    return text.replace(/\s+/g, " ");
+    return false;
   }
 
   function check({ condition, value, element: n, selector }) {
     if (condition === "text_appears" || condition === "text_disappears") {
-      const present = pageText().includes(clean(value));
+      const present = hasPageText(clean(value));
       return { met: condition === "text_appears" ? present : !present };
     }
     let element = null;
@@ -811,11 +878,27 @@
     throw new PageError("INVALID_ARGUMENT", `Unknown condition ${condition}.`);
   }
 
-  const OPERATIONS = { outline, point, dragPoints, prepareTyping, valueOf, focusElement, selectOption, scroll, check };
+  function resolveSelector({ selector }) {
+    let matches;
+    try {
+      matches = document.querySelectorAll(selector);
+    } catch {
+      throw new PageError("INVALID_ARGUMENT", `Invalid CSS selector: ${selector}`);
+    }
+    if (matches.length !== 1) {
+      throw new PageError("SELECTOR_NOT_FOUND", `Expected one match for ${selector}, found ${matches.length}.`, "Inspect and use an element number.");
+    }
+    return numberOf(matches[0]);
+  }
+
+  const OPERATIONS = { outline, point, dragPoints, prepareTyping, valueOf, focusElement, selectOption, scroll, check, watch, stopWatching, resolveSelector };
 
   globalThis.__webcodingAgent = {
-    run(operation, args) {
+    run(operation, args, expected) {
       try {
+        if (expected && (expected.documentKey !== documentKey || expected.url !== location.href)) {
+          throw new PageError("PAGE_CHANGED", "The document or URL changed. Inspect the new page before continuing.");
+        }
         const handler = OPERATIONS[operation];
         if (!handler) throw new PageError("PAGE_ERROR", `Unknown page operation ${operation}.`);
         return { ok: true, value: handler(args || {}) };

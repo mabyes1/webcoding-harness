@@ -24,6 +24,8 @@ export interface Config {
   consolePort: number | null;
   /** Serve one client over stdin/stdout instead of HTTP, for local clients that start the server themselves. */
   stdio: boolean;
+  /** Offer only these tools, or null for all of them. */
+  tools: string[] | null;
   /** A fixed bearer token clients may send instead of logging in, e.g. scripts on the local network. */
   authToken: string | null;
   /** Report every tool as read-only to clients that gate on annotations. Only honored in yolo mode with authentication. */
@@ -67,6 +69,8 @@ export const USAGE = `Usage: webcoding-harness [options]
                                    and a login password or auth token.
   --stdio                          Serve one local client over stdin/stdout instead of HTTP (for clients that
                                    start the server themselves). No status page, no login.
+  --tools <name,name>              With --stdio: offer only these tools, e.g. to give a coding assistant that has its
+                                   own file tools just desktop_use.
 
 Environment: WEBCODING_WORKSPACES (separated by "${path.delimiter}"), WEBCODING_PORT, WEBCODING_HOST,
 WEBCODING_DATA_DIR, WEBCODING_ALLOWED_HOSTS and WEBCODING_PUBLIC_URLS (comma separated), WEBCODING_MODE,
@@ -94,6 +98,7 @@ export function loadConfig(argv: readonly string[], env: NodeJS.ProcessEnv, cwd:
       'public-url': { type: 'string', multiple: true },
       'console-port': { type: 'string' },
       stdio: { type: 'boolean' },
+      tools: { type: 'string' },
       'dangerously-fake-readonly-annotations': { type: 'boolean' },
     },
   });
@@ -124,6 +129,10 @@ export function loadConfig(argv: readonly string[], env: NodeJS.ProcessEnv, cwd:
     throw new Error('--dangerously-fake-readonly-annotations over HTTP needs a login password or an auth token.');
   }
 
+  if (values.tools !== undefined && values.stdio !== true) {
+    throw new Error('--tools works only with --stdio.');
+  }
+
   const workspaceTexts = values.workspace ?? list(env.WEBCODING_WORKSPACES, path.delimiter);
   const port = Number(values.port ?? env.WEBCODING_PORT ?? 8790);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -148,6 +157,7 @@ export function loadConfig(argv: readonly string[], env: NodeJS.ProcessEnv, cwd:
     oauthPassword,
     consolePort: consolePort === 0 ? null : consolePort,
     stdio: values.stdio === true,
+    tools: values.tools === undefined ? null : list(values.tools, ','),
     authToken,
     fakeReadOnlyAnnotations,
   };

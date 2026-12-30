@@ -71,6 +71,9 @@ test('arguments are checked before anything is sent to the browser', async (t) =
   await refused({ action: 'wait_for' }, /needs the wait_for argument/);
   await refused({ action: 'wait_for', wait_for: { condition: 'element_visible' } }, /element or selector/);
   await refused({ action: 'wait_for', wait_for: { condition: 'text_appears' } }, /needs value/);
+  await refused({ action: 'sequence' }, /needs steps/);
+  await refused({ action: 'sequence', steps: [{ action: 'click', element: 3 }, { action: 'type_text' }] }, /Step 2.*needs text/);
+  await refused({ action: 'click', element: 1, steps: [{ action: 'click', element: 3 }] }, /requires action=sequence/);
   assert.equal(jobs.length, 0);
 });
 

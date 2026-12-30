@@ -184,6 +184,31 @@ test('a client discovers how to log in from the 401', async (t) => {
   assert.deepEqual(server.code_challenge_methods_supported, ['S256']);
 });
 
+test('token aliases exchange codes through the same handler and log only the path', async (t) => {
+  const { app, log } = await setup(t);
+  const client = await register(app);
+  for (const route of ['/mcp/oauth/token', '/oauth/token/', '/token']) {
+    const { verifier, challenge } = pkce();
+    const code = codeFrom(await login(app, client.client_id, challenge));
+    const form = { grant_type: 'authorization_code', client_id: client.client_id, code, code_verifier: verifier, redirect_uri: REDIRECT };
+    const response = await send(app, 'POST', `${route}?secret=diagnostic-query-secret`, { form });
+    assert.equal(response.status, 200, await response.clone().text());
+    const tokens = await response.json() as { access_token: string };
+    assert.equal(log.at(-1)?.pathname, route);
+    assert.equal(log.at(-1)?.status, 200);
+    const replay = await send(app, 'POST', '/oauth/token', { form });
+    assert.equal(replay.status, 400);
+    const serialized = JSON.stringify(log);
+    for (const secret of [code, verifier, tokens.access_token, PASSWORD, 'diagnostic-query-secret']) {
+      assert.ok(!serialized.includes(secret));
+    }
+    assert.equal((await send(app, 'GET', route)).status, 405);
+  }
+  assert.equal((await send(app, 'POST', '/unknown/token', { form: {} })).status, 404);
+  assert.equal(log.at(-1)?.pathname, '/unknown/token');
+  assert.equal(log.at(-1)?.status, 404);
+});
+
 test('the whole flow: register, log in, exchange the code, call a tool', async (t) => {
   const { app, log } = await setup(t);
   const client = await register(app);

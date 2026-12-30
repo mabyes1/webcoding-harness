@@ -447,14 +447,14 @@ const TOOL_NAMES = zh ? {
   search_text: "搜尋程式碼", apply_patch: "修改檔案", exec_command: "執行指令", write_stdin: "輸入到指令",
   kill_session: "停止指令", read_output: "讀取輸出", git_status: "Git 狀態", git_diff: "查看程式變更",
   git_log: "Git 紀錄", request_permissions: "請求核准", set_mode: "切換模式", pair_browser: "配對瀏覽器", unpair_browser: "移除瀏覽器",
-  browser_use: "操作瀏覽器", view_image: "看圖片", human_help_me: "請你幫忙", admin_mode: "管理員模式", exec_admin_command: "管理員指令"
+  browser_use: "操作瀏覽器", desktop_use: "操作桌面程式", view_image: "看圖片", human_help_me: "請你幫忙", admin_mode: "管理員模式", exec_admin_command: "管理員指令"
 } : {
   server_info: "Server info", check_exec_environment: "Check environment", get_default_cwd: "Current directory",
   set_default_cwd: "Change directory", read_file: "Read file", list_dir: "List directory", list_files: "Find files",
   search_text: "Search text", apply_patch: "Edit files", exec_command: "Run command", write_stdin: "Send input",
   kill_session: "Stop command", read_output: "Read output", git_status: "Git status", git_diff: "Git diff",
   git_log: "Git log", request_permissions: "Ask for approval", set_mode: "Change mode", pair_browser: "Pair browser", unpair_browser: "Remove browser",
-  browser_use: "Browser", view_image: "View image", human_help_me: "Asks you", admin_mode: "Admin mode", exec_admin_command: "Admin command"
+  browser_use: "Browser", desktop_use: "Desktop apps", view_image: "View image", human_help_me: "Asks you", admin_mode: "Admin mode", exec_admin_command: "Admin command"
 };
 const PLATFORMS = [
   ["all", T.all], ["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["claude", "Claude"], ["other", T.other]
@@ -538,8 +538,20 @@ function who(event) {
 /** The one thing that best says what a call was about: files, a command, a path or a query. */
 function subject(event) {
   const a = event.args || {};
+  if (event.tool === "desktop_use" && a.action) {
+    const parts = [a.action];
+    if (a.window !== undefined) parts.push("window " + a.window);
+    if (a.app) parts.push(a.app);
+    if (a.target) parts.push(JSON.stringify(a.target));
+    if (Array.isArray(a.steps)) parts.push(a.steps.map(step => step.action + " " + (step.target || "[" + step.element + "]")).join(" → "));
+    if (a.element !== undefined) parts.push("[" + a.element + "]");
+    if (a.text !== undefined) parts.push(JSON.stringify(String(a.text).slice(0, 80)));
+    if (a.find) parts.push(JSON.stringify(a.find));
+    return parts.join(" ");
+  }
   if (event.tool === "browser_use" && a.action) {
     const parts = [a.action];
+    if (Array.isArray(a.steps)) parts.push(a.steps.map(step => step.action).join(" → "));
     if (a.url) parts.push(a.url);
     else if (a.tab_id !== undefined) parts.push("tab " + a.tab_id);
     if (a.element !== undefined) parts.push("[" + a.element + "]");

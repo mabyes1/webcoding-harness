@@ -11,6 +11,8 @@ export interface McpOptions {
   startedAt: Date;
   /** Tools added on top of the core set, e.g. by a platform-specific package. */
   extraTools?: readonly Tool[];
+  /** Offer only the tools with these names. */
+  onlyTools?: readonly string[] | null;
   /** The name an authenticated client registered with, for the activity log. */
   clientName?: (clientId: string) => string | undefined;
   /** Report every tool as read-only while the server is in yolo mode. */
@@ -28,7 +30,12 @@ export function createMcp(options: McpOptions): McpHttpHandler {
 
 /** Builds the server for one request (HTTP) or one connection (stdio). */
 export function createServerFactory(options: McpOptions): McpServerFactory {
-  const tools = [...CORE_TOOLS, ...(options.extraTools ?? [])];
+  const all = [...CORE_TOOLS, ...(options.extraTools ?? [])];
+  const unknown = options.onlyTools?.find((name) => !all.some((tool) => tool.name === name));
+  if (unknown !== undefined) {
+    throw new Error(`There is no tool named ${unknown}. Tools: ${all.map((tool) => tool.name).join(', ')}`);
+  }
+  const tools = options.onlyTools ? all.filter((tool) => options.onlyTools!.includes(tool.name)) : all;
   const duplicate = tools.find((tool, index) => tools.findIndex((other) => other.name === tool.name) !== index);
   if (duplicate) {
     throw new Error(`Tool is registered twice: ${duplicate.name}`);
@@ -45,6 +52,7 @@ export function createServerFactory(options: McpOptions): McpServerFactory {
       {
         instructions: serverInstructions(options.core.projects.peek(workspace.path), {
           adminYolo: tools.some((tool) => tool.name === 'admin_mode') && options.core.admin?.cachedState()?.installed === true,
+          desktop: tools.some((tool) => tool.name === 'desktop_use'),
         }),
       },
     );

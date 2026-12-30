@@ -44,6 +44,9 @@ const FORM_PAGE = `<!doctype html><html><head><title>Form test</title>
 <form class="row" onsubmit="event.preventDefault();document.getElementById('submitted').textContent='submitted '+this.q.value"><input name="q" aria-label="Search"></form>
 <div id="submitted"></div>
 <div class="row"><button id="hoverme" onmouseenter="this.textContent='hovered!'">Hover target</button></div>
+<button onclick="setTimeout(()=>document.querySelector('#channel').hidden=false,80)">Show field</button>
+<button onclick="setTimeout(()=>document.querySelector('#channel').hidden=true,80)">Hide field</button>
+<div id="channel" hidden><input aria-label="請輸入頻道名稱" value="Example"></div>
 <div id="scrollbox" style="height:100px;overflow:auto;border:1px solid"><div style="height:1000px"><a href="#top">inside box</a><p style="margin-top:900px">bottom of box</p></div></div>
 <div id="drag" style="position:relative;height:120px;border:1px solid #888;margin-top:8px">
   <div id="handle" role="button" aria-label="Handle" style="position:absolute;left:0;top:40px;width:40px;height:40px;background:#08f"></div>
@@ -76,6 +79,34 @@ dst.addEventListener('dragover', (e) => e.preventDefault());
 dst.addEventListener('drop', (e) => { e.preventDefault(); document.getElementById('dndout').textContent = 'dropped ' + e.dataTransfer.getData('text/plain'); });
 </script></body></html>`;
 
+const LIVE_PAGE = `<!doctype html><title>Search</title>
+<input aria-label="Query"><select aria-label="Region"><option>All</option><option>North</option></select>
+<button id="search">Search</button><button id="more" disabled>More</button><div id="status"></div>
+<button id="flash">Flash</button><button onclick="location.reload()">Refresh</button>
+<button id="create">Create</button>
+<script>
+const statusBox=document.querySelector('#status'), more=document.querySelector('#more');
+document.querySelector('#create').onclick=()=>setTimeout(()=>{
+  const next=document.createElement('button');
+  next.id='new-button';
+  next.textContent='New action';
+  next.onclick=()=>statusBox.textContent='Dynamic button clicked';
+  document.querySelector('#create').after(next);
+},60);
+document.querySelector('#search').onclick=()=>{
+  more.disabled=true;
+  statusBox.textContent='Looking up…';
+  setTimeout(()=>{
+    statusBox.textContent=document.querySelector('input').value+' in '+document.querySelector('select').value;
+    more.disabled=false;
+  },120);
+};
+more.onclick=()=>statusBox.textContent+=' · page two';
+document.querySelector('#flash').onclick=()=>{
+  setTimeout(()=>{statusBox.textContent='Temporary notice'; setTimeout(()=>statusBox.textContent='Gone',70)},40);
+};
+</script>
+${Array.from({length: 160}, (_, i) => `<p>Product ${i}, standard inventory listing with description and price</p>`).join('')}`;
 const SECOND_PAGE = `<!doctype html><title>Second page</title><h1>Second</h1><p>Welcome to the second page.</p>`;
 const USER_PAGE = `<!doctype html><title>User page</title><h1>The user's own tab</h1><button>User button</button>`;
 const BIG_PAGE = `<!doctype html><title>Big page</title><h1>Many rows</h1><table>${Array.from(
@@ -101,6 +132,7 @@ async function until<T>(check: () => T | Promise<T>, timeoutMs: number): Promise
 const site = createServer((request, response) => {
   const pages: Record<string, string> = {
     '/form': FORM_PAGE,
+    '/live': LIVE_PAGE,
     '/second': SECOND_PAGE,
     '/user': USER_PAGE,
     '/big': BIG_PAGE,
@@ -136,7 +168,7 @@ await new Promise<void>((resolve) => consoleServer.listen(consolePort, '127.0.0.
 
 // The real extension, pointed at the throwaway console.
 const extension = path.join(temp, 'extension');
-cpSync(path.join(REPO, 'extension'), extension, { recursive: true });
+cpSync(process.env.WEBCODING_E2E_EXTENSION || path.join(REPO, 'extension'), extension, { recursive: true });
 for (const file of ['background.js', 'panel.js']) {
   const target = path.join(extension, file);
   writeFileSync(target, readFileSync(target, 'utf8').replace('const DEFAULT_PORT = 8791;', `const DEFAULT_PORT = ${consolePort};`));
@@ -221,26 +253,49 @@ async function step(name: string, work: () => Promise<string | void>): Promise<v
 let form = '';
 let formTab = 0;
 
-try {
-  await step('extension asks to pair, and is allowed', async () => {
-    const request = await until(() => pairings.pending()[0], 60_000);
-    assert.ok(request, 'no pairing request within 60 s');
-    const answer = await fetch(`http://127.0.0.1:${consolePort}/api/browser/pairing`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: request.id, approve: true }),
-    });
-    assert.equal(answer.status, 200);
-    assert.ok(await until(() => core.browsers.list()[0], 10_000), 'not connected after approval');
-    return request.name;
-  });
+// Same background tab workload and actual MCP replies for old and new extensions.
+// Exclude open/close and initial debugger attachment from the timed section.
+async function benchmark(modes: string[]) {
+  const samples: Record<string, { ms: number; bytes: number; calls: number }[]> = {};
+  assert.ok(modes.every((mode) => ['full', 'delta', 'sequence'].includes(mode)));
+  for (let i = 0; i < 6; i++) {
+    for (const mode of i % 2 ? [...modes].reverse() : modes) {
+      const opened = ok(await use({ action: 'open_tab', url: SITE + '/live' }));
+      const query = number(opened.text, /textbox "Query"/);
+      const more = number(opened.text, /button "More"/);
+      const warm = ok(await use({ action: 'type_text', element: query, text: 'warmup' }));
+      const actions = [
+        { action: 'type_text', element: query, text: 'Keyboard' },
+        { action: 'select_option', element: number(opened.text, /combobox "Region"/), option: 'North' },
+        { action: 'click', element: number(opened.text, /button "Search"/), wait_for: { condition: 'element_enabled', element: more } },
+        { action: 'click', element: more },
+      ];
+      const start = performance.now();
+      let since = warm.data.page.revision;
+      const answers: Reply[] = [];
+      for (const action of mode === 'sequence' ? [{ action: 'sequence', steps: actions }] : actions) {
+        const answer = ok(await use(mode === 'full' ? action : { ...action, since }));
+        assert.notEqual(answer.data.wait?.met, false);
+        since = answer.data.page.revision;
+        answers.push(answer);
+        if (mode !== 'full') assert.ok(answer.data.page.since, 'expected a delta');
+        if (mode === 'sequence') assert.equal(answer.data.completed, true);
+      }
+      const ms = Math.round(performance.now() - start);
+      assert.match(answers.at(-1)!.text, /Keyboard in North · page two/);
+      const bytes = answers.reduce((sum, r) => sum + Buffer.byteLength(r.text), 0);
+      (samples[mode] ??= []).push({ ms, bytes, calls: answers.length });
+      ok(await use({ action: 'close_tab' }));
+    }
+  }
+  for (const [mode, runs] of Object.entries(samples)) {
+    const sorted = runs.map(r => r.ms).sort((a, b) => a - b);
+    const median = (sorted[2]! + sorted[3]!) / 2;
+    console.log(mode, median, 'ms median', JSON.stringify(runs));
+  }
+}
 
-  await step('capabilities', async () => {
-    const reply = ok(await use({ action: 'capabilities' }));
-    assert.ok(reply.data.actions.includes('drag'));
-    return reply.text.split('.')[0];
-  });
-
+async function exerciseBrowser() {
   // The first input in a background tab that was never drawn: presses sent
   // before its first frame, or before the attach finished, used to vanish.
   await step('a link click on a fresh tab opens the page, also on another site', async () => {
@@ -255,6 +310,58 @@ try {
       assert.match(reply.text, /^# Second$/m);
       ok(await use({ action: 'close_tab' }));
     }
+  });
+
+  await step('live DOM, delta, short notice and sequence stop conditions', async () => {
+    const opened = ok(await use({ action: 'open_tab', url: SITE + '/live' }));
+    const query = number(opened.text, /textbox "Query"/);
+    const flash = number(opened.text, /button "Flash"/);
+    const refresh = number(opened.text, /button "Refresh"/);
+    const more = number(opened.text, /button "More"/);
+    const search = number(opened.text, /button "Search"/);
+    const result = ok(await use({
+      action: 'sequence', since: opened.data.page.revision,
+      steps: [
+        { action: 'type_text', element: query, text: 'Test' },
+        { action: 'click', element: search, wait_for: { condition: 'element_enabled', element: more } },
+        { action: 'click', element: more },
+      ],
+    }));
+    assert.equal(result.data.completed, true);
+    assert.equal(result.data.steps[1].wait.met, true);
+    assert.equal(result.data.page.since, opened.data.page.revision);
+    assert.ok(result.data.page.activity > 0);
+    assert.match(result.text, /^\+ Test in All · page two$/m);
+    assert.doesNotMatch(result.text, /Product 101/);
+    const stale = ok(await use({ action: 'inspect', since: opened.data.page.revision }));
+    assert.match(stale.text, /Product 101/);
+    const dynamic = ok(await use({ action: 'sequence', steps: [
+      { action: 'click', element: number(stale.text, /button "Create"/), wait_for: { condition: 'element_visible', selector: '#new-button' } },
+      { action: 'click', selector: '#new-button' },
+    ] }));
+    assert.match(dynamic.text, /^Dynamic button clicked$/m);
+    failed(await use({ action: 'sequence', steps: [{ action: 'click', selector: 'button' }] }), 'SELECTOR_NOT_FOUND');
+    const notice = ok(await use({
+      action: 'click', element: flash, wait_for: { condition: 'text_appears', value: 'Temporary notice', timeout_ms: 1500 },
+    }));
+    assert.equal(notice.data.wait.met, true);
+    const timeout = ok(await use({
+      action: 'sequence', steps: [
+        { action: 'wait_for', wait_for: { condition: 'text_appears', value: 'missing', timeout_ms: 180 } },
+        { action: 'type_text', element: query, text: 'must not run' },
+      ],
+    }));
+    assert.equal(timeout.data.completed, false);
+    assert.equal(timeout.data.steps.length, 1);
+    assert.doesNotMatch(timeout.text, /must not run/);
+    failed(await use({ action: 'sequence', steps: [
+      { action: 'click', element: refresh }, { action: 'type_text', element: query, text: 'must not run' },
+    ] }), 'PAGE_CHANGED');
+    const after = ok(await use({ action: 'inspect', since: timeout.data.page.revision }));
+    assert.doesNotMatch(after.text, /must not run/);
+    assert.equal(after.data.page.since, undefined);
+    ok(await use({ action: 'close_tab' }));
+    return 'dynamic target clicked; reload and timeout stopped later steps';
   });
 
   await step('open_tab loads the page and reads it as text', async () => {
@@ -284,6 +391,21 @@ try {
     assert.match(reply.data.message, /it now holds "Ada Lovelace"/);
     assert.match(lineOf(reply.text, /textbox "Name"/), /= "Ada Lovelace"/);
     return reply.data.message;
+  });
+
+  await step('text waits follow the accessible name of a populated textbox', async () => {
+    const value = '請輸入頻道名稱';
+    const shown = ok(await use({ action: 'sequence', steps: [
+      { action: 'click', element: number(form, /button "Show field"/), wait_for: { condition: 'text_appears', value, timeout_ms: 1200 } },
+    ] }));
+    assert.match(shown.text, /textbox "請輸入頻道名稱" = "Example"/);
+    assert.equal(shown.data.completed, true, shown.text);
+    const hidden = ok(await use({
+      action: 'click', element: number(form, /button "Hide field"/), wait_for: { condition: 'text_disappears', value, timeout_ms: 1200 },
+    }));
+    assert.equal(hidden.data.wait.met, true, hidden.text);
+    assert.doesNotMatch(hidden.data.page.text, /請輸入頻道名稱/);
+    return `appeared in ${shown.data.steps[0].wait.elapsed_ms} ms, disappeared in ${hidden.data.wait.elapsed_ms} ms`;
   });
 
   await step('a password field is refused', async () => {
@@ -476,6 +598,33 @@ try {
     assert.ok(!after.data.tabs.some((tab: any) => tab.tab_id === formTab), 'the tab was not closed');
     assert.ok(after.data.tabs.some((tab: any) => tab.tab_id === userTab.tab_id), "the user's tab was closed");
   });
+}
+
+try {
+  await step('extension asks to pair, and is allowed', async () => {
+    const request = await until(() => pairings.pending()[0], 60_000);
+    assert.ok(request, 'no pairing request within 60 s');
+    const answer = await fetch(`http://127.0.0.1:${consolePort}/api/browser/pairing`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: request.id, approve: true }),
+    });
+    assert.equal(answer.status, 200);
+    assert.ok(await until(() => core.browsers.list()[0], 10_000), 'not connected after approval');
+    return request.name;
+  });
+
+  await step('capabilities', async () => {
+    const reply = ok(await use({ action: 'capabilities' }));
+    assert.ok(reply.data.actions.includes('drag'));
+    return reply.text.split('. Actions:')[0];
+  });
+
+  if (process.env.BROWSER_BENCH) {
+    await step('dynamic search benchmark', () => benchmark(process.env.BROWSER_BENCH!.split(',')));
+  } else {
+    await exerciseBrowser();
+  }
 } finally {
   link.close();
   consoleServer.closeAllConnections();

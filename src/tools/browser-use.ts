@@ -32,6 +32,7 @@ const ACTIONS = [
   'select_option',
   'drag',
   'wait_for',
+  'sequence',
 ] as const;
 type Action = (typeof ACTIONS)[number];
 
@@ -68,6 +69,7 @@ const OBSERVING: ReadonlySet<Action> = new Set([
   'select_option',
   'drag',
   'wait_for',
+  'sequence',
 ]);
 
 const waitShape = z.strictObject({
@@ -84,6 +86,44 @@ const waitShape = z.strictObject({
 });
 type WaitFor = z.infer<typeof waitShape>;
 
+const inputFields = {
+  element: z.int().min(1).optional().describe('Element number from the latest page text.'),
+  x: z.number().optional().describe('Instead of element: a point in the latest screenshot, in its pixels.'),
+  y: z.number().optional(),
+  to_element: z.int().min(1).optional().describe('For drag: the element to drop on.'),
+  to_x: z.number().optional().describe('For drag: the point to drop on, in screenshot pixels.'),
+  to_y: z.number().optional(),
+  text: z.string().max(100000).optional().describe('For type_text: the text to type, literally.'),
+  replace: z
+    .boolean()
+    .default(true)
+    .describe('For type_text: replace what the field holds (true) or insert at the cursor (false).'),
+  key: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe('For press_key: a key or combination, e.g. Enter, Escape, Tab, ArrowDown, Control+A, Shift+Tab.'),
+  button: z.enum(['left', 'right', 'middle']).default('left').describe('For click.'),
+  click_count: z.int().min(1).max(3).default(1).describe('For click: 2 for a double click.'),
+  scroll_x: z.number().optional().describe('For scroll: pixels to the right (negative: left).'),
+  scroll_y: z.number().optional().describe('For scroll: pixels down (negative: up). Without either, one screen down.'),
+  option: z
+    .string()
+    .max(2000)
+    .optional()
+    .describe('For select_option: the value or the visible text of the option to choose.'),
+  wait_for: waitShape
+    .optional()
+    .describe('A condition to wait for: on its own with action=wait_for, or after another action.'),
+};
+
+const stepShape = z.strictObject({
+  action: z.enum(['click', 'hover', 'type_text', 'press_key', 'scroll', 'select_option', 'drag', 'wait_for']),
+  selector: z.string().min(1).max(500).optional().describe('Instead of element, a CSS selector matching exactly one target at this step, including newly created controls.'),
+  ...inputFields,
+});
+
 const DEFAULT_WAIT_MS = 5000;
 
 export const browserUseTool = defineTool({
@@ -95,6 +135,8 @@ export const browserUseTool = defineTool({
     "claim_tab takes over one of the user's tabs, only when the user asked (release_tab gives it back). " +
     'inspect returns the page as text with numbered elements, e.g. [12] button "Save"; pass element=12 to click, type_text, press_key, select_option, scroll, hover or drag. ' +
     'Numbers stay valid while that element is on the page. Each action returns the updated page (observe=false skips it). ' +
+    'Use sequence with steps for known consecutive inputs on one page. Add wait_for to the step triggering an async change. ' +
+    'Pass since from the last page revision to see only changed lines when possible. ' +
     'screenshot attaches an image; x/y arguments are pixels in the latest screenshot. ' +
     'wait_for waits for text, an element state or a URL, on its own or after an action. ' +
     'Password fields are never typed into: ask the user to sign in. Ask the user before buying, paying, sending messages or deleting anything.',
@@ -102,35 +144,9 @@ export const browserUseTool = defineTool({
     action: z.enum(ACTIONS),
     tab_id: z.int().optional().describe('The tab to act on. Defaults to the tab you used last.'),
     url: z.string().min(1).max(8192).optional().describe('For open_tab and navigate: an http(s) URL.'),
-    element: z.int().min(1).optional().describe('Element number from the latest page text.'),
-    x: z.number().optional().describe('Instead of element: a point in the latest screenshot, in its pixels.'),
-    y: z.number().optional(),
-    to_element: z.int().min(1).optional().describe('For drag: the element to drop on.'),
-    to_x: z.number().optional().describe('For drag: the point to drop on, in screenshot pixels.'),
-    to_y: z.number().optional(),
-    text: z.string().max(100000).optional().describe('For type_text: the text to type, literally.'),
-    replace: z
-      .boolean()
-      .default(true)
-      .describe('For type_text: replace what the field holds (true) or insert at the cursor (false).'),
-    key: z
-      .string()
-      .min(1)
-      .max(64)
-      .optional()
-      .describe('For press_key: a key or combination, e.g. Enter, Escape, Tab, ArrowDown, Control+A, Shift+Tab.'),
-    button: z.enum(['left', 'right', 'middle']).default('left').describe('For click.'),
-    click_count: z.int().min(1).max(3).default(1).describe('For click: 2 for a double click.'),
-    scroll_x: z.number().optional().describe('For scroll: pixels to the right (negative: left).'),
-    scroll_y: z.number().optional().describe('For scroll: pixels down (negative: up). Without either, one screen down.'),
-    option: z
-      .string()
-      .max(2000)
-      .optional()
-      .describe('For select_option: the value or the visible text of the option to choose.'),
-    wait_for: waitShape
-      .optional()
-      .describe('A condition to wait for: on its own with action=wait_for, or after another action.'),
+    ...inputFields,
+    steps: z.array(stepShape).min(1).max(20).optional().describe('For sequence only. Same document, one wait_for per step if needed. Stops on failure, timeout or navigation.'),
+    since: z.string().min(1).max(64).optional().describe('Previous page revision for a compact diff. Omit for full text.'),
     observe: z.boolean().default(true).describe('Return the page after the action.'),
     max_chars: z.int().min(500).max(200000).default(15000).describe('How much page text to return.'),
     offset: z.int().min(0).default(0).describe('Continue page text that was cut off, from this character.'),
@@ -148,13 +164,29 @@ export const browserUseTool = defineTool({
   errorStatus: 'failed',
   async run(args, context, call): Promise<BrowserUseResult> {
     check(args);
+    if (args.action === 'sequence') {
+      if (!args.steps || args.wait_for) throw invalid('sequence needs steps with any wait_for inside each step.');
+      for (const [index, step] of args.steps.entries()) {
+        try {
+          if (step.selector && (step.element !== undefined || step.action === 'wait_for')) {
+            throw invalid('Use selector instead of element on an input step. Put wait selectors inside wait_for.');
+          }
+          check(step);
+        } catch (error) {
+          if (error instanceof ToolFailure) throw invalid(`Step ${index + 1}: ${error.message}`);
+          throw error;
+        }
+      }
+    } else if (args.steps) throw invalid('steps requires action=sequence.');
     const request: Record<string, unknown> = {
       ...withoutUndefined(args),
       owner: ownerOf(context),
       observe: args.observe && OBSERVING.has(args.action),
     };
     const response = await context.core.browsers.dispatch(request, {
-      timeoutMs: timeoutFor(args.action, args.wait_for, args.url),
+      timeoutMs: args.steps
+        ? args.steps.reduce((ms, step) => ms + timeoutFor(step.action, step.wait_for, undefined), 0)
+        : timeoutFor(args.action, args.wait_for, args.url),
       signal: call.signal,
     });
     if (response.ok !== true) {
@@ -176,6 +208,7 @@ export const browserUseTool = defineTool({
 
 type Args = {
   action: Action;
+  selector?: string;
   tab_id?: number;
   url?: string;
   element?: number;
@@ -200,7 +233,8 @@ function check(args: Args): void {
   if (args.to_x !== undefined || args.to_y !== undefined) {
     need(args.to_x !== undefined && args.to_y !== undefined, 'to_x and to_y go together.');
   }
-  need(!(hasPoint && args.element !== undefined), 'Give element or x/y, not both.');
+  const hasElement = args.element !== undefined || args.selector !== undefined;
+  need(!(hasPoint && hasElement), 'Give element or x/y, not both.');
   switch (args.action) {
     case 'select_tab':
     case 'claim_tab':
@@ -218,7 +252,7 @@ function check(args: Args): void {
       need(!hasPoint, 'press_key takes element, not x/y.');
       break;
     case 'select_option':
-      need(args.element !== undefined, 'select_option needs the element number of the list.');
+      need(hasElement, 'select_option needs the element number of the list.');
       need(args.option !== undefined, 'select_option needs option: the value or visible text to choose.');
       break;
     case 'wait_for':
@@ -228,7 +262,7 @@ function check(args: Args): void {
       break;
   }
   if (POINTED.has(args.action)) {
-    need(args.element !== undefined || hasPoint, `${args.action} needs element, or x and y from a screenshot.`);
+    need(hasElement || hasPoint, `${args.action} needs element, or x and y from a screenshot.`);
   }
   if (args.action === 'drag') {
     need(
@@ -332,6 +366,9 @@ export interface TabRow {
 }
 
 interface PageView {
+  activity?: number;
+  revision?: string;
+  since?: string;
   text: string;
   total_chars: number;
   offset: number;
@@ -360,6 +397,8 @@ export interface BrowserUseResult {
   tab?: TabRow;
   tabs?: TabRow[];
   page?: PageView;
+  steps?: { action: string; message?: string; wait?: WaitOutcome; elapsed_ms: number }[];
+  completed?: boolean;
   wait?: WaitOutcome;
   screenshot?: Screenshot;
   input_dispatched?: boolean;
@@ -370,6 +409,10 @@ export interface BrowserUseResult {
 
 function renderResult(result: BrowserUseResult): string {
   const lines: string[] = [];
+  for (const [i, step] of (result.steps ?? []).entries()) {
+    const wait = step.wait ? ` [${step.wait.condition} ${step.wait.met ? 'met' : 'NOT met'} after ${step.wait.elapsed_ms} ms]` : '';
+    lines.push(`${i + 1}. ${step.message ?? step.action}${wait}`);
+  }
   if (result.message) lines.push(result.message);
   if (result.wait) {
     const { condition, met, elapsed_ms, detail } = result.wait;
