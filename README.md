@@ -186,6 +186,8 @@ To install it:
 2. Choose *Load unpacked* and pick the `extension` folder.
 3. Pin it, then click its toolbar button to open the side panel.
 
+After an update of the folder, for example with `git pull`, the extension reloads itself when no assistant has used the browser for two minutes. The side panel closes when that happens; open it again. Versions before 0.6.2 need one last reload by hand on `chrome://extensions`, or a restart of the browser.
+
 The first time, it asks to be paired. The status page shows the request with a four-digit code, and the side panel shows the same code. Nothing happens until you press *Allow*. You can remove a pairing later in the status page's connection details.
 
 How `browser_use` behaves:

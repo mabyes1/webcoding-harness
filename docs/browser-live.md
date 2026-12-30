@@ -1,10 +1,10 @@
 # Live browser actions / 瀏覽器連續操作
 
-Use extension 0.4.0 and the matching server. Restart the server and reload the unpacked extension after updating. Check that `browser_use` with `action: "capabilities"` lists `sequence`. Older clients can continue to request full text one action at a time.
+Use extension 0.4.0 and the matching server. Restart the server after updating; from 0.6.2 the extension reloads itself. Check that `browser_use` with `action: "capabilities"` lists `sequence`. Older clients can continue to request full text one action at a time.
 
 For a custom MCP connection in ChatGPT, [refresh the tool metadata](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata) after a schema change. Open Settings → Plugins → your connection → Refresh tools, then start a new chat. The extension's `capabilities` response and the tool schema ChatGPT saved can differ.
 
-更新伺服器、重新載入擴充後，用 `capabilities` 確認擴充支援 `sequence`。如果是 ChatGPT 自訂 MCP 連線，還要到「設定 → 外掛程式 → 你的 WebCoding 連線 → 重新整理工具」。看到「工具已重新整理」後再開新對話。只開新對話可能沿用舊定義。
+更新並重啟伺服器後（0.6.2 起擴充會自己重新載入），用 `capabilities` 確認擴充支援 `sequence`。如果是 ChatGPT 自訂 MCP 連線，還要到「設定 → 外掛程式 → 你的 WebCoding 連線 → 重新整理工具」。看到「工具已重新整理」後再開新對話。只開新對話可能沿用舊定義。
 
 先用 `open_tab` 或 `inspect` 讀網頁。假設搜尋框是 [1]、搜尋按鈕是 [3]，而且已知網站會在查詢完成後建立唯一一個 `#more` 按鈕，可以一次送出以下操作。將 `since` 換成上次回傳的 `page.revision`，省略就會收到完整頁面文字。
 

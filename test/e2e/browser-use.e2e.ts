@@ -10,7 +10,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
@@ -172,6 +172,15 @@ cpSync(process.env.WEBCODING_E2E_EXTENSION || path.join(REPO, 'extension'), exte
 for (const file of ['background.js', 'panel.js']) {
   const target = path.join(extension, file);
   writeFileSync(target, readFileSync(target, 'utf8').replace('const DEFAULT_PORT = 8791;', `const DEFAULT_PORT = ${consolePort};`));
+}
+// Look for a new version every few seconds instead of every half minute, and without the quiet time.
+for (const [file, from, to] of [
+  ['background.js', 'periodInMinutes: 0.5', 'periodInMinutes: 0.05'],
+  ['self-update.js', 'UPDATE_QUIET_MS = 120000', 'UPDATE_QUIET_MS = 3000'],
+] as const) {
+  const target = path.join(extension, file);
+  const text = existsSync(target) ? readFileSync(target, 'utf8') : '';
+  if (text.includes(from)) writeFileSync(target, text.replace(from, to));
 }
 const profile = path.join(temp, 'profile');
 const browser = spawn(
@@ -624,6 +633,27 @@ try {
     await step('dynamic search benchmark', () => benchmark(process.env.BROWSER_BENCH!.split(',')));
   } else {
     await exerciseBrowser();
+    await step('a new version in the folder is loaded once the browser is quiet, still paired', async () => {
+      const manifest = path.join(extension, 'manifest.json');
+      const old = core.browsers.list()[0]!;
+      const { version } = JSON.parse(readFileSync(manifest, 'utf8'));
+      assert.equal(old.extension_version, version);
+      // While the assistant keeps working, nothing is reloaded.
+      writeFileSync(manifest, readFileSync(manifest, 'utf8').replace(`"${version}"`, '"99.0.0"'));
+      for (let i = 0; i < 6; i++) {
+        ok(await use({ action: 'list_tabs' }));
+        await sleep(1500);
+      }
+      assert.equal(core.browsers.list()[0]?.connected_at, old.connected_at, 'reloaded during work');
+      const updated = await until(() => core.browsers.list().find((browser) => browser.extension_version === '99.0.0'), 25_000);
+      assert.ok(updated, 'the new version was not loaded');
+      assert.equal(updated.pairing_id, old.pairing_id);
+      assert.deepEqual(pairings.pending(), []);
+      ok(await use({ action: 'capabilities' }));
+      const since = updated.connected_at;
+      await sleep(8000);
+      assert.equal(core.browsers.list()[0]?.connected_at, since, 'reloaded again without a new version');
+    });
   }
 } finally {
   link.close();

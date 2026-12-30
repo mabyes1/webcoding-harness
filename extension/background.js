@@ -13,6 +13,7 @@ const BROWSER = /Edg\//.test(navigator.userAgent) ? "msedge" : "chrome";
 importScripts("browser-use.js");
 importScripts("gemini-usage.js");
 importScripts("gemini-auto-approve-bg.js");
+importScripts("self-update.js");
 
 let socket = null;
 /** Jobs in progress, so the server can cancel them. */
@@ -130,6 +131,7 @@ async function handle(ws, message) {
         if (error && error.details) response.details = error.details;
       } finally {
         jobs.delete(message.id);
+        lastBrowserJobAt = Date.now();
       }
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "result", id: message.id, response }));
       return;
@@ -149,7 +151,9 @@ chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => 
 
 chrome.alarms.create("connect", { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (!alarm || alarm.name === "connect") connect();
+  if (alarm && alarm.name !== "connect") return;
+  connect();
+  reloadIfUpdated(() => jobs.size > 0 || usageInFlight.size > 0 || realClickInFlight.size > 0);
 });
 chrome.runtime.onStartup.addListener(connect);
 chrome.runtime.onInstalled.addListener(connect);
