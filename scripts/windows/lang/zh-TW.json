@@ -26,7 +26,9 @@
   "the address is known, the server does not answer through it yet": "網址已生效，但還連不到伺服器",
   "  Waited {0} s of at most {1} s: {2}": "  已等 {0} 秒，最多 {1} 秒：{2}",
   "The server did not answer.": "伺服器沒有回應。",
-  "  Waiting for the browser: {0} s of at most {1} s": "  等待瀏覽器：{0} 秒，最多 {1} 秒",
+  "     Waiting for you to load it: {0} s of at most {1} s": "     等你載入擴充：{0} 秒，最多 {1} 秒",
+  "     Waiting for you to press \"Allow\": {0} s of at most {1} s": "     等你按「允許」：{0} 秒，最多 {1} 秒",
+  "     Setup goes on by itself after that. Here you can press C to copy the folder again, or S to skip this.": "     載入後會自動繼續，不用回來按 Enter。在這個視窗按 C 可以再複製一次路徑，按 S 跳過。",
   "Neither Chrome nor Edge is installed, so there is nothing to add it to.": "這台沒有安裝 Chrome 或 Edge，所以沒有地方可以裝。",
   "  1. In the browser window that opened, paste the address (it is copied: {0}) and press Enter.": "  1. 在剛才打開的瀏覽器視窗，把網址貼到網址列（已經複製好：{0}），按 Enter。",
   "     Turn on \"Developer mode\" there.": "     打開那一頁的「開發人員模式」。",
@@ -71,7 +73,8 @@
   "               Later: right-click the tray icon, Open browser extension folder": "            之後要找：系統匣圖示按右鍵 →「開啟瀏覽器擴充資料夾」",
   "The app asks for the password once. Status page: {0}": "聊天 App 只會問一次密碼。狀態頁：{0}",
   "Git is not installed. Everything but the git tools works without it: {0}": "這台沒有安裝 Git。除了 git 工具，其他功能都能用：{0}",
-  "A = copy the address, P = copy the password, Enter = done": "A = 複製網址，P = 複製密碼，Enter = 結束",
+  "A = copy the address, P = copy the password, E = copy the extension folder, Enter = done": "A = 複製網址，P = 複製密碼，E = 複製擴充資料夾路徑，Enter = 結束",
   "Copied the address.": "已複製網址。",
-  "Copied the password.": "已複製密碼。"
+  "Copied the password.": "已複製密碼。",
+  "Copied the extension folder.": "已複製擴充資料夾路徑。"
 }

@@ -382,16 +382,26 @@ param(
         return (Invoke-RestMethod "http://127.0.0.1:$ConsolePort/api/status" -TimeoutSec 5).browsers
     }
 
-    # Wait for the browser to get to the next stage. Nothing when it did not in time.
-    function Wait-Browser([int]$ConsolePort, [string]$For, [int]$Seconds) {
+    # The letter pressed since the last look, or nothing. A window without a keyboard to read, such as ISE, has none.
+    function Read-Key {
+        try { if ([Console]::KeyAvailable) { return [string][Console]::ReadKey($true).Key } } catch { Write-Verbose "No keys here: $_" }
+    }
+
+    # Wait for the browser to get to the next stage. Nothing when it did not in time, or the user skipped it.
+    function Wait-Browser([int]$ConsolePort, [string]$For, [int]$Seconds, [string]$Folder) {
         $began = Get-Date
         $line = @{}
         while ($true) {
-            $browsers = Get-Browsers $ConsolePort
+            $browsers = try { Get-Browsers $ConsolePort } catch { $null }
             $found = @($browsers.paired) + $(if ($For -eq 'pending') { @($browsers.pending) }) | Where-Object { $_ } | Select-Object -Last 1
             $waited = [int]((Get-Date) - $began).TotalSeconds
             if ($found -or $waited -ge $Seconds) { break }
-            Write-Over (T '  Waiting for the browser: {0} s of at most {1} s' $waited $Seconds) $line
+            $key = Read-Key
+            if ($key -eq 'S') { break }
+            if ($key -eq 'C') { Set-Clipboard $Folder }
+            $text = if ($For -eq 'pending') { T '     Waiting for you to load it: {0} s of at most {1} s' $waited $Seconds }
+            else { T '     Waiting for you to press "Allow": {0} s of at most {1} s' $waited $Seconds }
+            Write-Over $text $line
             Start-Sleep -Seconds 1
         }
         Write-Host ''
@@ -418,11 +428,12 @@ param(
         Set-Clipboard $Folder
         Write-Host ("`n" + (T '  2. Press "Load unpacked", paste the folder (it is copied) and choose it:'))
         Write-Host "     $Folder"
-        $found = Wait-Browser $ConsolePort 'pending' 180
+        Write-Host (T '     Setup goes on by itself after that. Here you can press C to copy the folder again, or S to skip this.')
+        $found = Wait-Browser $ConsolePort 'pending' 600 $Folder
         if ($found -and $found.code) {
             Write-Host ("`n" + (T '  3. Press "Allow" on the page that opens now. The code there is {0}.' $found.code))
             Start-Process "http://127.0.0.1:$ConsolePort/"
-            $found = Wait-Browser $ConsolePort 'paired' 120
+            $found = Wait-Browser $ConsolePort 'paired' 240 $Folder
         }
         if ($found) { Write-Host (T '  The browser is connected.') -ForegroundColor Green; return }
         Write-Host (T '  The browser did not connect. Nothing else depends on it: run setup again to try once more.') -ForegroundColor Yellow
@@ -549,9 +560,10 @@ param(
         Write-Host (T 'Git is not installed. Everything but the git tools works without it: {0}' 'https://git-scm.com/download/win')
     }
     while (-not $Quiet) {
-        $choice = (Read-Host ("`n" + (T 'A = copy the address, P = copy the password, Enter = done'))).Trim()
+        $choice = (Read-Host ("`n" + (T 'A = copy the address, P = copy the password, E = copy the extension folder, Enter = done'))).Trim()
         if ($choice -eq 'a') { Set-Clipboard $address; Write-Host (T 'Copied the address.') }
         elseif ($choice -eq 'p') { Set-Clipboard ([string](Get-Content -Raw $passwordFile)).Trim(); Write-Host (T 'Copied the password.') }
+        elseif ($choice -eq 'e') { Set-Clipboard $extension; Write-Host (T 'Copied the extension folder.') }
         else { break }
     }
 } $PSScriptRoot

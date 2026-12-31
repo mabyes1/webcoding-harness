@@ -695,7 +695,7 @@ namespace WebCodingHarness
             });
             ToolStripMenuItem folderItem = new ToolStripMenuItem(Text.Pick("開啟資料夾", "Open data folder"), null, (sender, e) => Open(config.DataDir));
             string extension = Path.Combine(config.WorkDir, "extension");
-            ToolStripMenuItem extensionItem = new ToolStripMenuItem(Text.Pick("開啟瀏覽器擴充資料夾", "Open browser extension folder"), null, (sender, e) => Open(extension));
+            ToolStripMenuItem extensionItem = new ToolStripMenuItem(Text.Pick("開啟瀏覽器擴充資料夾（並複製路徑）", "Open browser extension folder (and copy its path)"), null, (sender, e) => OpenExtension(extension));
             ToolStripMenuItem logItem = new ToolStripMenuItem(Text.Pick("開啟伺服器記錄", "Open server log"), null, (sender, e) => Open(config.Log));
             autostartItem = new ToolStripMenuItem(Text.Pick("登入 Windows 時啟動", "Start when I sign in"), null, (sender, e) => ToggleAutostart());
             ToolStripMenuItem exitItem = new ToolStripMenuItem(Text.Pick("結束", "Exit"), null, (sender, e) => Quit());
@@ -818,6 +818,13 @@ namespace WebCodingHarness
             Copy(() => File.ReadAllText(PasswordFile(config), Encoding.UTF8).Trim(), true,
                 Text.Pick("已複製登入密碼", "Copied the login password"),
                 Text.Pick("貼到聊天 App 開啟的登入頁。別貼進聊天裡。", "Paste it into the login page your chat app opens, not into the chat."));
+        }
+
+        /// <summary>The browser asks for this folder in a dialog, where a pasted path is quicker than clicking through hidden folders.</summary>
+        private void OpenExtension(string folder)
+        {
+            Open(folder);
+            Copy(() => folder, false, Text.Pick("已複製擴充資料夾路徑", "Copied the extension folder path"), folder);
         }
 
         private void Copy(Func<string> read, bool secret, string title, string message)
