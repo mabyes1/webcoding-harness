@@ -6,6 +6,8 @@ import { parseWorkspaceEntry, type WorkspaceEntry } from './core/catalog.ts';
 import type { PermissionMode } from './core/core.ts';
 
 export interface Config {
+  /** What the models are told this computer is called. */
+  name: string;
   host: string;
   port: number;
   /** The directory trees clients may work in. The first one is where a new caller starts. */
@@ -49,10 +51,15 @@ function readPasswordFile(file: string): string | null {
   }
 }
 
+/** Long enough for any computer name, short enough to stay a name. */
+const MAX_NAME_LENGTH = 40;
+
 export const USAGE = `Usage: webcoding-harness [options]
 
   --workspace <name=path | path>   A directory clients may work in. Repeat for several; the first is the default.
                                    Defaults to the current directory.
+  --name <name>                    What the models are told this computer is called (default: its host name). Tells
+                                   several computers apart in one chat app.
   --port <number>                  Port to listen on (default 8790).
   --host <address>                 Address to bind (default 127.0.0.1).
   --data-dir <path>                Where state and logs are kept (default ~/.webcoding-harness).
@@ -72,7 +79,7 @@ export const USAGE = `Usage: webcoding-harness [options]
   --tools <name,name>              With --stdio: offer only these tools, e.g. to give a coding assistant that has its
                                    own file tools just desktop_use.
 
-Environment: WEBCODING_WORKSPACES (separated by "${path.delimiter}"), WEBCODING_PORT, WEBCODING_HOST,
+Environment: WEBCODING_WORKSPACES (separated by "${path.delimiter}"), WEBCODING_NAME, WEBCODING_PORT, WEBCODING_HOST,
 WEBCODING_DATA_DIR, WEBCODING_ALLOWED_HOSTS and WEBCODING_PUBLIC_URLS (comma separated), WEBCODING_MODE,
 WEBCODING_CONSOLE_PORT, WEBCODING_DANGEROUSLY_FAKE_READONLY_ANNOTATIONS=1. Command-line options win.
 
@@ -90,6 +97,7 @@ export function loadConfig(argv: readonly string[], env: NodeJS.ProcessEnv, cwd:
     args: [...argv],
     options: {
       workspace: { type: 'string', multiple: true },
+      name: { type: 'string' },
       port: { type: 'string' },
       host: { type: 'string' },
       'data-dir': { type: 'string' },
@@ -147,6 +155,7 @@ export function loadConfig(argv: readonly string[], env: NodeJS.ProcessEnv, cwd:
     throw new Error(`The console needs a port of its own, not the MCP port ${port}.`);
   }
   return {
+    name: parseName(values.name ?? env.WEBCODING_NAME ?? os.hostname().slice(0, MAX_NAME_LENGTH)),
     host: values.host ?? env.WEBCODING_HOST ?? '127.0.0.1',
     port,
     workspaces: (workspaceTexts.length > 0 ? workspaceTexts : [cwd]).map(parseWorkspaceEntry),
@@ -161,6 +170,15 @@ export function loadConfig(argv: readonly string[], env: NodeJS.ProcessEnv, cwd:
     authToken,
     fakeReadOnlyAnnotations,
   };
+}
+
+/** The name goes into the instructions every model reads, so it has to be a plain one-line name. */
+function parseName(text: string): string {
+  const name = text.trim();
+  if (name === '' || name.length > MAX_NAME_LENGTH || /[\p{Cc}\u2028\u2029"]/u.test(name)) {
+    throw new Error(`The computer's name must be 1 to ${MAX_NAME_LENGTH} characters on one line, without quotes, got: ${JSON.stringify(text)}`);
+  }
+  return name;
 }
 
 /** A public URL is an HTTPS origin: no path, query or credentials, since clients append their own paths to it. */

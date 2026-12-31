@@ -69,6 +69,24 @@ The chat apps run in their companies' data centers, so they cannot reach `localh
 
 ## Install
 
+### On Windows: one line
+
+Paste this into PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/mabyes1/webcoding-harness/main/scripts/windows/setup.ps1 | iex
+```
+
+It asks what this computer is called and which folder the models may work in. Then it gets Node.js and the program, makes a login password, opens a Tailscale Funnel, starts the server with its tray icon at every sign-in, and checks that it answers from the internet. At the end it shows what to enter in your chat app; continue with [step 4](#4-add-it-to-your-chat-app).
+
+What is left for you: allowing the Tailscale installation, signing in to Tailscale, and allowing Funnel the first time.
+
+- **To update,** paste the same line again. Name, folders, address and password are kept.
+- **With a tunnel of your own,** or to change a setting later, run `scripts\windows\setup.ps1` from a clone or from `%LOCALAPPDATA%\WebCodingHarness\app`, for example with `-PublicUrl https://mcp.example.com` or `-Workspace C:\src`.
+- **Several computers:** run it on each one and add each as a connector of its own. Name the connectors after the computers, such as `laptop` and `office`, and use the same names in every chat app. If you use the browser extension's auto-approve in Gemini, the name there has to contain `Webcoding Harness!`, for example `Webcoding Harness! laptop`.
+
+The steps below do the same by hand, and are the way to go on Linux and macOS.
+
 ### 1. Get the code
 
 ```
@@ -273,6 +291,7 @@ Read this before you connect anything.
 | `--workspace <path>` or `name=path` | current folder | Repeat for several. The first is where a new caller starts |
 | `--public-url <https://host>` | none | Your tunnel's address. Repeatable. Needs a password |
 | `--mode trusted\|yolo` | `trusted` | See [Security](#security) |
+| `--name <name>` | host name | What the models are told this computer is called |
 | `--port` / `--host` | `8790` / `127.0.0.1` | The MCP endpoint |
 | `--console-port` | port + 1 | The status page, always on 127.0.0.1; `0` turns it off |
 | `--data-dir` | `~/.webcoding-harness` | State and logs |
@@ -336,7 +355,8 @@ claude mcp add --scope user webcoding-desktop -- node C:\path\to\webcoding-harne
 1. Run `.\scripts\windows\uninstall-autostart.ps1`. It stops the server and the tray icon and removes the sign-in task.
 2. Run `.\scripts\windows\install-admin-yolo.ps1 -Uninstall` from an administrator PowerShell, if you installed Admin YOLO.
 3. Remove the extension in `chrome://extensions`, and the connector in your chat app.
-4. Delete `~/.webcoding-harness` to remove logins, history and logs.
+4. Delete `~/.webcoding-harness` to remove logins, history and logs, and `%LOCALAPPDATA%\WebCodingHarness` if you installed with the one line.
+5. Close the tunnel. For Tailscale: `tailscale funnel reset`, which removes everything you share with Funnel.
 
 ## Development
 

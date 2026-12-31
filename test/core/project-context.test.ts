@@ -33,6 +33,17 @@ test("a workspace's instruction files reach the server instructions and server_i
   assert.match(info.text, /Project instructions \(read with read_file before changing files under their folders\): AGENTS\.md, app\/CLAUDE\.md/);
 });
 
+test('the computer is named to the model, so it can tell several apart', async (t) => {
+  const root = await tempDir(t);
+  assert.match(serverInstructions(null, { computer: 'laptop' }), /^These tools act on the user's computer named "laptop"\./);
+  assert.doesNotMatch(serverInstructions(null), /computer named/);
+
+  const core = await createCore({ computer: 'laptop', workspaces: [{ name: 'ws', path: root }], stateFile: null });
+  const info = await callTool(createMcp({ core, startedAt: new Date() }), 'server_info');
+  assert.equal(info.data.computer, 'laptop');
+  assert.match(info.text, /^webcoding-harness \S+ on laptop\n/);
+});
+
 test('a large root instruction file is cut, and the cut is marked', async (t) => {
   const root = await tempDir(t);
   await makeTree(root, [{ path: 'CLAUDE.md', repeat: ['好', 10_000] }]);

@@ -20,6 +20,8 @@ export type PermissionMode = 'trusted' | 'yolo';
 
 /** Everything that outlives a single request. Built once at startup and shared by every tool call. */
 export interface Core {
+  /** What the models are told this computer is called, or null to leave it out. */
+  computer: string | null;
   catalog: WorkspaceCatalog;
   owners: OwnerStateStore;
   exec: ExecRegistry;
@@ -52,6 +54,7 @@ export interface AdminStatusSource {
 }
 
 export interface CoreOptions {
+  computer?: string | null;
   workspaces: readonly WorkspaceEntry[];
   /** Where per-caller state is saved, or `null` to keep it in memory. */
   stateFile: string | null;
@@ -64,6 +67,7 @@ export interface CoreOptions {
 
 export async function createCore(options: CoreOptions): Promise<Core> {
   return {
+    computer: options.computer ?? null,
     catalog: new WorkspaceCatalog(options.workspaces),
     owners: await OwnerStateStore.open(options.stateFile),
     exec: new ExecRegistry(),

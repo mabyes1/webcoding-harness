@@ -29,6 +29,9 @@ param(
 
     [string[]]$PublicUrl = @(),
 
+    # What the models are told this computer is called; empty means its host name.
+    [string]$Name = '',
+
     [ValidateRange(1, 65535)]
     [int]$Port = 8790,
 
@@ -87,6 +90,7 @@ if ($LASTEXITCODE -ne 0) {
 $serverArgs = @($main)
 foreach ($entry in $Workspace) { $serverArgs += @('--workspace', $entry) }
 foreach ($url in $PublicUrl) { $serverArgs += @('--public-url', $url) }
+if ($Name) { $serverArgs += @('--name', $Name) }
 $serverArgs += @('--port', "$Port", '--console-port', "$ConsolePort", '--mode', $Mode, '--data-dir', $DataDir)
 $settings = [ordered]@{
     node        = $node

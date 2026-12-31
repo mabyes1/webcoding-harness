@@ -146,8 +146,13 @@ export class ProjectContextCache {
 }
 
 /** What every client is told when it connects: how to use these tools, then the project's own instructions. */
-export function serverInstructions(context: ProjectContext | null, options: { adminYolo?: boolean; desktop?: boolean } = {}): string {
+export function serverInstructions(context: ProjectContext | null, options: { computer?: string | null; adminYolo?: boolean; desktop?: boolean } = {}): string {
   const sections = [
+    ...(options.computer
+      ? [
+          `These tools act on the user's computer named "${options.computer}". The user may have connected other computers through similar tools: use these only for work on "${options.computer}", and ask when it is unclear which computer is meant.`,
+        ]
+      : []),
     'Use these tools for coding work inside the configured workspaces. Tool calls and their results are not shown to the user; say in your reply what you did.',
     'Use apply_patch to change files; do not create or edit files through exec_command.',
     'Relative paths, including apply_patch paths, use the persistent default cwd. Call set_default_cwd with project_name (a first-level folder of the workspace) before project work, or with workspace to switch to another allowed workspace.',

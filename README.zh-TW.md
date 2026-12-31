@@ -69,6 +69,24 @@ WebCoding Harness 是一個跑在你電腦上的 [MCP](https://modelcontextproto
 
 ## 安裝
 
+### Windows：一行裝完
+
+在 PowerShell 貼上：
+
+```powershell
+irm https://raw.githubusercontent.com/mabyes1/webcoding-harness/main/scripts/windows/setup.ps1 | iex
+```
+
+它會問你這台電腦叫什麼、AI 可以在哪個資料夾工作。接著自動下載 Node.js 和程式、產生登入密碼、開好 Tailscale Funnel、設定登入時自動啟動和系統匣圖示，最後從外網實際連一次確認。結束時會列出要填進聊天 App 的內容，接著看[第 4 步](#4-加進聊天-app)就好。
+
+要你自己動手的只有：同意安裝 Tailscale、登入 Tailscale，以及第一次允許 Funnel。
+
+- **更新：** 再貼一次同一行。名稱、資料夾、網址和密碼都會保留。
+- **用自己的通道，或之後要改設定：** 從 clone 下來的資料夾或 `%LOCALAPPDATA%\WebCodingHarness\app` 執行 `scripts\windows\setup.ps1`，例如加上 `-PublicUrl https://mcp.example.com` 或 `-Workspace C:\src`。
+- **有好幾台電腦：** 每台各裝一次，各自加成一個 connector。用電腦的名字取名，例如 `laptop`、`office`，每個聊天 App 都用同一個名字。如果你在 Gemini 使用瀏覽器擴充的自動核准，那邊的名稱必須包含 `Webcoding Harness!`，例如 `Webcoding Harness! laptop`。
+
+下面是手動安裝，做的是同樣的事；Linux 和 macOS 也請照這個做。
+
 ### 1. 下載程式
 
 ```
@@ -273,6 +291,7 @@ Admin YOLO 讓 AI 在你核准後以系統管理員身分跑指令，每次最�
 | `--workspace <路徑>` 或 `名稱=路徑` | 目前資料夾 | 可重複，第一個是新用戶端的起點 |
 | `--public-url <https://主機>` | 無 | 你的通道網址，可重複，需要設定密碼 |
 | `--mode trusted\|yolo` | `trusted` | 見[安全性](#安全性) |
+| `--name <名稱>` | 主機名稱 | 告訴 AI 這台電腦叫什麼 |
 | `--port`／`--host` | `8790`／`127.0.0.1` | MCP 端點 |
 | `--console-port` | port + 1 | 狀態頁，永遠只在 127.0.0.1；設 `0` 關閉 |
 | `--data-dir` | `~/.webcoding-harness` | 狀態和記錄存放處 |
@@ -336,7 +355,8 @@ claude mcp add --scope user webcoding-desktop -- node C:\path\to\webcoding-harne
 1. 執行 `.\scripts\windows\uninstall-autostart.ps1`。它會停掉伺服器和系統匣圖示，並移除登入時啟動的排程工作。
 2. 如果裝過 Admin YOLO，用系統管理員身分的 PowerShell 執行 `.\scripts\windows\install-admin-yolo.ps1 -Uninstall`。
 3. 到 `chrome://extensions` 移除擴充，並在聊天 App 裡移除 connector。
-4. 刪掉 `~/.webcoding-harness`，登入資料、歷史和記錄就全部清掉了。
+4. 刪掉 `~/.webcoding-harness`，登入資料、歷史和記錄就全部清掉了。用一行指令安裝的話，`%LOCALAPPDATA%\WebCodingHarness` 也一起刪掉。
+5. 關掉通道。Tailscale 的做法是 `tailscale funnel reset`，它會移除你用 Funnel 分享的所有東西。
 
 ## 開發
 

@@ -7,6 +7,8 @@ import { defineTool } from './tool.ts';
 interface ServerInfo {
   server: string;
   version: string;
+  /** What this computer is called. */
+  computer?: string;
   protocol_era: 'legacy' | 'modern';
   authenticated: boolean;
   started_at: string;
@@ -38,6 +40,7 @@ export const serverInfoTool = defineTool({
     const info: ServerInfo = {
       server: SERVER_NAME,
       version: SERVER_VERSION,
+      ...(context.core.computer ? { computer: context.core.computer } : {}),
       protocol_era: context.era,
       authenticated: context.owner !== null,
       started_at: context.startedAt.toISOString(),
@@ -70,7 +73,7 @@ export const serverInfoTool = defineTool({
     return info;
   },
   render(info) {
-    const lines = [`${info.server} ${info.version}`];
+    const lines = [`${info.server} ${info.version}${info.computer ? ` on ${info.computer}` : ''}`];
     if (info.workspace_error) {
       lines.push(`Workspace problem: ${info.workspace_error.code}: ${info.workspace_error.message}`);
     } else {

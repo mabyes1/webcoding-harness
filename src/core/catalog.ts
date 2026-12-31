@@ -8,7 +8,17 @@ export interface WorkspaceEntry {
   path: string;
 }
 
-const NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}._-]{0,63}$/u;
+
+/** A name for a directory nobody named: its own, with a dash for anything a name cannot have, such as spaces. */
+function nameFor(location: string): string {
+  const name = path
+    .basename(location)
+    .replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '-')
+    .replace(/^[^\p{L}\p{N}]+|-+$/gu, '')
+    .slice(0, 64);
+  return NAME_PATTERN.test(name) ? name : 'workspace';
+}
 
 /** Parse `name=path`, or a bare path whose directory name becomes the name. */
 export function parseWorkspaceEntry(text: string): WorkspaceEntry {
@@ -16,7 +26,7 @@ export function parseWorkspaceEntry(text: string): WorkspaceEntry {
   const separator = value.indexOf('=');
   const named = separator > 0 && NAME_PATTERN.test(value.slice(0, separator).trim());
   const location = path.resolve(named ? value.slice(separator + 1).trim() : value);
-  return { name: named ? value.slice(0, separator).trim() : path.basename(location), path: location };
+  return { name: named ? value.slice(0, separator).trim() : nameFor(location), path: location };
 }
 
 /**

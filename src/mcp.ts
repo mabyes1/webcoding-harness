@@ -51,6 +51,7 @@ export function createServerFactory(options: McpOptions): McpServerFactory {
       { name: SERVER_NAME, version: SERVER_VERSION },
       {
         instructions: serverInstructions(options.core.projects.peek(workspace.path), {
+          computer: options.core.computer,
           adminYolo: tools.some((tool) => tool.name === 'admin_mode') && options.core.admin?.cachedState()?.installed === true,
           desktop: tools.some((tool) => tool.name === 'desktop_use'),
         }),

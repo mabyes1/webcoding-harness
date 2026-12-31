@@ -39,6 +39,7 @@ const admin = process.platform === 'win32' ? new AdminBridge() : null;
 // Other apps' windows (Windows). The helper program is built and started on first use.
 const desktop = process.platform === 'win32' ? new Desktop(new WindowsDesktopDriver(path.join(config.dataDir, 'bin'))) : null;
 const core = await createCore({
+  computer: config.name,
   admin,
   workspaces: config.workspaces,
   stateFile: path.join(config.dataDir, 'owner-state.json'),
