@@ -2,17 +2,17 @@
   "use strict";
 
   const REQUIRED_HOST = "gemini.google.com";
-  const REQUIRED_SERVER_NAME = "Webcoding Harness!";
   const STORAGE_KEY = "geminiAutoApprove";
+  const COMPUTER_KEY = "computerName";
   const MAX_CARD_TEXT_LEN = 60000;
-  const HEADER_CHECK_LEN = 1600;
   const CLICK_COOLDOWN_MS = 1200;
   const VERIFY_DOM_CLICK_MS = 550;
   const VERIFY_REAL_CLICK_MS = 650;
   const SCAN_DEBOUNCE_MS = 120;
   const FALLBACK_POLL_MS = 1000;
 
-  const PROMPT_RE = /(?:允許\s*Gemini\s*(?:使用|存取)|允许\s*Gemini\s*(?:使用|访问)|選擇允許\s*Gemini|allow\s+gemini\s+to\s+(?:use|access)|allow\s+this\s+tool)/i;
+  /** The line of the card that asks: "允許 Gemini 使用 Apply patch 嗎？". */
+  const QUESTION_RE = /^(?:(?:要|是否)?\s*(?:允許|允许)\s*Gemini\s*(?:使用|存取|访问)|allow\s+gemini\s+to\s+(?:use|access)\b)/i;
   const ALWAYS_ALLOW_RE = /^(?:一律允許|一律核准|總是允許|始终允许|always\s+allow|always\s+approve)(?:這項工具|此工具|\s+this\s+tool)?$/i;
   const ALLOW_ONCE_RE = /^(?:允許一次|本次允許|僅這次允許|僅本次允許|允許|核准|允许一次|允许|allow\s+once|allow|approve)$/i;
   const REJECT_BTN_RE = /(?:取消|拒絕|不允許|不要|刪除|移除|關閉|cancel|deny|decline|don['’]t\s+allow|reject|delete|remove|close)/i;
@@ -23,17 +23,20 @@
   }
 
   /**
-   * Verifies that a container's text belongs specifically to a Gemini MCP
-   * approval card for Webcoding Harness!, not another server or chat thread.
+   * What an approval card says: the name of the connector that asks, which stands on the line above the
+   * question. Only there does it count: a name such as "office" can be anywhere else in a chat.
+   * Null when the text asks nothing; no connector when the text begins with the question.
    */
-  function isApprovalPromptText(text) {
-    const cleaned = normalizeText(text);
-    if (cleaned.length < 16 || cleaned.length > MAX_CARD_TEXT_LEN) return false;
-    // Large tool calls (e.g. apply_patch) can include big payload previews below the header,
-    // so verify the server name & prompt within the leading header window.
-    const header = cleaned.slice(0, HEADER_CHECK_LEN);
-    if (!header.includes(REQUIRED_SERVER_NAME)) return false;
-    return PROMPT_RE.test(header);
+  function readCard(text) {
+    const lines = String(text || "").split("\n").map(normalizeText).filter(Boolean);
+    const questions = lines.filter((line) => QUESTION_RE.test(line)).length;
+    if (!questions) return null;
+    return { questions, connector: lines[lines.findIndex((line) => QUESTION_RE.test(line)) - 1] || "" };
+  }
+
+  function isSameName(left, right) {
+    const name = normalizeText(left).toLowerCase();
+    return name !== "" && name === normalizeText(right).toLowerCase();
   }
 
   /**
@@ -79,8 +82,8 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       REQUIRED_HOST,
-      REQUIRED_SERVER_NAME,
-      isApprovalPromptText,
+      readCard,
+      isSameName,
       pickApproveButton,
       extractPromptSummary,
     };
@@ -95,6 +98,8 @@
   window.__wchGeminiAutoApproveInstalled = true;
 
   let enabled = false;
+  /** What the connector is called in Gemini: the name set in the side panel, or this computer's. */
+  let connector = "";
   let lastClickAt = 0;
   let scanTimer = null;
   let observer = null;
@@ -133,12 +138,14 @@
   function findEnclosingApprovalCard(startEl) {
     let node = startEl;
     for (let depth = 0; depth < 14 && node && !isTooBroadContainer(node); depth++) {
-      const text = normalizeText(node.innerText || node.textContent || "");
+      const text = node.innerText || "";
       if (text.length > MAX_CARD_TEXT_LEN) break;
-      if (isApprovalPromptText(text)) {
-        const buttons = collectButtonDescriptors(node);
-        const chosen = pickApproveButton(buttons);
-        if (chosen && !clickedButtons.has(chosen.element)) return { card: node, button: chosen.element, text };
+      const card = readCard(text);
+      // Once the card says who asks, that settles it: further up is the rest of the chat.
+      if (card && (card.questions > 1 || (card.connector && !isSameName(card.connector, connector)))) return null;
+      if (card && card.connector) {
+        const chosen = pickApproveButton(collectButtonDescriptors(node));
+        if (chosen && !clickedButtons.has(chosen.element)) return { button: chosen.element, text };
       }
       node = node.parentElement;
     }
@@ -161,19 +168,7 @@
   }
 
   function findPendingApproval() {
-    // Fast path: anchor on the Angular disclosure/text container observed in Gemini Web.
-    const anchors = document.querySelectorAll(".body-row--disclosure, .text-container, [role='dialog'], [role='alertdialog']");
-    for (const anchor of anchors) {
-      if (isInsideChatProse(anchor) || !isVisible(anchor)) continue;
-      const anchorText = normalizeText(anchor.innerText || anchor.textContent || "");
-      if (!anchorText.includes(REQUIRED_SERVER_NAME) && !PROMPT_RE.test(anchorText)) continue;
-      const match = findEnclosingApprovalCard(anchor);
-      if (match && !clickedButtons.has(match.button)) {
-        return match;
-      }
-    }
-
-    // Fallback path: scan visible approve-labeled buttons directly and walk up to their card.
+    // From every button that approves, walk up to its card.
     const allButtons = document.querySelectorAll("button, [role='button']");
     for (const btn of allButtons) {
       if (clickedButtons.has(btn) || isInsideChatProse(btn) || !isVisible(btn) || isDisabled(btn)) continue;
@@ -254,7 +249,7 @@
   }
 
   function scanNow() {
-    if (!enabled) return;
+    if (!enabled || !connector) return;
     if (Date.now() - lastClickAt < CLICK_COOLDOWN_MS) return;
 
     const match = findPendingApproval();
@@ -326,25 +321,16 @@
     }
   }
 
-  function applyEnabled(nextEnabled) {
-    const flag = Boolean(nextEnabled);
-    if (flag === enabled) {
-      if (flag) scheduleScan();
-      return;
-    }
-    enabled = flag;
+  async function applySettings() {
+    const stored = await chrome.storage.local.get({ [STORAGE_KEY]: {}, [COMPUTER_KEY]: "" });
+    connector = stored[STORAGE_KEY].connectorName || stored[COMPUTER_KEY];
+    enabled = Boolean(stored[STORAGE_KEY].enabled);
     if (enabled) startWatching();
     else stopWatching();
   }
 
-  chrome.storage.local.get({ [STORAGE_KEY]: { enabled: false } }).then((stored) => {
-    const data = stored[STORAGE_KEY] || {};
-    applyEnabled(Boolean(data.enabled));
-  }).catch(() => undefined);
-
+  applySettings().catch(() => undefined);
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes[STORAGE_KEY]) return;
-    const next = changes[STORAGE_KEY].newValue || {};
-    applyEnabled(Boolean(next.enabled));
+    if (areaName === "local" && (changes[STORAGE_KEY] || changes[COMPUTER_KEY])) applySettings().catch(() => undefined);
   });
 })();

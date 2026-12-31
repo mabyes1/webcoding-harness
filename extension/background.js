@@ -94,6 +94,7 @@ async function handle(ws, message) {
       return;
     case "welcome":
       retries = 0;
+      rememberComputerName(message.computer);
       setState({ status: "connected", code: null });
       return;
     case "pair_pending":
@@ -101,6 +102,7 @@ async function handle(ws, message) {
       return;
     case "paired":
       retries = 0;
+      rememberComputerName(message.computer);
       await chrome.storage.local.set({ token: message.token, paused: false });
       setState({ status: "connected", code: null });
       return;

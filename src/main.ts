@@ -114,7 +114,7 @@ server.headersTimeout = 125_000;
 // The browser extension connects there too.
 const pairings = await BrowserPairings.open(path.join(config.dataDir, 'browser-pairings.json'));
 const browserLink =
-  config.consolePort === null ? null : createBrowserLink({ port: config.consolePort, hub: core.browsers, pairings });
+  config.consolePort === null ? null : createBrowserLink({ port: config.consolePort, hub: core.browsers, pairings, computer: core.computer });
 const consoleServer =
   config.consolePort === null
     ? null

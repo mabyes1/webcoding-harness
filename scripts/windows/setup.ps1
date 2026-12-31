@@ -547,7 +547,6 @@ param(
     }
     Write-Host ("`n" + (T 'Add it to your chat app as a custom connector:') + "`n")
     Write-Host (T '  Name         {0}' $Name)
-    Write-Host (T "               In Gemini: {0}  (the extension's auto-approve looks for the first part)" "Webcoding Harness! $Name")
     Write-Host (T '  Description  {0}' (T 'Files, commands and apps on my computer {0}' $Name))
     Write-Host (T '  Address      {0}' $address)
     Write-Host (T '  Password     in {0}' $passwordFile)

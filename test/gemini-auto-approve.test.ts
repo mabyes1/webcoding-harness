@@ -19,8 +19,8 @@ vm.runInNewContext(source, sandbox, { filename: "extension/gemini-auto-approve.j
 const aa = (sandbox.module as {
   exports: {
     REQUIRED_HOST: string;
-    REQUIRED_SERVER_NAME: string;
-    isApprovalPromptText: (text: string) => boolean;
+    readCard: (text: string) => { questions: number; connector: string } | null;
+    isSameName: (left: string, right: string) => boolean;
     pickApproveButton: (
       candidates: Array<{ text: string; visible?: boolean; disabled?: boolean; id?: string }>
     ) => { text: string; id?: string } | null;
@@ -28,28 +28,27 @@ const aa = (sandbox.module as {
   };
 }).exports;
 
-test("isApprovalPromptText matches exact Gemini Webcoding Harness! card in zh-TW and en", () => {
-  const zhCard = "Webcoding Harness!\n\n允許 Gemini 使用 Apply patch 嗎？\n\n選擇允許 Gemini 執行工具。";
-  assert.equal(aa.isApprovalPromptText(zhCard), true);
+test("the connector is the line above the question, in zh-TW and en", () => {
+  const zhCard = "Laptop\n\n允許 Gemini 使用 Apply patch 嗎？\n\n選擇允許 Gemini 執行工具。";
+  assert.deepEqual({ ...aa.readCard(zhCard) }, { questions: 1, connector: "Laptop" });
   assert.equal(aa.extractPromptSummary(zhCard), "Apply patch");
 
-  const enCard = "Webcoding Harness!\nAllow Gemini to use Execute command?\nAlways allow or allow once.";
-  assert.equal(aa.isApprovalPromptText(enCard), true);
+  const enCard = "Laptop\nAllow Gemini to use Execute command?\nAlways allow or allow once.";
+  assert.deepEqual({ ...aa.readCard(enCard) }, { questions: 1, connector: "Laptop" });
   assert.equal(aa.extractPromptSummary(enCard), "Execute command");
+  assert.equal(aa.readCard(zhCard + "\n" + "diff line\n".repeat(600))?.connector, "Laptop", "a long payload below");
 });
 
-test("isApprovalPromptText handles large apply_patch cards while rejecting other servers and huge pages", () => {
-  const largePatchCard =
-    "Webcoding Harness!\n\n允許 Gemini 使用 Apply patch 嗎？\n\n" + "diff line\n".repeat(600);
-  assert.equal(aa.isApprovalPromptText(largePatchCard), true);
-
-  assert.equal(aa.isApprovalPromptText("Other Server!\n\n允許 Gemini 使用 Apply patch 嗎？"), false);
-  assert.equal(aa.isApprovalPromptText("Webcoding Harness! 這個專案很棒"), false);
-  assert.equal(aa.isApprovalPromptText("x".repeat(2000) + "Webcoding Harness! 允許 Gemini 使用 Apply patch 嗎？"), false);
-  assert.equal(
-    aa.isApprovalPromptText("Webcoding Harness!\n允許 Gemini 使用 Apply patch 嗎？\n" + "a".repeat(65000)),
-    false
-  );
+test("a name counts only as the whole line above the question", () => {
+  const asks = "\n允許 Gemini 使用 Send mail 嗎？\n";
+  const connector = (text: string) => aa.readCard(text)?.connector ?? null;
+  assert.equal(aa.isSameName(connector("I will use office for this.\nMail" + asks + "to: office")!, "office"), false, "mentioned around another card");
+  assert.equal(aa.isSameName(connector("office mail" + asks)!, "office"), false, "part of another name");
+  assert.equal(connector("允許 Gemini 使用 Send mail 嗎？\noffice"), "", "the title is not in this part of the card");
+  assert.equal(connector("office 這個專案很棒"), null, "nothing is asked");
+  assert.equal(aa.readCard("office" + asks + "Mail" + asks)?.questions, 2, "two cards at once");
+  assert.equal(aa.isSameName(" Laptop ", "laptop"), true);
+  assert.equal(aa.isSameName("", ""), false, "no name matches nothing");
 });
 
 test("pickApproveButton prefers Always allow over Allow once/Allow and ignores cancel/deny/delete", () => {

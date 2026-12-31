@@ -18,7 +18,7 @@ const EXTENSION = `chrome-extension://${'a'.repeat(32)}`;
 const OTHER_EXTENSION = `chrome-extension://${'b'.repeat(32)}`;
 
 /** A console server with the browser link on a free port, as main.ts sets it up. */
-async function fixture(t: TestContext, linkOptions: { keepaliveMs?: number; silenceLimitMs?: number } = {}) {
+async function fixture(t: TestContext, linkOptions: { keepaliveMs?: number; silenceLimitMs?: number; computer?: string } = {}) {
   const root = await tempDir(t);
   const core = await createCore({ workspaces: [{ name: 'ws', path: root }], stateFile: null });
   const pairingsFile = path.join(root, 'browser-pairings.json');
@@ -87,6 +87,15 @@ async function pairOne(fx: Awaited<ReturnType<typeof fixture>>, origin = EXTENSI
   const paired = await ext.next();
   return { ext, paired };
 }
+
+test('the extension is told what this computer is called, when it pairs and when it comes back', async (t) => {
+  const fx = await fixture(t, { computer: 'laptop' });
+  const { paired } = await pairOne(fx);
+  assert.equal(paired.computer, 'laptop');
+  const again = await extension(fx.port);
+  again.send({ type: 'hello', token: paired.token, browser: 'chrome', version: '0.7.0' });
+  assert.equal((await again.next()).computer, 'laptop');
+});
 
 test('a web page cannot connect as the extension', async (t) => {
   const { port } = await fixture(t);

@@ -62,7 +62,6 @@
   "A new address can take ten minutes to work. Try it from your phone: {0}": "新網址有時要等十分鐘左右。可以用手機打開看看：{0}",
   "Add it to your chat app as a custom connector:": "在聊天 App 新增自訂 connector，填入：",
   "  Name         {0}": "  名稱      {0}",
-  "               In Gemini: {0}  (the extension's auto-approve looks for the first part)": "            在 Gemini 請用：{0}（擴充的自動核准會認前半段）",
   "  Description  {0}": "  描述      {0}",
   "Files, commands and apps on my computer {0}": "我的電腦 {0}：檔案、指令和應用程式",
   "  Address      {0}": "  網址      {0}",

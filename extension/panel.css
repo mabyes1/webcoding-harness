@@ -747,6 +747,12 @@ iframe {
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+  max-width: 100%;
+  field-sizing: content;
+}
+.aa-target:hover, .aa-target:focus {
+  border-color: var(--line-strong);
+  color: var(--fg);
 }
 .aa-count {
   flex: none;

@@ -84,7 +84,7 @@ What is left for you: allowing the Tailscale installation, signing in to Tailsca
 - **To update,** paste the same line again. Name, folders, address and password are kept.
 - **With a tunnel of your own,** or to change a setting later, run `scripts\windows\setup.ps1` from a clone or from `%LOCALAPPDATA%\WebCodingHarness\app`, for example with `-PublicUrl https://mcp.example.com` or `-Workspace C:\src`.
 - **Language:** setup, the tray menu and the login page speak English and Traditional Chinese, following your Windows and browser settings. For setup, `-Language en` or `-Language zh-TW` decides. Another language for setup is one more file in `scripts/windows/lang/`, plus a line in `Get-TranslationName` in `setup.ps1`.
-- **Several computers:** run it on each one and add each as a connector of its own. Name the connectors after the computers, such as `laptop` and `office`, and use the same names in every chat app. If you use the browser extension's auto-approve in Gemini, the name there has to contain `Webcoding Harness!`, for example `Webcoding Harness! laptop`.
+- **Several computers:** run it on each one and add each as a connector of its own. Name the connectors after the computers, such as `laptop` and `office`, and use the same names in every chat app. The browser extension's auto-approve in Gemini goes by that name; if yours differs, enter it in the side panel.
 
 The steps below do the same by hand, and are the way to go on Linux and macOS.
 

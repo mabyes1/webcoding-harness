@@ -33,6 +33,9 @@ const T = zh
       healthWarn: "額度偏高",
       healthBad: "接近上限",
       aaTitle: "自動允許",
+      aaTargetTip: "只替這個名字的連接器按允許。改成你在 Gemini 取的名字；清空就用這台電腦的名字。",
+      aaTargetEmpty: "連接器名稱",
+      aaNoTarget: "填上 Gemini 裡的連接器名稱才會開始",
       aaOff: "已關閉 · 本機白名單照常把關",
       aaOnIdle: "監控中 · 僅自動點擊此 MCP 授權",
       aaOnLast: (prompt) => (prompt ? `監控中 · 上次：${prompt}` : "監控中 · 運作正常"),
@@ -68,6 +71,9 @@ const T = zh
       healthWarn: "Usage rising",
       healthBad: "Near limit",
       aaTitle: "Auto-approve",
+      aaTargetTip: "Approves only for the connector with this name. Change it to the name you gave it in Gemini; empty means this computer's name.",
+      aaTargetEmpty: "Connector name",
+      aaNoTarget: "Enter the connector's name in Gemini to start",
       aaOff: "Off · local allowlist stays active",
       aaOnIdle: "Watching · locked to this MCP server",
       aaOnLast: (prompt) => (prompt ? `Watching · last: ${prompt}` : "Watching · active"),
@@ -88,7 +94,8 @@ const GEMINI_HOST = "gemini.google.com";
 const GEMINI_URL_PATTERN = `https://${GEMINI_HOST}/*`;
 const AUTO_INTERVALS = [0, 5, 15, 30];
 let usageState = { accounts: {}, lastAccountKey: null, autoRefreshMinutes: 0, refreshingAccounts: [] };
-let autoApproveState = { enabled: false, approvedCount: 0, lastApprovedAt: null, lastPrompt: "", clickBlocked: false };
+let computerName = "";
+let autoApproveState = { enabled: false, connectorName: "", approvedCount: 0, lastApprovedAt: null, lastPrompt: "", clickBlocked: false };
 let usageCollapsed = false;
 let activeGeminiAccount = null;
 let hasOpenGeminiTab = false;
@@ -440,6 +447,9 @@ function renderAutoApproveBar(show) {
   const blocked = Boolean(on && autoApproveState.clickBlocked);
   const count = Number(autoApproveState.approvedCount || 0);
   const stateLabel = on ? T.aaBtnOn : T.aaBtnOff;
+  const target = autoApproveState.connectorName || computerName;
+  const targetEl = document.getElementById("aa-target");
+  if (document.activeElement !== targetEl) targetEl.value = target;
 
   toggleBtn.classList.toggle("active", on);
   toggleBtn.setAttribute("aria-checked", String(on));
@@ -461,6 +471,8 @@ function renderAutoApproveBar(show) {
   statusEl.classList.toggle("warn", blocked);
   if (!on) {
     statusEl.textContent = T.aaOff;
+  } else if (!target) {
+    statusEl.textContent = T.aaNoTarget;
   } else if (blocked) {
     statusEl.textContent = autoApproveState.lastError === "devtools_open" ? T.aaBlockedDevtools : T.aaBlocked;
   } else {
@@ -545,6 +557,24 @@ chrome.runtime.sendMessage({ type: "get_state" }).then(showPairing, () => undefi
 
 document.getElementById("usage-title").textContent = T.usageTitle;
 document.getElementById("aa-title").textContent = T.aaTitle;
+const aaTargetEl = document.getElementById("aa-target");
+aaTargetEl.title = T.aaTargetTip;
+aaTargetEl.placeholder = T.aaTargetEmpty;
+aaTargetEl.setAttribute("aria-label", T.aaTargetEmpty);
+aaTargetEl.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") aaTargetEl.blur();
+});
+aaTargetEl.addEventListener("change", async () => {
+  const name = aaTargetEl.value.trim();
+  const response = await chrome.runtime.sendMessage({
+    type: "gemini_auto_approve_name",
+    // The computer's own name is not stored, so that it follows when the computer is renamed.
+    name: name === computerName ? "" : name,
+  }).catch(() => null);
+  if (response && response.ok && response.state) autoApproveState = response.state;
+  aaTargetEl.blur();
+  renderAutoApproveBar(shouldShowUsageCard());
+});
 document.getElementById("aa-toggle").addEventListener("click", async () => {
   const next = !autoApproveState.enabled;
   const response = await chrome.runtime.sendMessage({
@@ -635,6 +665,7 @@ chrome.storage.local.get({ port: DEFAULT_PORT, geminiUsageCollapsed: false }).th
   document.getElementById("port").value = String(port);
   const usageResp = await chrome.runtime.sendMessage({ type: "gemini_usage_get" }).catch(() => null);
   if (usageResp && usageResp.ok && usageResp.state) usageState = usageResp.state;
+  ({ computerName } = await chrome.storage.local.get({ computerName: "" }));
   const aaResp = await chrome.runtime.sendMessage({ type: "gemini_auto_approve_get" }).catch(() => null);
   if (aaResp && aaResp.ok && aaResp.state) autoApproveState = aaResp.state;
   await syncGeminiContext();

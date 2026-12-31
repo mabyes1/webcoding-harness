@@ -1,10 +1,14 @@
 "use strict";
 
 // Coordinates the opt-in Gemini MCP auto-approve content script.
-// Strictly scoped to gemini.google.com and "Webcoding Harness!", default OFF.
+// Strictly scoped to gemini.google.com and one connector, by its name there. Default OFF.
 
 const AUTO_APPROVE_SCRIPT_ID = "wch-gemini-auto-approve";
 const AUTO_APPROVE_STORAGE_KEY = "geminiAutoApprove";
+/** What the server says this computer is called: the connector's name, unless the owner sets another. */
+const COMPUTER_NAME_KEY = "computerName";
+/** The only name earlier versions knew. Someone who used them has a connector with that name. */
+const EARLIER_CONNECTOR_NAME = "Webcoding Harness!";
 const AUTO_APPROVE_GEMINI_ORIGIN = "https://" + "gemini.google.com";
 const AUTO_APPROVE_GEMINI_HOST = "gemini.google.com";
 const AUTO_APPROVE_MATCH = `${AUTO_APPROVE_GEMINI_ORIGIN}/*`;
@@ -14,6 +18,8 @@ const realClickInFlight = new Set();
 function defaultAutoApproveState() {
   return {
     enabled: false,
+    /** The connector's name in Gemini when it is not the computer's. */
+    connectorName: "",
     approvedCount: 0,
     lastApprovedAt: null,
     lastPrompt: "",
@@ -26,6 +32,16 @@ function defaultAutoApproveState() {
 async function loadAutoApproveState() {
   const stored = await chrome.storage.local.get({ [AUTO_APPROVE_STORAGE_KEY]: defaultAutoApproveState() });
   return { ...defaultAutoApproveState(), ...(stored[AUTO_APPROVE_STORAGE_KEY] || {}) };
+}
+
+async function keepEarlierConnectorName() {
+  const { [AUTO_APPROVE_STORAGE_KEY]: stored } = await chrome.storage.local.get(AUTO_APPROVE_STORAGE_KEY);
+  if (stored && stored.connectorName === undefined) await saveAutoApproveState({ ...stored, connectorName: EARLIER_CONNECTOR_NAME });
+}
+
+/** Called when the server says what this computer is called. Servers before this did not. */
+async function rememberComputerName(name) {
+  if (typeof name === "string" && name) await chrome.storage.local.set({ [COMPUTER_NAME_KEY]: name });
 }
 
 async function saveAutoApproveState(next) {
@@ -134,7 +150,7 @@ async function dispatchTrustedClick(tabId, x, y) {
 
 function initGeminiAutoApprove() {
   if (typeof chrome === "undefined" || !chrome.scripting) return;
-  ensureAutoApproveActiveInOpenTabs().catch(() => undefined);
+  keepEarlierConnectorName().then(ensureAutoApproveActiveInOpenTabs).catch(() => undefined);
   chrome.runtime.onInstalled.addListener(() => {
     ensureAutoApproveActiveInOpenTabs().catch(() => undefined);
   });
@@ -170,6 +186,12 @@ function handleGeminiAutoApproveMessage(message, sender, reply) {
           await injectAutoApproveIntoOpenGeminiTabs();
         }
         reply({ ok: true, state: saved });
+      })().catch((error) => reply({ ok: false, error: String(error) }));
+      return true;
+    case "gemini_auto_approve_name":
+      (async () => {
+        const connectorName = String(message.name || "").replace(/\s+/g, " ").trim().slice(0, 100);
+        reply({ ok: true, state: await saveAutoApproveState({ ...(await loadAutoApproveState()), connectorName }) });
       })().catch((error) => reply({ ok: false, error: String(error) }));
       return true;
     case "gemini_auto_approve_real_click":

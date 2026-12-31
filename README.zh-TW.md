@@ -84,7 +84,7 @@ irm https://raw.githubusercontent.com/mabyes1/webcoding-harness/main/scripts/win
 - **更新：** 再貼一次同一行。名稱、資料夾、網址和密碼都會保留。
 - **用自己的通道，或之後要改設定：** 從 clone 下來的資料夾或 `%LOCALAPPDATA%\WebCodingHarness\app` 執行 `scripts\windows\setup.ps1`，例如加上 `-PublicUrl https://mcp.example.com` 或 `-Workspace C:\src`。
 - **語言：** 安裝程式、系統匣選單和登入頁有英文和繁體中文，會跟著你的 Windows 和瀏覽器設定。安裝程式可以用 `-Language en` 或 `-Language zh-TW` 指定。安裝程式要加別的語言，就在 `scripts/windows/lang/` 多放一個檔案，並在 `setup.ps1` 的 `Get-TranslationName` 加一行。
-- **有好幾台電腦：** 每台各裝一次，各自加成一個 connector。用電腦的名字取名，例如 `laptop`、`office`，每個聊天 App 都用同一個名字。如果你在 Gemini 使用瀏覽器擴充的自動核准，那邊的名稱必須包含 `Webcoding Harness!`，例如 `Webcoding Harness! laptop`。
+- **有好幾台電腦：** 每台各裝一次，各自加成一個 connector。用電腦的名字取名，例如 `laptop`、`office`，每個聊天 App 都用同一個名字。瀏覽器擴充在 Gemini 的自動核准也認這個名字；取了別的名字的話，在側邊欄改成一樣的就好。
 
 下面是手動安裝，做的是同樣的事；Linux 和 macOS 也請照這個做。
 

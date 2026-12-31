@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WebCoding Harness",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "See what ChatGPT, Gemini and Claude do through WebCoding Harness, and let them work in browser tabs for you.",
   "permissions": ["sidePanel", "tabs", "tabGroups", "storage", "alarms", "scripting", "debugger"],
   "host_permissions": ["<all_urls>"],

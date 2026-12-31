@@ -11,6 +11,8 @@ export interface BrowserLinkOptions {
   port: number;
   hub: BrowserHub;
   pairings: BrowserPairings;
+  /** What this computer is called. The extension looks for a connector with this name. */
+  computer?: string | null;
   /**
    * How often the server writes to an idle connection. A browser stops an
    * extension's service worker after 30 s without activity, and a message on
@@ -41,6 +43,7 @@ const EXTENSION_ORIGIN = /^chrome-extension:\/\/[a-p]{32}$/;
  */
 export function createBrowserLink(options: BrowserLinkOptions) {
   const hosts = new Set([`127.0.0.1:${options.port}`, `localhost:${options.port}`, `[::1]:${options.port}`]);
+  const computer = options.computer ?? null;
   const keepaliveMs = options.keepaliveMs ?? 20_000;
   const silenceLimitMs = options.silenceLimitMs ?? 60_000;
   const server = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
@@ -100,7 +103,7 @@ export function createBrowserLink(options: BrowserLinkOptions) {
             return;
           }
           accept(pairing, message);
-          send({ type: 'welcome', pairing_id: pairing.id, name: pairing.name });
+          send({ type: 'welcome', pairing_id: pairing.id, name: pairing.name, computer });
           return;
         }
         case 'pair': {
@@ -114,7 +117,7 @@ export function createBrowserLink(options: BrowserLinkOptions) {
               return;
             }
             accept(result.pairing, message);
-            send({ type: 'paired', token: result.token, pairing_id: result.pairing.id, name: result.pairing.name });
+            send({ type: 'paired', token: result.token, pairing_id: result.pairing.id, name: result.pairing.name, computer });
           });
           if (!request) {
             send({ type: 'pair_busy' });
