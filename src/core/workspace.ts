@@ -62,7 +62,7 @@ export class Workspace {
     // A whole drive or a whole home directory is never a deliberate workspace.
     const home = await realpath(os.homedir()).catch(() => os.homedir());
     if (path.parse(resolved).root === resolved || path.relative(home, resolved) === '') {
-      throw new ToolFailure('INVALID_ARGUMENT', 'Unsafe workspace root rejected.', { category: 'security' });
+      throw new ToolFailure('INVALID_ARGUMENT', `A whole drive or home folder cannot be a workspace: ${resolved}. Choose a folder inside it.`, { category: 'security' });
     }
     return new Workspace(resolved);
   }

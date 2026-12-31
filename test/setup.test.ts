@@ -61,6 +61,14 @@ test('setup never takes over an address that already leads somewhere else', wind
   ]);
 });
 
+test('setup refuses the folders the server would refuse', windowsOnly, async () => {
+  const folders = ['D:\\', 'd:', 'all=D:\\', '\\\\server\\share', 'src', '$env:USERPROFILE', '$env:USERPROFILE\\', 'D:\\src', 'app=D:\\src\\', '$env:USERPROFILE\\WebCoding'];
+  const output = await withFunctions(`
+    function T([string]$Text) { $Text }
+    foreach ($folder in ${folders.map((folder) => `"${folder}"`).join(', ')}) { [bool](Get-FolderProblem $folder) }`);
+  assert.deepEqual(output.split(/\r?\n/), [...Array(7).fill('True'), ...Array(3).fill('False')]);
+});
+
 test('setup makes a password the server accepts, a new one each time', windowsOnly, async () => {
   const [first, second] = (await withFunctions('New-Password; New-Password')).split(/\r?\n/);
   assert.match(first!, /^[a-z2-9]{5}(-[a-z2-9]{5}){3}$/);

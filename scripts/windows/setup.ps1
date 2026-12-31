@@ -119,6 +119,16 @@ param(
         return $answer.Trim().Trim('"')
     }
 
+    # Why the server would not take this folder (a path, or name=path), or nothing. The rule itself is in src/core/workspace.ts.
+    function Get-FolderProblem([string]$Entry) {
+        $folder = $Entry -replace '^[^=\\/:]+=', '' -replace '^([A-Za-z]:)$', '$1\'
+        if (-not [IO.Path]::IsPathRooted($folder)) { return T 'Give the folder as a full path, like C:\src. Got: {0}' $folder }
+        $full = [IO.Path]::GetFullPath($folder).TrimEnd('\')
+        if ($full -eq [IO.Path]::GetPathRoot("$full\").TrimEnd('\') -or $full -eq $env:USERPROFILE.TrimEnd('\')) {
+            return T 'Not a whole drive or your whole user folder: models could change everything in it. Give a folder inside, like {0}' (Join-Path "$full\" 'WebCoding')
+        }
+    }
+
     function Get-Architecture {
         # An emulated PowerShell reports its own architecture; the registry has the computer's.
         $machine = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE
@@ -151,10 +161,17 @@ param(
         return $found
     }
 
-    # A node.exe that is new enough and has npm: the one on PATH, one downloaded before, or a new download.
-    function Get-Node {
-        $candidates = @(Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
-        $candidates += @(Get-ChildItem $InstallDir -Directory -Filter 'node-v*' | ForEach-Object { Join-Path $_.FullName 'node.exe' })
+    # A node.exe that is new enough and has npm: one downloaded before, the one on PATH, or a new download.
+    # With -Own, not the one on PATH. It goes first on PATH, where npm and install-autostart.ps1 look for it.
+    function Get-Node([switch]$Own) {
+        $found = Find-Node -Own:$Own
+        $env:PATH = "$(Split-Path $found);$env:PATH"
+        return $found
+    }
+
+    function Find-Node([switch]$Own) {
+        $candidates = @(Get-ChildItem $InstallDir -Directory -Filter 'node-v*' | ForEach-Object { Join-Path $_.FullName 'node.exe' })
+        if (-not $Own) { $candidates += @(Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }) }
         foreach ($candidate in $candidates) {
             if (-not (Test-Path (Join-Path (Split-Path $candidate) 'npm.cmd'))) { continue }
             $text = [string](& $candidate --version)
@@ -183,7 +200,13 @@ param(
         Push-Location $Folder
         try {
             # npm.cmd by name: plain `npm` can be npm.ps1, which a new Windows refuses to run.
-            & (Join-Path (Split-Path $node) 'npm.cmd') ci --omit=dev --no-audit --no-fund --loglevel=error | Out-Null
+            $install = { param($with) & (Join-Path (Split-Path $with) 'npm.cmd') ci --omit=dev --no-audit --no-fund --loglevel=error | Out-Null }
+            & $install $node
+            if ($LASTEXITCODE -ne 0 -and -not $node.StartsWith($InstallDir, 'OrdinalIgnoreCase')) {
+                # The npm someone else installed can be broken: winget has left files out of it.
+                Write-Host (T 'The npm of this computer did not work. Trying again with a Node.js of our own.') -ForegroundColor Yellow
+                & $install (Get-Node -Own)
+            }
             if ($LASTEXITCODE -ne 0) { throw (T 'npm could not install the packages. The messages above say why.') }
         }
         finally { Pop-Location }
@@ -423,8 +446,13 @@ param(
         else { Read-Answer (T 'What do you call this computer? For example laptop or office') $env:COMPUTERNAME.ToLowerInvariant() }
     }
     if (-not $Workspace.Count) {
-        $Workspace = if ($earlier['--workspace']) { $earlier['--workspace'] }
-        else { @(Read-Answer (T 'Which folder may the models work in?') (Join-Path $env:USERPROFILE 'WebCoding')) }
+        # An earlier setup may have stopped at a folder the server does not take. Then ask again.
+        $Workspace = @($earlier['--workspace'] | Where-Object { $_ -and -not (Get-FolderProblem $_) })
+        while (-not $Workspace.Count) {
+            $answer = Read-Answer (T 'Which folder may the models work in?') (Join-Path $env:USERPROFILE 'WebCoding')
+            $problem = Get-FolderProblem $answer
+            if ($problem) { Write-Host $problem -ForegroundColor Yellow } else { $Workspace = @($answer) }
+        }
     }
     if (-not $PublicUrl.Count -and $earlier['--public-url']) { $PublicUrl = $earlier['--public-url'] }
     $consolePort = if ($Port) { $Port + 1 } elseif ($earlier['--console-port']) { [int]$earlier['--console-port'][0] } else { 0 }
@@ -432,8 +460,9 @@ param(
     if (-not $consolePort) { $consolePort = $Port + 1 }
     $mode = if ($earlier['--mode']) { $earlier['--mode'][0] } else { 'trusted' }
     foreach ($entry in $Workspace) {
+        $problem = Get-FolderProblem $entry
+        if ($problem) { throw $problem }
         $folder = $entry -replace '^[^=\\/:]+=', ''
-        if (-not [IO.Path]::IsPathRooted($folder)) { throw (T 'Give the folder as a full path, like C:\src. Got: {0}' $folder) }
         if (-not (Test-Path $folder)) {
             New-Item -ItemType Directory -Force $folder | Out-Null
             Write-Host (T 'Created {0}' $folder)
@@ -447,8 +476,6 @@ param(
         # Everything that can fail for a reason outside this computer comes first, while an earlier version keeps running.
         Write-Step (T 'Getting the program')
         $node = Get-Node
-        # npm and install-autostart.ps1 look for node on PATH.
-        $env:PATH = "$(Split-Path $node);$env:PATH"
         $new = $null
         if ($clone -and -not $Archive) {
             $app = $clone
