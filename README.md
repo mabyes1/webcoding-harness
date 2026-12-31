@@ -77,9 +77,9 @@ Paste this into PowerShell:
 irm https://raw.githubusercontent.com/mabyes1/webcoding-harness/main/scripts/windows/setup.ps1 | iex
 ```
 
-It asks what this computer is called and which folder the models may work in. Then it gets Node.js and the program, makes a login password, opens a Tailscale Funnel, starts the server with its tray icon at every sign-in, and checks that it answers from the internet. At the end it shows what to enter in your chat app; continue with [step 4](#4-add-it-to-your-chat-app).
+It asks what this computer is called and which folder the models may work in. Then it gets Node.js and the program, makes a login password, opens a Tailscale Funnel, starts the server with its tray icon at every sign-in, and checks that it answers from the internet. It then walks you through adding the [browser extension](#6-browser-extension-side-panel-and-browser_use), if you want it. At the end it shows what to enter in your chat app; continue with [step 4](#4-add-it-to-your-chat-app).
 
-What is left for you: allowing the Tailscale installation, signing in to Tailscale, and allowing Funnel the first time.
+What is left for you: allowing the Tailscale installation, signing in to Tailscale, allowing Funnel the first time, and a few clicks for the extension, which browsers let only you add.
 
 - **To update,** paste the same line again. Name, folders, address and password are kept.
 - **With a tunnel of your own,** or to change a setting later, run `scripts\windows\setup.ps1` from a clone or from `%LOCALAPPDATA%\WebCodingHarness\app`, for example with `-PublicUrl https://mcp.example.com` or `-Workspace C:\src`.
@@ -180,6 +180,7 @@ The icon shows the server's state:
 - **Right-click** it to:
   - switch between Trusted and YOLO mode (until the next restart);
   - open Admin YOLO;
+  - copy the connector address or the login password;
   - stop, start or restart the server;
   - open the data folder or the server log.
 
@@ -344,6 +345,7 @@ claude mcp add --scope user webcoding-desktop -- node C:\path\to\webcoding-harne
 | --- | --- |
 | The connector cannot connect | `https://<your-address>/healthz` should answer. If not, the tunnel is down or points to the wrong port |
 | Requests are refused, or the login page never appears | `--public-url` must match the tunnel's address exactly: `https://`, the host name, no port, no `/mcp` |
+| You forgot the password | Right-click the tray icon → *Copy login password*, or open `~/.webcoding-harness/oauth-password.txt` |
 | The password is not accepted, then nothing works for a while | Five wrong passwords lock the login for a growing time. Wait, then try again |
 | Every git call takes about 20 seconds | Look for a network path (`//server/share`) in your git config, for example in `safe.directory`. Git waits for it to time out |
 | The extension does not pair | The server and its status page must be running. Open the side panel, then press *Allow* on the status page |

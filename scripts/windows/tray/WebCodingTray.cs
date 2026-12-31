@@ -165,6 +165,8 @@ namespace WebCodingHarness
         private ToolStripMenuItem yoloItem;
         private ToolStripMenuItem restartItem;
         private ToolStripMenuItem startStopItem;
+        private ToolStripMenuItem copyAddressItem;
+        private ToolStripMenuItem copyPasswordItem;
         private ToolStripMenuItem autostartItem;
 
         private Process server;
@@ -666,6 +668,9 @@ namespace WebCodingHarness
             adminCloseItem = new ToolStripMenuItem(Text.Pick("關閉管理員模式", "Close admin mode"), null, (sender, e) => CloseAdmin());
             modeItem.DropDownItems.AddRange(new ToolStripItem[] { trustedItem, yoloItem, adminSeparator, adminOpenItem, adminCloseItem });
 
+            copyAddressItem = new ToolStripMenuItem(Text.Pick("複製 connector 網址", "Copy connector address"), null, (sender, e) => CopyAddress());
+            copyPasswordItem = new ToolStripMenuItem(Text.Pick("複製登入密碼", "Copy login password"), null, (sender, e) => CopyPassword());
+
             restartItem = new ToolStripMenuItem(Text.Pick("重新啟動伺服器", "Restart server"), null, (sender, e) => RestartServer());
             startStopItem = new ToolStripMenuItem("", null, (sender, e) =>
             {
@@ -688,6 +693,7 @@ namespace WebCodingHarness
             {
                 headerItem, statusItem, new ToolStripSeparator(),
                 openItem, modeItem, new ToolStripSeparator(),
+                copyAddressItem, copyPasswordItem, new ToolStripSeparator(),
                 restartItem, startStopItem, folderItem, logItem, new ToolStripSeparator(),
                 autostartItem, exitItem,
             });
@@ -711,6 +717,8 @@ namespace WebCodingHarness
             adminCloseItem.Visible = adminInstalled;
             adminOpenItem.Checked = adminOpen;
             adminCloseItem.Enabled = running && adminOpen;
+            copyAddressItem.Enabled = PublicAddress(config) != null;
+            copyPasswordItem.Enabled = File.Exists(PasswordFile(config));
             restartItem.Enabled = wantRunning || state == State.GaveUp;
             startStopItem.Text = wantRunning ? Text.Pick("停止伺服器", "Stop server") : Text.Pick("啟動伺服器", "Start server");
             bool? autostart = AutostartEnabled();
@@ -774,6 +782,59 @@ namespace WebCodingHarness
             }
             mode = Value(status, "mode", mode);
             Notify("WebCoding Harness", Text.Pick("現在是", "Now in ") + ModeName(mode) + Text.Pick("。", " mode."), ToolTipIcon.Info);
+        }
+
+        /// <summary>What a chat app wants as the connector's address, or null when the server has no public one.</summary>
+        private static string PublicAddress(TrayConfig config)
+        {
+            int index = Array.IndexOf(config.Args, "--public-url");
+            return index >= 0 && index + 1 < config.Args.Length ? config.Args[index + 1].TrimEnd('/') + "/mcp" : null;
+        }
+
+        private static string PasswordFile(TrayConfig config)
+        {
+            return Path.Combine(config.DataDir, "oauth-password.txt");
+        }
+
+        private void CopyAddress()
+        {
+            string address = PublicAddress(config);
+            Copy(() => address, false, Text.Pick("已複製 connector 網址", "Copied the connector address"), address);
+        }
+
+        private void CopyPassword()
+        {
+            Copy(() => File.ReadAllText(PasswordFile(config), Encoding.UTF8).Trim(), true,
+                Text.Pick("已複製登入密碼", "Copied the login password"),
+                Text.Pick("貼到聊天 App 開啟的登入頁。別貼進聊天裡。", "Paste it into the login page your chat app opens, not into the chat."));
+        }
+
+        private void Copy(Func<string> read, bool secret, string title, string message)
+        {
+            try
+            {
+                PutOnClipboard(read(), secret);
+                Notify(title, message, ToolTipIcon.Info);
+            }
+            catch (Exception error)
+            {
+                // Another program can hold the clipboard, and the file can be gone.
+                Notify(Text.Pick("無法複製", "Could not copy"), error.Message, ToolTipIcon.Warning);
+            }
+        }
+
+        /// <summary>A secret stays out of the clipboard history (Win+V) and is not synced to other devices.</summary>
+        private static void PutOnClipboard(string text, bool secret)
+        {
+            DataObject data = new DataObject();
+            data.SetText(text);
+            if (secret)
+            {
+                data.SetData("ExcludeClipboardContentFromMonitorProcessing", new MemoryStream(new byte[4]));
+                data.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4]));
+                data.SetData("CanUploadToCloudClipboard", new MemoryStream(new byte[4]));
+            }
+            Clipboard.SetDataObject(data, true, 5, 100);
         }
 
         private void OpenStatusPage()

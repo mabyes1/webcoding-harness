@@ -264,22 +264,32 @@ param(
     function Test-PublicAddress([string]$Url, [int]$Port, [int]$Seconds) {
         $hostName = ([uri]$Url).Host
         $started = ConvertFrom-Health (Get-Health "http://127.0.0.1:$Port")
-        $until = (Get-Date).AddSeconds($Seconds)
-        while ($true) {
+        $began = Get-Date
+        $reached = $false
+        while (-not $reached) {
+            $state = 'the new address is not known on the internet yet'
             try {
                 $answer = Invoke-RestMethod "https://dns.google/resolve?name=$hostName&type=A" -TimeoutSec 10
                 $address = @($answer.Answer | Where-Object { $_.type -eq 1 } | ForEach-Object { $_.data })[0]
-                # The same start time: the answer came from this server and not from another one at that address.
-                if ($address -and (ConvertFrom-Health (Get-Health $Url "${hostName}:443:$address")) -eq $started) { return $true }
+                if ($address) {
+                    $state = 'the address is known, the server does not answer through it yet'
+                    # The same start time: the answer came from this server and not from another one at that address.
+                    $reached = (ConvertFrom-Health (Get-Health $Url "${hostName}:443:$address")) -eq $started
+                }
             }
             catch { Write-Verbose "Not yet: $_" }
-            if ((Get-Date) -ge $until) { return $false }
+            $waited = [int]((Get-Date) - $began).TotalSeconds
+            if ($reached -or $waited -ge $Seconds) { break }
+            # On one line that keeps changing, so that waiting does not look like hanging.
+            Write-Host ("`r  Waited $waited s of at most $Seconds s: $state".PadRight(100)) -NoNewline
             Start-Sleep -Seconds 3
         }
+        Write-Host ''
+        return $reached
     }
 
     function Get-Health([string]$Url, [string]$Resolve) {
-        $options = @('-s', '-m', '20')
+        $options = @('-s', '-m', '10')
         if ($Resolve) { $options += @('--resolve', $Resolve) }
         return & (Join-Path $env:WINDIR 'System32\curl.exe') @options "$Url/healthz" | Out-String
     }
@@ -288,6 +298,56 @@ param(
     function ConvertFrom-Health([string]$Text) {
         if ($Text -match '"started_at"\s*:\s*"([^"]+)"') { return $Matches[1] }
         throw 'The server did not answer.'
+    }
+
+    # The browsers the server knows: connected, paired, and pending (asking to be paired).
+    function Get-Browsers([int]$ConsolePort) {
+        return (Invoke-RestMethod "http://127.0.0.1:$ConsolePort/api/status" -TimeoutSec 5).browsers
+    }
+
+    # Wait for the browser to get to the next stage. Nothing when it did not in time.
+    function Wait-Browser([int]$ConsolePort, [string]$For, [int]$Seconds) {
+        $began = Get-Date
+        while ($true) {
+            $browsers = Get-Browsers $ConsolePort
+            $found = @($browsers.paired) + $(if ($For -eq 'pending') { @($browsers.pending) }) | Where-Object { $_ } | Select-Object -Last 1
+            $waited = [int]((Get-Date) - $began).TotalSeconds
+            if ($found -or $waited -ge $Seconds) { break }
+            Write-Host ("`r  Waiting for the browser: $waited s of at most $Seconds s".PadRight(80)) -NoNewline
+            Start-Sleep -Seconds 1
+        }
+        Write-Host ''
+        return $found
+    }
+
+    # Browsers let nobody but their user load an extension from a folder, so this goes through it with them.
+    function Install-Extension([string]$Folder, [int]$ConsolePort) {
+        $browser = foreach ($name in 'chrome', 'msedge') {
+            foreach ($root in 'HKCU:', 'HKLM:') {
+                $key = Get-Item "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\$name.exe" -ErrorAction SilentlyContinue
+                if ($key -and (Test-Path ([string]$key.GetValue('')).Trim('"'))) { @{ Name = $name; Exe = ([string]$key.GetValue('')).Trim('"') } }
+            }
+        }
+        $browser = @($browser)[0]
+        if (-not $browser) { Write-Host 'Neither Chrome nor Edge is installed, so there is nothing to add it to.'; return }
+        $page = if ($browser.Name -eq 'chrome') { 'chrome://extensions' } else { 'edge://extensions' }
+        # A browser does not open this page when another program asks for it.
+        Set-Clipboard $page
+        Start-Process $browser.Exe '--new-window about:blank'
+        Write-Host "`n  1. In the browser window that opened, paste the address (it is copied: $page) and press Enter."
+        Write-Host '     Turn on "Developer mode" there.'
+        Read-Host '     Then press Enter here' | Out-Null
+        Set-Clipboard $Folder
+        Write-Host "`n  2. Press `"Load unpacked`", paste the folder (it is copied) and choose it:"
+        Write-Host "     $Folder"
+        $found = Wait-Browser $ConsolePort 'pending' 180
+        if ($found -and $found.code) {
+            Write-Host "`n  3. Press `"Allow`" on the page that opens now. The code there is $($found.code)."
+            Start-Process "http://127.0.0.1:$ConsolePort/"
+            $found = Wait-Browser $ConsolePort 'paired' 120
+        }
+        if ($found) { Write-Host '  The browser is connected.' -ForegroundColor Green; return }
+        Write-Host '  The browser did not connect. Nothing else depends on it: run setup again to try once more.' -ForegroundColor Yellow
     }
 
     # --- What to install -------------------------------------------------------------------------------
@@ -374,6 +434,14 @@ param(
         Remove-Item -Recurse -Force $staging -ErrorAction SilentlyContinue
     }
 
+    $extension = Join-Path $app 'extension'
+    if (-not @((Get-Browsers $consolePort).paired | Where-Object { $_ }).Count) {
+        Write-Step 'Browser extension: a side panel that shows what the models do, and lets them work in web pages'
+        if ($Quiet) { Write-Host "Load it yourself on chrome://extensions, from $extension" }
+        elseif ((Read-Answer 'Add it to your browser now? yes or no' 'yes') -match '^y') { Install-Extension $extension $consolePort }
+        else { Write-Host 'Run setup again when you want it.' }
+    }
+
     # --- What to do in the chat app --------------------------------------------------------------------
 
     $address = "$($PublicUrl[0])/mcp"
@@ -388,6 +456,7 @@ param(
     Write-Host "  Description  Files, commands and apps on my computer $Name"
     Write-Host "  Address      $address"
     Write-Host "  Password     in $passwordFile"
+    Write-Host '               Later: right-click the tray icon, Copy login password'
     Write-Host "`nThe app asks for the password once. Status page: http://127.0.0.1:$consolePort/"
     if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
         Write-Host 'Git is not installed. Everything but the git tools works without it: https://git-scm.com/download/win'

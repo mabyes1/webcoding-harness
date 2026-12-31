@@ -77,9 +77,9 @@ WebCoding Harness 是一個跑在你電腦上的 [MCP](https://modelcontextproto
 irm https://raw.githubusercontent.com/mabyes1/webcoding-harness/main/scripts/windows/setup.ps1 | iex
 ```
 
-它會問你這台電腦叫什麼、AI 可以在哪個資料夾工作。接著自動下載 Node.js 和程式、產生登入密碼、開好 Tailscale Funnel、設定登入時自動啟動和系統匣圖示，最後從外網實際連一次確認。結束時會列出要填進聊天 App 的內容，接著看[第 4 步](#4-加進聊天-app)就好。
+它會問你這台電腦叫什麼、AI 可以在哪個資料夾工作。接著自動下載 Node.js 和程式、產生登入密碼、開好 Tailscale Funnel、設定登入時自動啟動和系統匣圖示，最後從外網實際連一次確認。需要的話，它也會一步步帶你裝好[瀏覽器擴充](#6-瀏覽器擴充側邊欄和-browser_use)。結束時會列出要填進聊天 App 的內容，接著看[第 4 步](#4-加進聊天-app)就好。
 
-要你自己動手的只有：同意安裝 Tailscale、登入 Tailscale，以及第一次允許 Funnel。
+要你自己動手的只有：同意安裝 Tailscale、登入 Tailscale、第一次允許 Funnel，以及裝擴充時按幾下（瀏覽器規定這一步只能由你自己來）。
 
 - **更新：** 再貼一次同一行。名稱、資料夾、網址和密碼都會保留。
 - **用自己的通道，或之後要改設定：** 從 clone 下來的資料夾或 `%LOCALAPPDATA%\WebCodingHarness\app` 執行 `scripts\windows\setup.ps1`，例如加上 `-PublicUrl https://mcp.example.com` 或 `-Workspace C:\src`。
@@ -180,6 +180,7 @@ npm start -- --workspace C:\src\my-project --public-url https://mcp.example.com
 - **右鍵**可以：
   - 切換一般模式和 YOLO 模式（只到下次重啟為止）；
   - 開啟 Admin YOLO；
+  - 複製 connector 網址或登入密碼；
   - 停止、啟動或重啟伺服器；
   - 打開資料夾或伺服器記錄檔。
 
@@ -344,6 +345,7 @@ claude mcp add --scope user webcoding-desktop -- node C:\path\to\webcoding-harne
 | --- | --- |
 | connector 連不上 | 開 `https://<你的網址>/healthz` 應該有回應。沒有的話，就是通道沒開，或指到錯的 port |
 | 請求被拒，或一直沒出現登入頁 | `--public-url` 必須和通道網址完全一致：`https://` 加主機名稱，不帶 port，也不帶 `/mcp` |
+| 忘記密碼 | 系統匣圖示按右鍵 →「複製登入密碼」，或打開 `~/.webcoding-harness/oauth-password.txt` |
 | 密碼不被接受，之後一段時間都不能用 | 連錯五次會鎖住登入，錯越多次鎖越久。等一下再試 |
 | 每次 git 都卡 20 秒左右 | 檢查 git 設定裡有沒有網路路徑（`//server/share`），例如寫在 `safe.directory` 裡。git 會等它逾時 |
 | 擴充配對不起來 | 伺服器和狀態頁都要在執行中。打開側邊欄，再到狀態頁按*允許* |

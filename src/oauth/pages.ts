@@ -48,6 +48,8 @@ export function loginPage(fields: LoginPageFields, clientName: string | undefine
       '<input type="password" id="password" name="password" autocomplete="current-password" required autofocus>' +
       '<button type="submit" id="submit">Approve</button>' +
       '</form>' +
+      '<p class="muted">Forgot it? On that computer, right-click the WebCoding Harness tray icon and choose <em>Copy login password</em>, ' +
+      'or open <code>oauth-password.txt</code> in the <code>.webcoding-harness</code> folder of your user profile.</p>' +
       // Submitting twice would mint two codes and leave the client holding a stale one.
       `<script nonce="${nonce}">document.getElementById('login').addEventListener('submit',function(){` +
       "var b=document.getElementById('submit');b.disabled=true;b.textContent='Approving...';});</script>",
