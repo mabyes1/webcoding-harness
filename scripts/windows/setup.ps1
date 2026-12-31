@@ -172,7 +172,8 @@ param(
         $quote = { param($value) "'" + ([string]$value).Replace("'", "''") + "'" }
         $call = "& $(& $quote $File)"
         foreach ($key in $Arguments.Keys) {
-            $call += " -$key " + ((@($Arguments[$key]) | ForEach-Object { & $quote $_ }) -join ',')
+            if ($Arguments[$key] -is [bool]) { $call += " -${key}:`$$($Arguments[$key])" }
+            else { $call += " -$key " + ((@($Arguments[$key]) | ForEach-Object { & $quote $_ }) -join ',') }
         }
         $command = "try { $call } catch { Write-Host `$_ -ForegroundColor Red; exit 1 }"
         $runner = Join-Path $staging 'run.ps1'
@@ -417,9 +418,9 @@ param(
         Write-Step 'Starting the server'
         $main = Join-Path $app 'src\main.ts'
         if ($earlier['main'] -and ($new -or $earlier['main'] -ne $main)) {
-            # The earlier copy knows how to stop itself. In the same clone, install-autostart.ps1 does that.
-            $stop = Join-Path (Split-Path (Split-Path $earlier['main'])) 'scripts\windows\uninstall-autostart.ps1'
-            if (Test-Path $stop) { Invoke-Script $stop @{ TaskName = $TaskName; DataDir = $DataDir } }
+            # In the same clone, install-autostart.ps1 does this.
+            $stop = Join-Path $(if ($new) { $new } else { $app }) 'scripts\windows\uninstall-autostart.ps1'
+            Invoke-Script $stop @{ TaskName = $TaskName; DataDir = $DataDir; Program = (Split-Path (Split-Path $earlier['main'])); KeepTask = $true }
         }
         if ($new) { Switch-Program $new $app }
         Invoke-Script (Join-Path $app 'scripts\windows\install-autostart.ps1') @{
@@ -437,9 +438,9 @@ param(
     $extension = Join-Path $app 'extension'
     if (-not @((Get-Browsers $consolePort).paired | Where-Object { $_ }).Count) {
         Write-Step 'Browser extension: a side panel that shows what the models do, and lets them work in web pages'
-        if ($Quiet) { Write-Host "Load it yourself on chrome://extensions, from $extension" }
+        if ($Quiet) { Write-Host 'Not added yet. Its folder is shown below.' }
         elseif ((Read-Answer 'Add it to your browser now? yes or no' 'yes') -match '^y') { Install-Extension $extension $consolePort }
-        else { Write-Host 'Run setup again when you want it.' }
+        else { Write-Host 'Run setup again when you want it, or load the folder shown below yourself.' }
     }
 
     # --- What to do in the chat app --------------------------------------------------------------------
@@ -457,6 +458,9 @@ param(
     Write-Host "  Address      $address"
     Write-Host "  Password     in $passwordFile"
     Write-Host '               Later: right-click the tray icon, Copy login password'
+    Write-Host "`nBrowser extension, to load on chrome://extensions:`n"
+    Write-Host "  Folder       $extension"
+    Write-Host "               Later: right-click the tray icon, Open browser extension folder"
     Write-Host "`nThe app asks for the password once. Status page: http://127.0.0.1:$consolePort/"
     if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
         Write-Host 'Git is not installed. Everything but the git tools works without it: https://git-scm.com/download/win'

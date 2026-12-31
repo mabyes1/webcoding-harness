@@ -350,7 +350,9 @@ namespace WebCodingHarness
                     foreach (ManagementBaseObject item in searcher.Get())
                     {
                         string line = item["CommandLine"] as string;
-                        if (line == null || line.IndexOf(config.Main, StringComparison.OrdinalIgnoreCase) < 0)
+                        // A copy with --stdio belongs to the client that started it.
+                        if (line == null || line.IndexOf(config.Main, StringComparison.OrdinalIgnoreCase) < 0
+                            || (line + " ").Contains(" --stdio "))
                         {
                             continue;
                         }
@@ -685,6 +687,8 @@ namespace WebCodingHarness
                 }
             });
             ToolStripMenuItem folderItem = new ToolStripMenuItem(Text.Pick("開啟資料夾", "Open data folder"), null, (sender, e) => Open(config.DataDir));
+            string extension = Path.Combine(config.WorkDir, "extension");
+            ToolStripMenuItem extensionItem = new ToolStripMenuItem(Text.Pick("開啟瀏覽器擴充資料夾", "Open browser extension folder"), null, (sender, e) => Open(extension));
             ToolStripMenuItem logItem = new ToolStripMenuItem(Text.Pick("開啟伺服器記錄", "Open server log"), null, (sender, e) => Open(config.Log));
             autostartItem = new ToolStripMenuItem(Text.Pick("登入 Windows 時啟動", "Start when I sign in"), null, (sender, e) => ToggleAutostart());
             ToolStripMenuItem exitItem = new ToolStripMenuItem(Text.Pick("結束", "Exit"), null, (sender, e) => Quit());
@@ -694,7 +698,7 @@ namespace WebCodingHarness
                 headerItem, statusItem, new ToolStripSeparator(),
                 openItem, modeItem, new ToolStripSeparator(),
                 copyAddressItem, copyPasswordItem, new ToolStripSeparator(),
-                restartItem, startStopItem, folderItem, logItem, new ToolStripSeparator(),
+                restartItem, startStopItem, folderItem, extensionItem, logItem, new ToolStripSeparator(),
                 autostartItem, exitItem,
             });
             menu.Opening += (sender, e) => RefreshMenu();

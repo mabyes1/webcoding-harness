@@ -182,7 +182,7 @@ npm start -- --workspace C:\src\my-project --public-url https://mcp.example.com
   - 開啟 Admin YOLO；
   - 複製 connector 網址或登入密碼；
   - 停止、啟動或重啟伺服器；
-  - 打開資料夾或伺服器記錄檔。
+  - 打開資料夾、瀏覽器擴充的資料夾或伺服器記錄檔。
 
 通道不在這裡面。Tailscale 或 cloudflared 照第 3 步的設定，自己保持開著。
 

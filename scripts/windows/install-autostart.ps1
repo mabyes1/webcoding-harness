@@ -64,14 +64,44 @@ if ($PublicUrl.Count -gt 0 -and -not (Test-Path (Join-Path $DataDir 'oauth-passw
     throw "A public URL needs a login password. Put one of at least 12 characters in $(Join-Path $DataDir 'oauth-password.txt') and run this again."
 }
 
+# The task comes first: when it cannot be registered, whatever is running now keeps running.
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+$action = New-ScheduledTaskAction -Execute $tray -Argument "`"$trayConfig`"" -WorkingDirectory $repo
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
+# Limited: the server and every command it runs have your ordinary rights, never administrator rights.
+$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+$taskSettings = New-ScheduledTaskSettingsSet `
+    -MultipleInstances IgnoreNew `
+    -RestartCount 999 `
+    -RestartInterval (New-TimeSpan -Minutes 1) `
+    -ExecutionTimeLimit ([TimeSpan]::Zero) `
+    -AllowStartIfOnBatteries `
+    -DontStopIfGoingOnBatteries `
+    -StartWhenAvailable
+
+try {
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $taskSettings `
+        -Description 'WebCoding Harness: lets web chat assistants work on code on this machine. Starts its tray icon.' -Force -ErrorAction Stop | Out-Null
+}
+catch {
+    # A task that an administrator PowerShell made can only be changed by an administrator. One that already starts this tray program will do.
+    $existing = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    $same = $existing -and $existing.State -ne 'Disabled' -and @($existing.Actions).Count -eq 1 -and
+        $existing.Actions[0].Execute -eq $tray -and $existing.Actions[0].Arguments -eq "`"$trayConfig`""
+    if (-not $same) {
+        throw "Could not register the task '$TaskName': $($_.Exception.Message) If an administrator made it earlier, remove it once in an administrator PowerShell: Unregister-ScheduledTask -TaskName '$TaskName'"
+    }
+}
+
 # Stop what an earlier install started. Stopping the task ends only the program it launched, so
 # the tray program (or, before it, the script launcher) and the server are ended here as well.
+# A copy with --stdio belongs to the client that started it, such as a coding assistant, and is left alone.
 Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 Get-Process -Name 'WebCodingTray' -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -eq $tray } |
     ForEach-Object { Stop-Process -Id $_.Id -Force; $_.WaitForExit(5000) | Out-Null }
 Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" |
-    Where-Object { $_.CommandLine -and $_.CommandLine.Contains($main) } |
+    Where-Object { $_.CommandLine -and $_.CommandLine.Contains($main) -and $_.CommandLine -notmatch ' --stdio( |$)' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Remove-Item -Path (Join-Path $DataDir 'start-hidden.vbs') -ErrorAction SilentlyContinue
 
@@ -104,22 +134,6 @@ $settings = [ordered]@{
 }
 ConvertTo-Json -InputObject $settings -Depth 3 | Set-Content -Path $trayConfig -Encoding utf8
 
-$user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-$action = New-ScheduledTaskAction -Execute $tray -Argument "`"$trayConfig`"" -WorkingDirectory $repo
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
-# Limited: the server and every command it runs have your ordinary rights, never administrator rights.
-$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-$taskSettings = New-ScheduledTaskSettingsSet `
-    -MultipleInstances IgnoreNew `
-    -RestartCount 999 `
-    -RestartInterval (New-TimeSpan -Minutes 1) `
-    -ExecutionTimeLimit ([TimeSpan]::Zero) `
-    -AllowStartIfOnBatteries `
-    -DontStopIfGoingOnBatteries `
-    -StartWhenAvailable
-
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $taskSettings `
-    -Description 'WebCoding Harness: lets web chat assistants work on code on this machine. Starts its tray icon.' -Force | Out-Null
 $before = (Get-Date).ToUniversalTime().AddSeconds(-2)
 Start-ScheduledTask -TaskName $TaskName
 

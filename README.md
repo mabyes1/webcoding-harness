@@ -182,7 +182,7 @@ The icon shows the server's state:
   - open Admin YOLO;
   - copy the connector address or the login password;
   - stop, start or restart the server;
-  - open the data folder or the server log.
+  - open the data folder, the browser extension's folder or the server log.
 
 The tunnel is not part of this. Keep Tailscale or cloudflared running as you set it up in step 3.
 
