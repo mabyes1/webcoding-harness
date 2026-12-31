@@ -66,8 +66,15 @@ namespace WebCodingHarness
 
     internal static class Text
     {
-        private static readonly bool Chinese =
-            CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+        private static readonly bool Chinese = Language().StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>The first language in Windows' settings. The culture a .NET Framework program starts with can be another one.</summary>
+        private static string Language()
+        {
+            string[] languages = Registry.GetValue(
+                @"HKEY_CURRENT_USER\Control Panel\International\User Profile", "Languages", null) as string[];
+            return languages != null && languages.Length > 0 ? languages[0] : CultureInfo.CurrentUICulture.Name;
+        }
 
         public static string Pick(string chinese, string english)
         {

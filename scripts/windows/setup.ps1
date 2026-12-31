@@ -14,7 +14,8 @@
         irm https://raw.githubusercontent.com/mabyes1/webcoding-harness/main/scripts/windows/setup.ps1 | iex
 
     Only installing Tailscale needs administrator rights, and Windows asks for them then.
-    This file is ASCII and works in Windows PowerShell 5.1, which is what a new Windows has.
+    This file is ASCII and works in Windows PowerShell 5.1, which is what a new Windows has. Its messages in
+    other languages are in the lang folder next to it.
 
 .EXAMPLE
     .\setup.ps1 -Name laptop -Workspace 'C:\src'
@@ -47,6 +48,9 @@ param(
 
     [string]$TaskName = 'WebCoding Harness',
 
+    # The language of the messages, such as en or zh-TW. Without it, the first language of this Windows user.
+    [string]$Language = '',
+
     # Ask nothing: use the values given, those of an earlier install, or the defaults.
     [switch]$Quiet
 )
@@ -60,6 +64,51 @@ param(
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $minimumNode = [version]'22.18.0'
+
+    # The name of the translation for a language, or nothing for English and languages without one.
+    function Get-TranslationName([string]$Tag) {
+        if ($Tag -match '^zh') { return 'zh-TW' }
+    }
+
+    # The messages in the user's language, as a table of English text -> translation. Without one, setup speaks English.
+    function Read-Translation([string]$ScriptRoot) {
+        $words = @{}
+        $tag = $Language
+        if (-not $tag) {
+            # The first language in Windows' settings. PowerShell's own culture can be another one.
+            $tag = @((Get-ItemProperty 'HKCU:\Control Panel\International\User Profile' -ErrorAction SilentlyContinue).Languages)[0]
+            if (-not $tag) { $tag = (Get-Culture).Name }
+        }
+        $name = Get-TranslationName $tag
+        if (-not $name) { return $words }
+        try {
+            $file = if ($ScriptRoot) { Join-Path $ScriptRoot "lang\$name.json" }
+            if ($file -and (Test-Path $file)) { $text = [IO.File]::ReadAllText($file) }
+            else {
+                $client = New-Object Net.WebClient
+                $client.Encoding = [Text.Encoding]::UTF8
+                $text = $client.DownloadString("https://raw.githubusercontent.com/mabyes1/webcoding-harness/main/scripts/windows/lang/$name.json")
+            }
+            foreach ($entry in ($text | ConvertFrom-Json).PSObject.Properties) { $words[$entry.Name] = $entry.Value }
+        }
+        catch { Write-Verbose "No translation: $_" }
+        return $words
+    }
+
+    # A message in the user's language, with {0}, {1} filled in from the arguments after it.
+    function T([string]$Text) {
+        if ($words -and $words[$Text]) { $Text = $words[$Text] }
+        if ($args.Count) { return $Text -f $args }
+        return $Text
+    }
+
+    # Write over the line written before. Chinese characters are two columns wide, so what is left of a longer line is counted in columns.
+    function Write-Over([string]$Text, [hashtable]$Line) {
+        $width = 0
+        foreach ($char in $Text.ToCharArray()) { $width += $(if ([int]$char -ge 0x2E80) { 2 } else { 1 }) }
+        Write-Host ("`r" + $Text + ' ' * [Math]::Max(0, [int]$Line.Width - $width)) -NoNewline
+        $Line.Width = $width
+    }
 
     function Write-Step([string]$Text) { Write-Host "`n> $Text" -ForegroundColor Cyan }
 
@@ -75,7 +124,7 @@ param(
         $machine = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE
         if ($machine -eq 'ARM64') { return 'arm64' }
         if ($machine -eq 'AMD64') { return 'x64' }
-        throw "This kind of processor is not supported: $machine."
+        throw (T 'This kind of processor is not supported: {0}.' $machine)
     }
 
     function Save-Url([string]$Url, [string]$File) {
@@ -86,7 +135,7 @@ param(
         New-Item -ItemType Directory -Force $Folder | Out-Null
         # Windows' own tar: much faster than Expand-Archive. By full path, since Git brings a tar that cannot read zip files.
         & (Join-Path $env:WINDIR 'System32\tar.exe') -xf $File -C $Folder
-        if ($LASTEXITCODE -ne 0) { throw "Could not unpack $File." }
+        if ($LASTEXITCODE -ne 0) { throw (T 'Could not unpack {0}.' $File) }
     }
 
     # What an earlier install starts the server with: its main.ts, and a table of option -> values.
@@ -117,14 +166,14 @@ param(
         $base = 'https://nodejs.org/dist/latest-v24.x'
         $sums = [string](Invoke-RestMethod "$base/SHASUMS256.txt" -TimeoutSec 60)
         if ($sums -notmatch "(?m)^([0-9a-f]{64})\s+(node-v[\d.]+-win-$(Get-Architecture))\.zip\s*$") {
-            throw "Could not find a Node.js download at $base."
+            throw (T 'Could not find a Node.js download at {0}.' $base)
         }
         $sum = $Matches[1]
         $release = $Matches[2]
-        Write-Host "Downloading $release (used only by WebCoding Harness)"
+        Write-Host (T 'Downloading {0} (used only by WebCoding Harness)' $release)
         $zip = Join-Path $staging 'node.zip'
         Save-Url "$base/$release.zip" $zip
-        if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $sum) { throw 'The Node.js download is damaged. Run this again.' }
+        if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $sum) { throw (T 'The Node.js download is damaged. Run this again.') }
         Expand-Zip $zip $staging
         Move-Item (Join-Path $staging $release) $InstallDir
         return Join-Path $InstallDir "$release\node.exe"
@@ -134,8 +183,8 @@ param(
         Push-Location $Folder
         try {
             # npm.cmd by name: plain `npm` can be npm.ps1, which a new Windows refuses to run.
-            & (Join-Path (Split-Path $node) 'npm.cmd') ci --omit=dev --no-audit --no-fund --loglevel=error | Out-Host
-            if ($LASTEXITCODE -ne 0) { throw 'npm could not install the packages. The messages above say why.' }
+            & (Join-Path (Split-Path $node) 'npm.cmd') ci --omit=dev --no-audit --no-fund --loglevel=error | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw (T 'npm could not install the packages. The messages above say why.') }
         }
         finally { Pop-Location }
     }
@@ -143,7 +192,7 @@ param(
     # Download the program and its packages, ready to be put in place.
     function Get-Program {
         $source = if ($Archive) { $Archive } else { 'https://github.com/mabyes1/webcoding-harness/archive/refs/heads/main.zip' }
-        Write-Host "Getting $source"
+        Write-Host (T 'Getting {0}' $source)
         $zip = Join-Path $staging 'program.zip'
         if (Test-Path $source -PathType Leaf) { Copy-Item $source $zip } else { Save-Url $source $zip }
         $unpacked = Join-Path $staging 'program'
@@ -151,7 +200,7 @@ param(
         # GitHub puts everything in one folder named after the branch.
         $folder = @($unpacked) + @(Get-ChildItem $unpacked -Directory | ForEach-Object { $_.FullName }) |
             Where-Object { Test-Path (Join-Path $_ 'src\main.ts') } | Select-Object -First 1
-        if (-not $folder) { throw "$source does not contain WebCoding Harness." }
+        if (-not $folder) { throw (T '{0} does not contain WebCoding Harness.' $source) }
         Install-Packages $folder
         return $folder
     }
@@ -179,8 +228,11 @@ param(
         $runner = Join-Path $staging 'run.ps1'
         # With a byte order mark, so Windows PowerShell reads paths in any language correctly.
         [IO.File]::WriteAllText($runner, $command, (New-Object Text.UTF8Encoding $true))
-        & (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $runner | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "$(Split-Path -Leaf $File) did not finish. The message above says why." }
+        & (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $runner | Tee-Object -Variable output | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            $output | Out-Host
+            throw (T '{0} did not finish. The message above says why.' (Split-Path -Leaf $File))
+        }
     }
 
     function New-Password {
@@ -202,15 +254,15 @@ param(
         if (Test-Path $exe) { return $exe }
         $architecture = if ((Get-Architecture) -eq 'arm64') { 'arm64' } else { 'amd64' }
         $msi = Join-Path $staging 'tailscale.msi'
-        Write-Host 'Downloading Tailscale'
+        Write-Host (T 'Downloading Tailscale')
         Save-Url "https://pkgs.tailscale.com/stable/tailscale-setup-latest-$architecture.msi" $msi
         $signature = Get-AuthenticodeSignature $msi
         if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O="?Tailscale Inc') {
-            throw 'The Tailscale download is not signed by Tailscale. It was not installed.'
+            throw (T 'The Tailscale download is not signed by Tailscale. It was not installed.')
         }
-        Write-Host 'Windows now asks for permission to install Tailscale.'
+        Write-Host (T 'Windows now asks for permission to install Tailscale.')
         $process = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /passive /norestart" -Verb RunAs -Wait -PassThru
-        if (-not (Test-Path $exe)) { throw "Tailscale was not installed (code $($process.ExitCode))." }
+        if (-not (Test-Path $exe)) { throw (T 'Tailscale was not installed (code {0}).' $process.ExitCode) }
         return $exe
     }
 
@@ -223,13 +275,13 @@ param(
     function Get-FunnelConflict($Funnel, [string]$HostName, [int]$Port) {
         $site = if ($Funnel.Web) { $Funnel.Web.PSObject.Properties | Where-Object { $_.Name -eq "${HostName}:443" } }
         if (-not $site) {
-            if ($Funnel.TCP.'443') { return "Tailscale already uses port 443 of $HostName for something else." }
+            if ($Funnel.TCP.'443') { return T 'Tailscale already uses port 443 of {0} for something else.' $HostName }
             return
         }
         foreach ($handler in $site.Value.Handlers.PSObject.Properties) {
             if ($handler.Name -ne '/' -or $handler.Value.Proxy -notmatch "^http://(127\.0\.0\.1|localhost):$Port/?$") {
-                $target = if ($handler.Value.Proxy) { $handler.Value.Proxy } else { 'something else' }
-                return "https://$HostName$($handler.Name) already leads to $target."
+                $target = if ($handler.Value.Proxy) { $handler.Value.Proxy } else { T 'something else' }
+                return T '{0} already leads to {1}.' "https://$HostName$($handler.Name)" $target
             }
         }
     }
@@ -239,23 +291,23 @@ param(
         $exe = Install-Tailscale
         $status = Get-TailscaleStatus $exe
         if (-not $status -or $status.BackendState -ne 'Running') {
-            Write-Host 'Sign in to Tailscale: open the address below. A free account is enough.'
+            Write-Host (T 'Sign in to Tailscale: open the address below. A free account is enough.')
             & $exe up | Out-Host
             $status = Get-TailscaleStatus $exe
-            if (-not $status -or $status.BackendState -ne 'Running') { throw 'Tailscale is not connected. Sign in from its tray icon and run this again.' }
+            if (-not $status -or $status.BackendState -ne 'Running') { throw (T 'Tailscale is not connected. Sign in from its tray icon and run this again.') }
         }
         $hostName = ([string]$status.Self.DNSName).TrimEnd('.')
-        if (-not $hostName) { throw 'Tailscale has no name for this computer. Turn on MagicDNS at https://login.tailscale.com/admin/dns and run this again.' }
+        if (-not $hostName) { throw (T 'Tailscale has no name for this computer. Turn on MagicDNS at {0} and run this again.' 'https://login.tailscale.com/admin/dns') }
 
         $funnel = & $exe funnel status --json | Out-String | ConvertFrom-Json
         $conflict = Get-FunnelConflict $funnel $hostName $Port
         if ($conflict) {
-            throw "$conflict It was left as it is. Remove it with 'tailscale funnel reset', or use a tunnel of your own with -PublicUrl."
+            throw ("$conflict " + (T "It was left as it is. Remove it with 'tailscale funnel reset', or use a tunnel of your own with -PublicUrl."))
         }
         if (-not $funnel.AllowFunnel."${hostName}:443") {
-            Write-Host 'The first time, Tailscale shows an address where you allow Funnel. Setup goes on by itself afterwards.'
+            Write-Host (T 'The first time, Tailscale shows an address where you allow Funnel. Setup goes on by itself afterwards.')
             & $exe funnel --bg $Port | Out-Host
-            if ($LASTEXITCODE -ne 0) { throw 'Tailscale could not open the Funnel. The message above says why.' }
+            if ($LASTEXITCODE -ne 0) { throw (T 'Tailscale could not open the Funnel. The message above says why.') }
         }
         return "https://$hostName"
     }
@@ -266,14 +318,15 @@ param(
         $hostName = ([uri]$Url).Host
         $started = ConvertFrom-Health (Get-Health "http://127.0.0.1:$Port")
         $began = Get-Date
+        $line = @{}
         $reached = $false
         while (-not $reached) {
-            $state = 'the new address is not known on the internet yet'
+            $state = T 'the new address is not known on the internet yet'
             try {
                 $answer = Invoke-RestMethod "https://dns.google/resolve?name=$hostName&type=A" -TimeoutSec 10
                 $address = @($answer.Answer | Where-Object { $_.type -eq 1 } | ForEach-Object { $_.data })[0]
                 if ($address) {
-                    $state = 'the address is known, the server does not answer through it yet'
+                    $state = T 'the address is known, the server does not answer through it yet'
                     # The same start time: the answer came from this server and not from another one at that address.
                     $reached = (ConvertFrom-Health (Get-Health $Url "${hostName}:443:$address")) -eq $started
                 }
@@ -282,7 +335,7 @@ param(
             $waited = [int]((Get-Date) - $began).TotalSeconds
             if ($reached -or $waited -ge $Seconds) { break }
             # On one line that keeps changing, so that waiting does not look like hanging.
-            Write-Host ("`r  Waited $waited s of at most $Seconds s: $state".PadRight(100)) -NoNewline
+            Write-Over (T '  Waited {0} s of at most {1} s: {2}' $waited $Seconds $state) $line
             Start-Sleep -Seconds 3
         }
         Write-Host ''
@@ -298,7 +351,7 @@ param(
     # The start time as text. Not through ConvertFrom-Json, which turns it into a date in some versions of PowerShell.
     function ConvertFrom-Health([string]$Text) {
         if ($Text -match '"started_at"\s*:\s*"([^"]+)"') { return $Matches[1] }
-        throw 'The server did not answer.'
+        throw (T 'The server did not answer.')
     }
 
     # The browsers the server knows: connected, paired, and pending (asking to be paired).
@@ -309,12 +362,13 @@ param(
     # Wait for the browser to get to the next stage. Nothing when it did not in time.
     function Wait-Browser([int]$ConsolePort, [string]$For, [int]$Seconds) {
         $began = Get-Date
+        $line = @{}
         while ($true) {
             $browsers = Get-Browsers $ConsolePort
             $found = @($browsers.paired) + $(if ($For -eq 'pending') { @($browsers.pending) }) | Where-Object { $_ } | Select-Object -Last 1
             $waited = [int]((Get-Date) - $began).TotalSeconds
             if ($found -or $waited -ge $Seconds) { break }
-            Write-Host ("`r  Waiting for the browser: $waited s of at most $Seconds s".PadRight(80)) -NoNewline
+            Write-Over (T '  Waiting for the browser: {0} s of at most {1} s' $waited $Seconds) $line
             Start-Sleep -Seconds 1
         }
         Write-Host ''
@@ -330,46 +384,47 @@ param(
             }
         }
         $browser = @($browser)[0]
-        if (-not $browser) { Write-Host 'Neither Chrome nor Edge is installed, so there is nothing to add it to.'; return }
+        if (-not $browser) { Write-Host (T 'Neither Chrome nor Edge is installed, so there is nothing to add it to.'); return }
         $page = if ($browser.Name -eq 'chrome') { 'chrome://extensions' } else { 'edge://extensions' }
         # A browser does not open this page when another program asks for it.
         Set-Clipboard $page
         Start-Process $browser.Exe '--new-window about:blank'
-        Write-Host "`n  1. In the browser window that opened, paste the address (it is copied: $page) and press Enter."
-        Write-Host '     Turn on "Developer mode" there.'
-        Read-Host '     Then press Enter here' | Out-Null
+        Write-Host ("`n" + (T '  1. In the browser window that opened, paste the address (it is copied: {0}) and press Enter.' $page))
+        Write-Host (T '     Turn on "Developer mode" there.')
+        Read-Host (T '     Then press Enter here') | Out-Null
         Set-Clipboard $Folder
-        Write-Host "`n  2. Press `"Load unpacked`", paste the folder (it is copied) and choose it:"
+        Write-Host ("`n" + (T '  2. Press "Load unpacked", paste the folder (it is copied) and choose it:'))
         Write-Host "     $Folder"
         $found = Wait-Browser $ConsolePort 'pending' 180
         if ($found -and $found.code) {
-            Write-Host "`n  3. Press `"Allow`" on the page that opens now. The code there is $($found.code)."
+            Write-Host ("`n" + (T '  3. Press "Allow" on the page that opens now. The code there is {0}.' $found.code))
             Start-Process "http://127.0.0.1:$ConsolePort/"
             $found = Wait-Browser $ConsolePort 'paired' 120
         }
-        if ($found) { Write-Host '  The browser is connected.' -ForegroundColor Green; return }
-        Write-Host '  The browser did not connect. Nothing else depends on it: run setup again to try once more.' -ForegroundColor Yellow
+        if ($found) { Write-Host (T '  The browser is connected.') -ForegroundColor Green; return }
+        Write-Host (T '  The browser did not connect. Nothing else depends on it: run setup again to try once more.') -ForegroundColor Yellow
     }
 
     # --- What to install -------------------------------------------------------------------------------
 
-    Write-Host 'WebCoding Harness setup' -ForegroundColor Cyan
+    $words = Read-Translation $ScriptRoot
+    Write-Host (T 'WebCoding Harness setup') -ForegroundColor Cyan
     $earlier = Read-EarlierInstall
     $clone = if ($ScriptRoot) { Split-Path (Split-Path $ScriptRoot) }
     if ($clone -and -not (Test-Path (Join-Path $clone '.git'))) { $clone = $null }
     if ($earlier['main'] -and -not $clone -and -not $Archive) {
         # Somebody who works on the code should not find it replaced by a downloaded copy.
         $used = Split-Path (Split-Path $earlier['main'])
-        if (Test-Path (Join-Path $used '.git')) { throw "This computer runs WebCoding Harness from the clone in $used. Update it with git pull, then run $used\scripts\windows\setup.ps1" }
+        if (Test-Path (Join-Path $used '.git')) { throw (T 'This computer runs WebCoding Harness from the clone in {0}. Update it with git pull, then run {1}' $used "$used\scripts\windows\setup.ps1") }
     }
-    if ($earlier.Count) { Write-Host 'Found an earlier install: its settings and password are kept.' }
+    if ($earlier.Count) { Write-Host (T 'Found an earlier install: its settings and password are kept.') }
     if (-not $Name) {
         $Name = if ($earlier['--name']) { $earlier['--name'][0] }
-        else { Read-Answer 'What do you call this computer? For example laptop or office' $env:COMPUTERNAME.ToLowerInvariant() }
+        else { Read-Answer (T 'What do you call this computer? For example laptop or office') $env:COMPUTERNAME.ToLowerInvariant() }
     }
     if (-not $Workspace.Count) {
         $Workspace = if ($earlier['--workspace']) { $earlier['--workspace'] }
-        else { @(Read-Answer 'Which folder may the models work in?' (Join-Path $env:USERPROFILE 'WebCoding')) }
+        else { @(Read-Answer (T 'Which folder may the models work in?') (Join-Path $env:USERPROFILE 'WebCoding')) }
     }
     if (-not $PublicUrl.Count -and $earlier['--public-url']) { $PublicUrl = $earlier['--public-url'] }
     $consolePort = if ($Port) { $Port + 1 } elseif ($earlier['--console-port']) { [int]$earlier['--console-port'][0] } else { 0 }
@@ -378,10 +433,10 @@ param(
     $mode = if ($earlier['--mode']) { $earlier['--mode'][0] } else { 'trusted' }
     foreach ($entry in $Workspace) {
         $folder = $entry -replace '^[^=\\/:]+=', ''
-        if (-not [IO.Path]::IsPathRooted($folder)) { throw "Give the folder as a full path, like C:\src. Got: $folder" }
+        if (-not [IO.Path]::IsPathRooted($folder)) { throw (T 'Give the folder as a full path, like C:\src. Got: {0}' $folder) }
         if (-not (Test-Path $folder)) {
             New-Item -ItemType Directory -Force $folder | Out-Null
-            Write-Host "Created $folder"
+            Write-Host (T 'Created {0}' $folder)
         }
     }
 
@@ -390,14 +445,14 @@ param(
     New-Item -ItemType Directory -Force $staging | Out-Null
     try {
         # Everything that can fail for a reason outside this computer comes first, while an earlier version keeps running.
-        Write-Step 'Getting the program'
+        Write-Step (T 'Getting the program')
         $node = Get-Node
         # npm and install-autostart.ps1 look for node on PATH.
         $env:PATH = "$(Split-Path $node);$env:PATH"
         $new = $null
         if ($clone -and -not $Archive) {
             $app = $clone
-            Write-Host "Using the clone in $clone"
+            Write-Host (T 'Using the clone in {0}' $clone)
             if (-not (Test-Path (Join-Path $clone 'node_modules'))) { Install-Packages $clone }
         }
         else {
@@ -408,14 +463,14 @@ param(
         $passwordFile = Join-Path $DataDir 'oauth-password.txt'
         if (-not (Test-Path $passwordFile) -or -not ([string](Get-Content -Raw $passwordFile)).Trim()) {
             [IO.File]::WriteAllText($passwordFile, (New-Password))
-            Write-Host "Made a login password: $passwordFile"
+            Write-Host (T 'Made a login password: {0}' $passwordFile)
         }
 
-        Write-Step 'Opening the way in from the internet'
+        Write-Step (T 'Opening the way in from the internet')
         if (-not $PublicUrl.Count) { $PublicUrl = @(Open-Funnel $Port) }
-        Write-Host "Address: $($PublicUrl -join ', ')"
+        Write-Host (T 'Address: {0}' ($PublicUrl -join ', '))
 
-        Write-Step 'Starting the server'
+        Write-Step (T 'Starting the server')
         $main = Join-Path $app 'src\main.ts'
         if ($earlier['main'] -and ($new -or $earlier['main'] -ne $main)) {
             # In the same clone, install-autostart.ps1 does this.
@@ -427,8 +482,9 @@ param(
             Name = $Name; Workspace = $Workspace; PublicUrl = $PublicUrl; Port = $Port; ConsolePort = $consolePort
             Mode = $mode; DataDir = $DataDir; TaskName = $TaskName
         }
+        Write-Host (T 'The server is running.')
 
-        Write-Step 'Checking it from the internet. The first time can take a few minutes.'
+        Write-Step (T 'Checking it from the internet. The first time can take a few minutes.')
         $reached = Test-PublicAddress $PublicUrl[0] $Port $(if ($earlier.Count) { 30 } else { 240 })
     }
     finally {
@@ -437,38 +493,38 @@ param(
 
     $extension = Join-Path $app 'extension'
     if (-not @((Get-Browsers $consolePort).paired | Where-Object { $_ }).Count) {
-        Write-Step 'Browser extension: a side panel that shows what the models do, and lets them work in web pages'
-        if ($Quiet) { Write-Host 'Not added yet. Its folder is shown below.' }
-        elseif ((Read-Answer 'Add it to your browser now? yes or no' 'yes') -match '^y') { Install-Extension $extension $consolePort }
-        else { Write-Host 'Run setup again when you want it, or load the folder shown below yourself.' }
+        Write-Step (T 'Browser extension: a side panel that shows what the models do, and lets them work in web pages')
+        if ($Quiet) { Write-Host (T 'Not added yet. Its folder is shown below.') }
+        elseif ((Read-Answer (T 'Add it to your browser now? (y/n)') 'y') -notmatch '^(n|\u4e0d|\u5426)') { Install-Extension $extension $consolePort }
+        else { Write-Host (T 'Run setup again when you want it, or load the folder shown below yourself.') }
     }
 
     # --- What to do in the chat app --------------------------------------------------------------------
 
     $address = "$($PublicUrl[0])/mcp"
-    if ($reached) { Write-Host "`nReady: $Name answers from the internet." -ForegroundColor Green }
+    if ($reached) { Write-Host ("`n" + (T 'Ready: {0} answers from the internet.' $Name)) -ForegroundColor Green }
     else {
-        Write-Host "`nThe server runs, but it did not answer from the internet yet." -ForegroundColor Yellow
-        Write-Host "A new address can take ten minutes to work. Try it from your phone: $($PublicUrl[0])/healthz"
+        Write-Host ("`n" + (T 'The server runs, but it did not answer from the internet yet.')) -ForegroundColor Yellow
+        Write-Host (T 'A new address can take ten minutes to work. Try it from your phone: {0}' "$($PublicUrl[0])/healthz")
     }
-    Write-Host "`nAdd it to your chat app as a custom connector:`n"
-    Write-Host "  Name         $Name"
-    Write-Host "               In Gemini: Webcoding Harness! $Name  (the extension's auto-approve looks for the first part)"
-    Write-Host "  Description  Files, commands and apps on my computer $Name"
-    Write-Host "  Address      $address"
-    Write-Host "  Password     in $passwordFile"
-    Write-Host '               Later: right-click the tray icon, Copy login password'
-    Write-Host "`nBrowser extension, to load on chrome://extensions:`n"
-    Write-Host "  Folder       $extension"
-    Write-Host "               Later: right-click the tray icon, Open browser extension folder"
-    Write-Host "`nThe app asks for the password once. Status page: http://127.0.0.1:$consolePort/"
+    Write-Host ("`n" + (T 'Add it to your chat app as a custom connector:') + "`n")
+    Write-Host (T '  Name         {0}' $Name)
+    Write-Host (T "               In Gemini: {0}  (the extension's auto-approve looks for the first part)" "Webcoding Harness! $Name")
+    Write-Host (T '  Description  {0}' (T 'Files, commands and apps on my computer {0}' $Name))
+    Write-Host (T '  Address      {0}' $address)
+    Write-Host (T '  Password     in {0}' $passwordFile)
+    Write-Host (T '               Later: right-click the tray icon, Copy login password')
+    Write-Host ("`n" + (T 'Browser extension, to load on {0}:' 'chrome://extensions') + "`n")
+    Write-Host (T '  Folder       {0}' $extension)
+    Write-Host (T '               Later: right-click the tray icon, Open browser extension folder')
+    Write-Host ("`n" + (T 'The app asks for the password once. Status page: {0}' "http://127.0.0.1:$consolePort/"))
     if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
-        Write-Host 'Git is not installed. Everything but the git tools works without it: https://git-scm.com/download/win'
+        Write-Host (T 'Git is not installed. Everything but the git tools works without it: {0}' 'https://git-scm.com/download/win')
     }
     while (-not $Quiet) {
-        $choice = (Read-Host "`nA = copy the address, P = copy the password, Enter = done").Trim()
-        if ($choice -eq 'a') { Set-Clipboard $address; Write-Host 'Copied the address.' }
-        elseif ($choice -eq 'p') { Set-Clipboard ([string](Get-Content -Raw $passwordFile)).Trim(); Write-Host 'Copied the password.' }
+        $choice = (Read-Host ("`n" + (T 'A = copy the address, P = copy the password, Enter = done'))).Trim()
+        if ($choice -eq 'a') { Set-Clipboard $address; Write-Host (T 'Copied the address.') }
+        elseif ($choice -eq 'p') { Set-Clipboard ([string](Get-Content -Raw $passwordFile)).Trim(); Write-Host (T 'Copied the password.') }
         else { break }
     }
 } $PSScriptRoot

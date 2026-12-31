@@ -26,6 +26,18 @@ test('the setup script is plain ASCII, which Windows PowerShell reads the same f
   assert.doesNotMatch(await readFile(SCRIPT, 'utf8'), /[^\x00-\x7f]/);
 });
 
+test('every message of setup is translated, and every translation is used', async () => {
+  const script = (await readFile(SCRIPT, 'utf8')).replaceAll('\r\n', '\n');
+  const words: Record<string, string> = JSON.parse(await readFile(path.resolve('scripts/windows/lang/zh-TW.json'), 'utf8'));
+  const shown = [...script.matchAll(/\bT (?:'([^'\n]+)'|"([^"\n]+)")/g)].map((match) => match[1] ?? match[2]!);
+  assert.deepEqual([...new Set(shown)].filter((text) => !(text in words)), [], 'missing translations');
+  assert.deepEqual(Object.keys(words).filter((text) => !shown.includes(text)), [], 'translations nothing uses');
+  const holes = (text: string) => (text.match(/\{\d\}/g) ?? []).sort();
+  for (const [text, translation] of Object.entries(words)) assert.deepEqual(holes(translation), holes(text), text);
+  // A message written past T would stay English.
+  assert.doesNotMatch(script, /(Write-Host|Write-Step|throw|Read-Host) ['"](?!Node\.js |https?:)[A-Za-z ]*[a-z]{3,} [a-z]/);
+});
+
 test('setup never takes over an address that already leads somewhere else', windowsOnly, async () => {
   const check = (funnel: object) => `[string](Get-FunnelConflict ('${JSON.stringify(funnel)}' | ConvertFrom-Json) 'pc.example.ts.net' 8790)`;
   const web = (handlers: object) => ({ TCP: { 443: { HTTPS: true } }, Web: { 'pc.example.ts.net:443': { Handlers: handlers } } });

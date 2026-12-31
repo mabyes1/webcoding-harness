@@ -1,5 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { errorPage, loginPage, type LoginPageFields } from './pages.ts';
+import { errorPage, languageOf, loginPage, say, type LoginPageFields } from './pages.ts';
 import { GRANT_TYPES, OAuthStore, RegistrationError, RESPONSE_TYPES, TOKEN_AUTH_METHODS, type TokenAuthMethod } from './store.ts';
 
 const CODE_TTL_SECONDS = 300;
@@ -226,43 +226,45 @@ export class OAuthServer {
   }
 
   private authorizeForm(request: Request, base: string): Response {
+    const language = languageOf(request);
     if (!this.limiter.allow('authorize-get', 60)) {
-      return html(errorPage('Too many requests. Wait a minute and try again.'), 429);
+      return html(errorPage('Too many requests. Wait a minute and try again.', language), 429);
     }
     const params = new URL(request.url).searchParams;
     if (params.get('response_type') !== 'code') {
-      return html(errorPage("The application asked for an unsupported flow (response_type must be 'code')."), 400);
+      return html(errorPage("The application asked for an unsupported flow (response_type must be 'code').", language), 400);
     }
     const fields = this.authorizeRequest(params, base);
     if (typeof fields === 'string') {
-      return html(errorPage(fields), 400);
+      return html(errorPage(fields, language), 400);
     }
     const nonce = randomBytes(16).toString('base64');
-    return html(loginPage(fields, this.store.getClient(fields.client_id)?.client_name, nonce), 200, nonce);
+    return html(loginPage(fields, this.store.getClient(fields.client_id)?.client_name, nonce, language), 200, nonce);
   }
 
   private async authorizeSubmit(request: Request, base: string): Promise<Response> {
+    const language = languageOf(request);
     if (!this.limiter.allow('authorize-post', 20)) {
-      return html(errorPage('Too many attempts. Wait a minute and try again.'), 429);
+      return html(errorPage('Too many attempts. Wait a minute and try again.', language), 429);
     }
     const params = await formBody(request);
     if (params === null) {
-      return html(errorPage('The login form was not submitted correctly.'), 400);
+      return html(errorPage('The login form was not submitted correctly.', language), 400);
     }
     const fields = this.authorizeRequest(params, base);
     if (typeof fields === 'string') {
-      return html(errorPage(fields), 400);
+      return html(errorPage(fields, language), 400);
     }
     const nonce = randomBytes(16).toString('base64');
     const again = (message: string, status: number) =>
-      html(loginPage(fields, this.store.getClient(fields.client_id)?.client_name, nonce, message), status, nonce);
+      html(loginPage(fields, this.store.getClient(fields.client_id)?.client_name, nonce, language, message), status, nonce);
 
     const verdict = this.gate.check(params.get('password') ?? '');
     if (verdict === 'locked') {
-      return again(`Too many wrong passwords. Try again in ${this.gate.secondsLocked} seconds.`, 429);
+      return again(say(language, 'Too many wrong passwords. Try again in {0} seconds.', this.gate.secondsLocked), 429);
     }
     if (verdict === 'wrong') {
-      return again('Wrong password.', 401);
+      return again(say(language, 'Wrong password.'), 401);
     }
 
     const code = randomBytes(32).toString('base64url');

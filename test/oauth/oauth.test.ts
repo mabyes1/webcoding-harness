@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { errorPage, languageOf, loginPage } from '../../src/oauth/pages.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -537,5 +538,19 @@ test('without a login configured the OAuth routes do not exist', async (t) => {
   for (const route of ['/.well-known/oauth-protected-resource', '/.well-known/oauth-authorization-server', '/oauth/authorize', '/oauth/token']) {
     const response = await app.fetch(new Request(`http://localhost${route}`, { headers: { host: 'localhost' } }));
     assert.equal(response.status, 404, route);
+  }
+});
+
+test("the login page speaks the browser's first language, and escapes the client's name in each", () => {
+  const asks = (header?: string) => languageOf(new Request('http://x/', header ? { headers: { 'accept-language': header } } : {}));
+  assert.equal(asks('zh-TW,zh;q=0.9,en;q=0.8'), 'zh-TW');
+  assert.equal(asks('en-US,en;q=0.9,zh-TW;q=0.8'), 'en', 'Chinese is only the second choice');
+  assert.equal(asks(), 'en');
+  const fields = { client_id: 'c', redirect_uri: 'https://a.example/back', code_challenge: 'c', code_challenge_method: 'S256', state: '', resource: '' };
+  assert.match(loginPage(fields, 'ChatGPT', 'n', 'zh-TW'), /<html lang="zh-TW">.*ChatGPT<\/strong> 想透過.*a\.example/s);
+  assert.match(loginPage(fields, 'ChatGPT', 'n', 'en'), /ChatGPT<\/strong> wants to read.*Copy login password/s);
+  for (const language of ['en', 'zh-TW'] as const) {
+    assert.doesNotMatch(loginPage(fields, '<i>{0}{1}</i>', 'n', language), /<i>/);
+    assert.doesNotMatch(errorPage('<i>', language), /<i>/);
   }
 });
